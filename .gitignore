@@ -1,0 +1,6 @@
+# Root-level junk
+.DS_Store
+Thumbs.db
+*.log
+.env
+.env.*
