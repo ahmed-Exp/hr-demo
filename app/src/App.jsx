@@ -282,6 +282,29 @@ const AddViolationRuleForm = ({ onSave, onClose }) => {
   );
 };
 
+const EditViolationRuleForm = ({ rule, onSave, onClose }) => {
+  const [name, setName] = useState(rule?.name || '');
+  const [severity, setSeverity] = useState(rule?.severity || 'Minor');
+  const [threshold, setThreshold] = useState(rule?.threshold || 3);
+  const [penaltyDays, setPenaltyDays] = useState(rule?.penaltyDays ?? 0);
+  return (
+    <form onSubmit={(e) => { e.preventDefault(); onSave({ name, severity, threshold: parseInt(threshold), penaltyDays: parseFloat(penaltyDays) }); }}>
+      <div className="space-y-4 mb-6">
+        <div><label className="block text-sm font-medium text-slate-700 mb-1">Rule Name</label><input required value={name} onChange={e => setName(e.target.value)} className="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-indigo-500" /></div>
+        <div className="grid grid-cols-2 gap-4">
+          <div><label className="block text-sm font-medium text-slate-700 mb-1">Severity</label><select value={severity} onChange={e => setSeverity(e.target.value)} className="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-indigo-500"><option value="Minor">Minor</option><option value="Major">Major</option></select></div>
+          <div><label className="block text-sm font-medium text-slate-700 mb-1">Threshold limit</label><input required type="number" min="1" value={threshold} onChange={e => setThreshold(e.target.value)} className="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-indigo-500" /></div>
+        </div>
+        <div><label className="block text-sm font-medium text-slate-700 mb-1">Penalty (Days Deducted)</label><input required type="number" min="0" step="0.5" value={penaltyDays} onChange={e => setPenaltyDays(e.target.value)} className="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-indigo-500" /><p className="text-[10px] text-slate-500 mt-1.5">Set to 0 for warning only.</p></div>
+      </div>
+      <div className="flex justify-end gap-3">
+        <button type="button" onClick={onClose} className="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-200 rounded-lg">Cancel</button>
+        <button type="submit" className="px-4 py-2 text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg shadow-sm">Save Changes</button>
+      </div>
+    </form>
+  );
+};
+
 const sortRulesForViolationLog = (rules) => [...rules].sort((a, b) => {
   if (a.id === ELSE_VIOLATION_RULE_ID) return 1;
   if (b.id === ELSE_VIOLATION_RULE_ID) return -1;
@@ -361,10 +384,12 @@ const AddViolationForm = ({ users, rules, onSave, onClose }) => {
 const EditViolationForm = ({ violation, rules, onSave, onClose }) => {
   const sortedRules = sortRulesForViolationLog(rules);
   const [ruleId, setRuleId] = useState(violation?.ruleId || sortedRules[0]?.id);
+  const [loggedDetails, setLoggedDetails] = useState(violation?.loggedDetails || '');
   return (
-    <form onSubmit={(e) => { e.preventDefault(); onSave({ ruleId }); }}>
+    <form onSubmit={(e) => { e.preventDefault(); onSave({ ruleId, loggedDetails }); }}>
       <div className="space-y-4 mb-6">
         <div><label className="block text-sm font-medium text-slate-700 mb-1">Edit Violation Type</label><select value={ruleId} onChange={e => setRuleId(e.target.value)} className="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-indigo-500">{sortedRules.map(r => <option key={r.id} value={r.id}>{r.name}{r.id === ELSE_VIOLATION_RULE_ID ? ' (manual)' : ''}</option>)}</select></div>
+        <div><label className="block text-sm font-medium text-slate-700 mb-1">Incident Details</label><textarea value={loggedDetails} onChange={e => setLoggedDetails(e.target.value)} rows={3} placeholder="Describe the incident..." className="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-indigo-500 resize-none" /></div>
       </div>
       <div className="flex justify-end gap-3">
         <button type="button" onClick={onClose} className="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-200 rounded-lg">Cancel</button>
@@ -460,10 +485,12 @@ const AddHolidayForm = ({ onSave, onClose }) => {
   const [name, setName] = useState('');
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
+  const [type, setType] = useState('Public Holiday');
   return (
-    <form onSubmit={(e) => { e.preventDefault(); onSave({ name, startDate, endDate }); }}>
+    <form onSubmit={(e) => { e.preventDefault(); onSave({ name, startDate, endDate, type }); }}>
       <div className="space-y-4 mb-6">
         <div><label className="block text-sm font-medium text-slate-700 mb-1">Holiday Name</label><input required value={name} onChange={e => setName(e.target.value)} placeholder="e.g. Labor Day" className="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-indigo-500" /></div>
+        <div><label className="block text-sm font-medium text-slate-700 mb-1">Type</label><select value={type} onChange={e => setType(e.target.value)} className="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-indigo-500"><option value="Public Holiday">Public Holiday</option><option value="Company Rest Day">Company Rest Day</option><option value="Company Holiday">Company Holiday</option></select></div>
         <div className="grid grid-cols-2 gap-4">
           <div><label className="block text-sm font-medium text-slate-700 mb-1">Start Date</label><input required type="date" value={startDate} onChange={e => setStartDate(e.target.value)} className="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-indigo-500" /></div>
           <div><label className="block text-sm font-medium text-slate-700 mb-1">End Date</label><input required type="date" value={endDate} onChange={e => setEndDate(e.target.value)} className="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-indigo-500" /></div>
@@ -762,8 +789,10 @@ export default function App() {
 
   // Modal State
   const [modalConfig, setModalConfig] = useState({ isOpen: false, type: null, data: null });
+  const [confirmAction, setConfirmAction] = useState(null);
   const openModal = (type, data = null) => setModalConfig({ isOpen: true, type, data });
-  const closeModal = () => setModalConfig({ isOpen: false, type: null, data: null });
+  const closeModal = () => { setModalConfig({ isOpen: false, type: null, data: null }); setConfirmAction(null); };
+  const openConfirm = (message, action) => { setConfirmAction({ message, action }); setModalConfig({ isOpen: true, type: 'CONFIRM', data: null }); };
 
   const [showRulesMatrix, setShowRulesMatrix] = useState(false);
 
@@ -826,7 +855,7 @@ export default function App() {
           )}
           {currentUser?.role !== 'Employee' && leave?.status?.includes('Pending') && (
             <>
-              <button type="button" onClick={() => { setLeavesData(prev => prev.map(l => l.id === leave.id ? { ...l, status: 'Approved' } : l)); closeModal(); }} className="px-3 py-2 rounded-lg text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm transition-colors">Approve</button>
+              <button type="button" onClick={() => openConfirm(`Approve ${usersData.find(u => u.id === leave.userId)?.name}'s leave request?`, () => { setLeavesData(prev => prev.map(l => l.id === leave.id ? { ...l, status: 'Approved' } : l)); })} className="px-3 py-2 rounded-lg text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm transition-colors">Approve</button>
               <button type="button" onClick={() => openModal('REJECT_LEAVE', { id: leave.id })} className="px-3 py-2 rounded-lg text-xs font-bold bg-rose-600 text-white hover:bg-rose-700 shadow-sm transition-colors">Reject</button>
             </>
           )}
@@ -869,7 +898,7 @@ export default function App() {
           )}
           {v.status === 'Under_Review' && (
             <>
-              <button type="button" onClick={() => { setViolationsData(prev => prev.map(vi => vi.id === v.id ? { ...vi, status: 'Excused', deductionDays: 0 } : vi)); closeModal(); }} className="px-3 py-2 rounded-lg text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm transition-colors">Accept excuse</button>
+              <button type="button" onClick={() => openConfirm('Accept this excuse and clear the violation?', () => setViolationsData(prev => prev.map(vi => vi.id === v.id ? { ...vi, status: 'Excused', deductionDays: 0 } : vi)))} className="px-3 py-2 rounded-lg text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm transition-colors">Accept excuse</button>
               <button type="button" onClick={() => { closeModal(); openModal('ENFORCE_VIOLATION', { violation: v, rule }); }} className="px-3 py-2 rounded-lg text-xs font-bold bg-rose-600 text-white hover:bg-rose-700 shadow-sm transition-colors">Reject & enforce</button>
             </>
           )}
@@ -1009,7 +1038,8 @@ export default function App() {
         <td className="px-6 py-4 text-slate-500 text-xs tracking-wide">{leave.startDate} <span className="mx-1 text-slate-300">→</span> {leave.endDate}</td>
         <td className="px-6 py-4 font-bold text-slate-700">{leave.days}d</td>
         <td className="px-6 py-4"><Badge variant={leave.status === 'Approved' ? 'green' : leave.status === 'Rejected' ? 'red' : leave?.status?.includes('Pending') ? 'yellow' : 'gray'}>{leave?.status?.replace('_', ' ')}</Badge></td>
-        <td className="px-6 py-4 flex gap-2 items-center flex-wrap" onClick={(e) => e.stopPropagation()}>
+        <td className="px-6 py-4" onClick={(e) => e.stopPropagation()}>
+          <div className="flex gap-2 items-center flex-wrap">
           {leave.reason && (
             <button onClick={() => openModal('VIEW_REASON', { title: 'Leave Request Reason', text: leave.reason, attachment: leave.attachment })} className="text-indigo-600 bg-indigo-50 px-2 py-1.5 rounded-lg border border-indigo-200 hover:bg-indigo-100 text-[11px] font-semibold flex items-center gap-1 transition-colors"><FileText className="w-3 h-3"/> View Reason</button>
           )}
@@ -1018,11 +1048,12 @@ export default function App() {
           )}
           {currentUser?.role !== 'Employee' && leave?.status?.includes('Pending') && (
             <>
-              <button onClick={() => setLeavesData(prev => prev.map(l => l.id === leave.id ? { ...l, status: 'Approved' } : l))} className="text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-lg hover:bg-emerald-100 text-xs font-bold transition-all shadow-sm">Approve</button>
+              <button onClick={() => openConfirm(`Approve ${usersData.find(u => u.id === leave.userId)?.name}'s leave request?`, () => setLeavesData(prev => prev.map(l => l.id === leave.id ? { ...l, status: 'Approved' } : l)))} className="text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-lg hover:bg-emerald-100 text-xs font-bold transition-all shadow-sm">Approve</button>
               <button onClick={() => openModal('REJECT_LEAVE', { id: leave.id })} className="text-rose-700 bg-rose-50 border border-rose-200 px-3 py-1.5 rounded-lg hover:bg-rose-100 text-xs font-bold transition-all shadow-sm">Reject</button>
             </>
           )}
           {currentUser?.role === 'Employee' && leave?.status?.includes('Pending') && <span className="text-slate-400 text-xs italic">Waiting on Review</span>}
+          </div>
         </td>
       </ClickableRow>
     );
@@ -1108,7 +1139,7 @@ export default function App() {
                  actions: currentUser?.role === 'HR_Admin' && (
                    <select
                      value={u.shiftId || defaultShift.id}
-                     onChange={(e) => setUsersData(prev => prev.map(user => user.id === u.id ? {...user, shiftId: e.target.value} : user))}
+                     onChange={(e) => { setUsersData(prev => prev.map(user => user.id === u.id ? {...user, shiftId: e.target.value} : user)); closeModal(); }}
                      className="border border-slate-300 rounded-lg p-2 text-sm bg-white focus:ring-2 focus:ring-indigo-500 w-56 shadow-sm cursor-pointer"
                    >
                      {shifts.map(s2 => <option key={s2.id} value={s2.id}>{s2.name} ({s2.clockIn} - {s2.clockOut})</option>)}
@@ -1167,7 +1198,6 @@ export default function App() {
                  { label: 'Type', value: c.type },
                  { label: 'Start date', value: c.startDate },
                  { label: 'End date', value: c.endDate },
-                 { label: 'Duration', value: c.startDate === c.endDate ? c.startDate : `${c.startDate} to ${c.endDate}` },
                ],
              })}
            >
@@ -1201,29 +1231,20 @@ export default function App() {
           onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openViolationReviewModal(v); } }}
           className="hover:bg-slate-50/80 transition-colors cursor-pointer"
         >
+          <td className="px-6 py-4 font-medium text-slate-600 text-xs tracking-wide">{v.date}</td>
           <td className="px-6 py-4 font-semibold text-slate-800">{usersData.find(u => u.id === v.userId)?.name}</td>
           <td className="px-6 py-4 font-medium text-slate-700">{typeDisplay}</td>
           <td className="px-6 py-4"><Badge variant={rule.severity === 'Major' ? 'red' : rule.severity === 'Manual' ? 'gray' : 'yellow'}>{rule.severity}</Badge></td>
           <td className="px-6 py-4"><Badge variant={v.status === 'Open' ? 'blue' : v?.status?.includes('Review') ? 'purple' : v.status === 'Penalized' ? 'red' : 'green'}>{v?.status?.replace('_', ' ')}</Badge></td>
           <td className="px-6 py-4 font-bold text-rose-600">{v.status === 'Penalized' ? (v.deductionDays > 0 ? `-${v.deductionDays} Day(s)` : 'Warning') : <span className="text-slate-400 font-normal text-xs italic">Pending</span>}</td>
-          <td className="px-6 py-4 flex flex-wrap gap-2 items-center" onClick={(e) => e.stopPropagation()}>
+          <td className="px-6 py-4" onClick={(e) => e.stopPropagation()}>
+            <div className="flex flex-wrap gap-2 items-center">
             {v.status === 'Open' && currentUser?.role === 'Employee' && <button onClick={() => openModal('ADD_EXCUSE', { id: v.id })} className="text-blue-700 bg-blue-50 px-3 py-1.5 rounded-lg border border-blue-200 hover:bg-blue-100 text-xs font-semibold shadow-sm transition-colors">Submit Excuse</button>}
             {v.status === 'Penalized' && currentUser?.role === 'Employee' && <button onClick={() => openModal('APPEAL_VIOLATION', { id: v.id })} className="text-amber-700 bg-amber-50 px-3 py-1.5 rounded-lg border border-amber-200 hover:bg-amber-100 text-xs font-semibold shadow-sm transition-colors">Appeal Decision</button>}
-            
-            {v.excuse && (
-              <button onClick={() => openModal('VIEW_REASON', { title: 'Excuse Details', text: v.excuse, attachment: v.attachment })} className="text-purple-700 bg-purple-50 px-2 py-1.5 rounded-lg border border-purple-200 hover:bg-purple-100 text-xs font-medium flex items-center gap-1 shadow-sm transition-colors"><FileText className="w-3 h-3"/> View Excuse</button>
-            )}
-            {v.appealReason && (
-              <button onClick={() => openModal('VIEW_REASON', { title: 'Appeal Reason', text: v.appealReason, attachment: v.attachment })} className="text-purple-700 bg-purple-50 px-2 py-1.5 rounded-lg border border-purple-200 hover:bg-purple-100 text-xs font-medium flex items-center gap-1 shadow-sm transition-colors"><FileText className="w-3 h-3"/> View Appeal</button>
-            )}
-            {v.appealRejectReason && (
-              <button onClick={() => openModal('VIEW_REASON', { title: 'Appeal Rejection Reason', text: v.appealRejectReason })} className="text-rose-700 bg-rose-50 px-2 py-1.5 rounded-lg border border-rose-200 hover:bg-rose-100 text-xs font-medium flex items-center gap-1 shadow-sm transition-colors"><FileText className="w-3 h-3"/> View Rejection</button>
-            )}
-
             {currentUser?.role !== 'Employee' && (
               <>
                 {v.status === 'Open' && <button onClick={() => openModal('ENFORCE_VIOLATION', { violation: v, rule })} className="text-rose-700 bg-rose-50 border border-rose-200 px-3 py-1.5 rounded-lg hover:bg-rose-100 text-xs font-bold transition-all shadow-sm">Enforce</button>}
-                {v.status === 'Under_Review' && <button onClick={() => setViolationsData(prev => prev.map(vi => vi.id === v.id ? { ...vi, status: 'Excused', deductionDays: 0 } : vi))} className="text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-lg hover:bg-emerald-100 text-xs font-bold transition-all shadow-sm">Accept Excuse</button>}
+                {v.status === 'Under_Review' && <button onClick={() => openConfirm('Accept this excuse and clear the violation?', () => setViolationsData(prev => prev.map(vi => vi.id === v.id ? { ...vi, status: 'Excused', deductionDays: 0 } : vi)))} className="text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-lg hover:bg-emerald-100 text-xs font-bold transition-all shadow-sm">Accept Excuse</button>}
                 {v.status === 'Under_Review' && <button onClick={() => openModal('ENFORCE_VIOLATION', { violation: v, rule })} className="text-rose-700 bg-rose-50 border border-rose-200 px-3 py-1.5 rounded-lg hover:bg-rose-100 text-xs font-bold transition-all shadow-sm">Reject & Enforce</button>}
                 <div className="flex border border-slate-200 rounded-lg overflow-hidden ml-1">
                   <button onClick={() => openModal('VIOLATION_ALERT', { user: usersData.find(u => u.id === v.userId), rule, violationLabel: getViolationTypeDisplay(v, rule) })} className="p-1.5 bg-white text-slate-400 hover:text-indigo-600 hover:bg-slate-50 transition-colors border-r border-slate-200" title="Simulate Alert"><MessageSquare className="w-3.5 h-3.5"/></button>
@@ -1232,6 +1253,7 @@ export default function App() {
                 </div>
               </>
             )}
+            </div>
           </td>
         </tr>
       );
@@ -1259,12 +1281,18 @@ export default function App() {
             action={<button onClick={() => openModal('ADD_VIOLATION_RULE')} className="bg-indigo-600 text-white px-3 py-2 rounded-lg text-sm font-medium hover:bg-indigo-700 flex items-center gap-1 shadow-sm transition-colors"><Plus className="w-4 h-4"/> Add Rule</button>}
             className="border-indigo-200 shadow-md ring-1 ring-indigo-500/10 animate-in slide-in-from-top-4"
           >
-            {renderTable(['Rule Name', 'Severity', 'Threshold Limit', 'Automatic Penalty'], violationRules.filter(r => r.id !== ELSE_VIOLATION_RULE_ID), (rule, i) => (
-              <tr key={i} className="hover:bg-slate-50/80 transition-colors">
+            {renderTable(['Rule Name', 'Severity', 'Threshold Limit', 'Automatic Penalty', 'Actions'], violationRules.filter(r => r.id !== ELSE_VIOLATION_RULE_ID), (rule, i) => (
+              <tr key={i} className="transition-colors">
                 <td className="px-6 py-4 font-semibold text-slate-800">{rule.name}</td>
                 <td className="px-6 py-4"><Badge variant={rule.severity === 'Major' ? 'red' : rule.severity === 'Manual' ? 'gray' : 'yellow'}>{rule.severity}</Badge></td>
                 <td className="px-6 py-4 font-bold text-slate-700">{rule.threshold} <span className="text-xs text-slate-400 font-normal">Occurrences</span></td>
                 <td className="px-6 py-4 text-slate-600 font-medium">{rule.penaltyDays > 0 ? `Deduct ${rule.penaltyDays} Day(s)` : 'Warning Only'}</td>
+                <td className="px-6 py-4">
+                  <div className="flex border border-slate-200 rounded-lg overflow-hidden w-fit">
+                    <button onClick={() => openModal('EDIT_VIOLATION_RULE', rule)} className="p-1.5 bg-white text-slate-400 hover:text-indigo-600 hover:bg-slate-50 transition-colors border-r border-slate-200" title="Edit Rule"><Edit className="w-3.5 h-3.5"/></button>
+                    <button onClick={() => openConfirm(`Delete the "${rule.name}" rule?`, () => setViolationRules(prev => prev.filter(r => r.id !== rule.id)))} className="p-1.5 bg-white text-slate-400 hover:text-rose-600 hover:bg-slate-50 transition-colors" title="Delete Rule"><Trash2 className="w-3.5 h-3.5"/></button>
+                  </div>
+                </td>
               </tr>
             ))}
           </Card>
@@ -1272,7 +1300,7 @@ export default function App() {
 
         {appealedViolations.length > 0 && (
           <Card title="Pending Reviews & Appeals" icon={AlertTriangle} className="border-purple-200 bg-purple-50/30">
-            {renderTable(['Employee', 'Violation Type', 'Severity', 'State', 'Penalty / Impact', 'Actions'], appealedViolations, renderViolationRow)}
+            {renderTable(['Date', 'Employee', 'Violation Type', 'Severity', 'State', 'Penalty / Impact', 'Actions'], appealedViolations, renderViolationRow)}
           </Card>
         )}
         
@@ -1285,7 +1313,7 @@ export default function App() {
             </button>
           )}
         >
-          {renderTable(['Employee', 'Violation Type', 'Severity', 'State', 'Penalty / Impact', 'Actions'], regularViolations, renderViolationRow)}
+          {renderTable(['Date', 'Employee', 'Violation Type', 'Severity', 'State', 'Penalty / Impact', 'Actions'], regularViolations, renderViolationRow)}
         </Card>
       </div>
     );
@@ -1360,9 +1388,11 @@ export default function App() {
                     { label: 'Status', value: u.status },
                     { label: 'Hire date', value: u.hireDate },
                     { label: 'Team leader', value: leader ? leader.name : 'N/A' },
-                    { label: 'Base salary', value: u.baseSalary != null ? `$${Number(u.baseSalary).toLocaleString()}` : '' },
-                    { label: 'Bank name', value: u.bankDetails?.bankName || '' },
-                    { label: 'Account no.', value: maskAccountNo(u.bankDetails?.accountNo) || '' },
+                    ...(currentUser?.role === 'HR_Admin' ? [
+                      { label: 'Base salary', value: u.baseSalary != null ? `$${Number(u.baseSalary).toLocaleString()}` : '' },
+                      { label: 'Bank name', value: u.bankDetails?.bankName || '' },
+                      { label: 'Account no.', value: maskAccountNo(u.bankDetails?.accountNo) || '' },
+                    ] : []),
                   ],
                 })}
               >
@@ -1442,13 +1472,24 @@ export default function App() {
     const myViolations = violationsData.filter(v => v.userId === currentUser.id);
     const myRewards = rewardsData.filter(r => r.userId === currentUser.id);
 
+    const annualLeaveEntitlement = 14;
+    const approvedLeaveDays = myLeaves.filter(l => l.status === 'Approved').reduce((sum, l) => sum + (l.days || 0), 0);
+    const leaveBalance = annualLeaveEntitlement - approvedLeaveDays;
+    const pendingCount = currentUser?.role !== 'Employee'
+      ? leaves.filter(l => l?.status?.includes('Pending')).length
+      : myLeaves.filter(l => l?.status?.includes('Pending')).length;
+
     return (
       <div className="space-y-6 animate-in fade-in duration-300">
         {/* Metric Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           <Card className="hover:border-blue-200 transition-colors">
             <div className="flex justify-between items-start">
-              <div><p className="text-sm font-medium text-slate-500">Leave Balance</p><h4 className="text-2xl font-bold text-slate-800 mt-1">14 Days</h4></div>
+              <div>
+                <p className="text-sm font-medium text-slate-500">Leave Balance</p>
+                <h4 className="text-2xl font-bold text-slate-800 mt-1">{leaveBalance} Days</h4>
+                <p className="text-xs text-slate-400 mt-0.5">{approvedLeaveDays} of {annualLeaveEntitlement} days used</p>
+              </div>
               <div className="p-2.5 bg-blue-50 rounded-xl text-blue-600"><CalendarDays className="w-5 h-5"/></div>
             </div>
           </Card>
@@ -1460,7 +1501,10 @@ export default function App() {
           </Card>
           <Card className="hover:border-amber-200 transition-colors">
             <div className="flex justify-between items-start">
-              <div><p className="text-sm font-medium text-slate-500">Pending Approvals</p><h4 className="text-2xl font-bold text-slate-800 mt-1">{currentUser?.role !== 'Employee' ? leaves.filter(l => l?.status?.includes('Pending')).length : 0}</h4></div>
+              <div>
+                <p className="text-sm font-medium text-slate-500">{currentUser?.role !== 'Employee' ? 'Pending Approvals' : 'Pending Requests'}</p>
+                <h4 className="text-2xl font-bold text-slate-800 mt-1">{pendingCount}</h4>
+              </div>
               <div className="p-2.5 bg-amber-50 rounded-xl text-amber-600"><Clock4 className="w-5 h-5"/></div>
             </div>
           </Card>
@@ -1567,18 +1611,20 @@ export default function App() {
                 )}
                 {subTab.employee_dashboard === 'leaves' && (
                   renderTable(['Type', 'Duration', 'Days', 'State', 'Actions'], myLeaves, (leave, i) => (
-                    <tr key={i} className="hover:bg-slate-50/80 transition-colors">
+                    <tr key={i} role="button" tabIndex={0} onClick={() => openLeaveReviewModal(leave)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openLeaveReviewModal(leave); } }} className="hover:bg-slate-50/80 transition-colors cursor-pointer">
                       <td className="px-6 py-4 text-slate-700 font-medium">{leave.type}</td>
                       <td className="px-6 py-4 text-slate-500 text-xs tracking-wide">{leave.startDate} <span className="mx-1 text-slate-300">→</span> {leave.endDate}</td>
                       <td className="px-6 py-4 font-bold text-slate-700">{leave.days}d</td>
                       <td className="px-6 py-4"><Badge variant={leave.status === 'Approved' ? 'green' : leave.status === 'Rejected' ? 'red' : leave?.status?.includes('Pending') ? 'yellow' : 'gray'}>{leave?.status?.replace('_', ' ')}</Badge></td>
-                      <td className="px-6 py-4 flex gap-2 items-center flex-wrap">
+                      <td className="px-6 py-4" onClick={(e) => e.stopPropagation()}>
+                        <div className="flex gap-2 items-center flex-wrap">
                         {leave.reason && (
                           <button onClick={() => openModal('VIEW_REASON', { title: 'Leave Request Reason', text: leave.reason, attachment: leave.attachment })} className="text-indigo-600 bg-indigo-50 px-2 py-1.5 rounded-lg border border-indigo-200 hover:bg-indigo-100 text-[11px] font-semibold flex items-center gap-1 transition-colors"><FileText className="w-3 h-3"/> View Reason</button>
                         )}
                         {leave.rejectReason && (
                           <button onClick={() => openModal('VIEW_REASON', { title: 'Rejection Details', text: leave.rejectReason })} className="text-rose-600 bg-rose-50 px-2 py-1.5 rounded-lg border border-rose-200 hover:bg-rose-100 text-[11px] font-semibold flex items-center gap-1 transition-colors"><FileText className="w-3 h-3"/> View Rejection</button>
                         )}
+                        </div>
                       </td>
                     </tr>
                   ))
@@ -1588,17 +1634,19 @@ export default function App() {
                     const rule = violationRules.find(r => r.id === v.ruleId) || { name: 'Unknown Rule', severity: 'Unknown' };
                     const typeDisplay = getViolationTypeDisplay(v, rule);
                     return (
-                      <tr key={i} className="hover:bg-slate-50/80 transition-colors">
+                      <tr key={i} role="button" tabIndex={0} onClick={() => openViolationReviewModal(v)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openViolationReviewModal(v); } }} className="hover:bg-slate-50/80 transition-colors cursor-pointer">
                         <td className="px-6 py-4 font-medium text-slate-700">{typeDisplay}</td>
                         <td className="px-6 py-4"><Badge variant={rule.severity === 'Major' ? 'red' : rule.severity === 'Manual' ? 'gray' : 'yellow'}>{rule.severity}</Badge></td>
                         <td className="px-6 py-4"><Badge variant={v.status === 'Open' ? 'blue' : v?.status?.includes('Review') ? 'purple' : v.status === 'Penalized' ? 'red' : 'green'}>{v?.status?.replace('_', ' ')}</Badge></td>
                         <td className="px-6 py-4 font-bold text-rose-600">{v.status === 'Penalized' ? (v.deductionDays > 0 ? `-${v.deductionDays} Day(s)` : 'Warning') : <span className="text-slate-400 font-normal text-xs italic">Pending</span>}</td>
-                        <td className="px-6 py-4 flex flex-wrap gap-2 items-center">
+                        <td className="px-6 py-4" onClick={(e) => e.stopPropagation()}>
+                          <div className="flex flex-wrap gap-2 items-center">
                           {v.status === 'Open' && <button onClick={() => openModal('ADD_EXCUSE', { id: v.id })} className="text-blue-700 bg-blue-50 px-3 py-1.5 rounded-lg border border-blue-200 hover:bg-blue-100 text-xs font-semibold shadow-sm transition-colors">Submit Excuse</button>}
                           {v.status === 'Penalized' && <button onClick={() => openModal('APPEAL_VIOLATION', { id: v.id })} className="text-amber-700 bg-amber-50 px-3 py-1.5 rounded-lg border border-amber-200 hover:bg-amber-100 text-xs font-semibold shadow-sm transition-colors">Appeal Decision</button>}
                           {(v.appealReason || v.excuse) && (
                             <button onClick={() => openModal('VIEW_REASON', { title: v.appealReason ? 'Appeal Reason' : 'Excuse Details', text: v.appealReason || v.excuse, attachment: v.attachment })} className="text-purple-700 bg-purple-50 px-2 py-1.5 rounded-lg border border-purple-200 hover:bg-purple-100 text-xs font-medium flex items-center gap-1 shadow-sm transition-colors"><FileText className="w-3 h-3"/> {v.appealReason ? 'View Appeal' : 'View Excuse'}</button>
                           )}
+                          </div>
                         </td>
                       </tr>
                     );
@@ -1760,7 +1808,7 @@ export default function App() {
             </h1>
           </div>
           <div className="flex items-center gap-5">
-            <button className="relative p-2 text-slate-400 hover:text-indigo-600 hover:bg-slate-50 rounded-full transition-colors"><Bell className="w-5 h-5" /><span className="absolute top-1.5 right-1.5 w-2 h-2 bg-rose-500 border-2 border-white rounded-full"></span></button>
+            <button onClick={() => openModal('NOTIFICATIONS')} className="relative p-2 text-slate-400 hover:text-indigo-600 hover:bg-slate-50 rounded-full transition-colors"><Bell className="w-5 h-5" />{(leaves.filter(l => l?.status?.includes('Pending')).length + violations.filter(v => v.status === 'Under_Review').length) > 0 && <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-rose-500 border-2 border-white rounded-full"></span>}</button>
             <div className="h-8 w-px bg-slate-200"></div>
             
             {/* Profile Dropdown */}
@@ -1847,7 +1895,10 @@ export default function App() {
             modalConfig.type === 'VIEW_BONUS' ? 'Bonus details' :
             modalConfig.type === 'VIEW_ATTENDANCE' ? 'Attendance log' :
             modalConfig.type === 'VIEW_RECORD' ? modalConfig.data?.title :
-            modalConfig.type === 'VIEW_REASON' ? modalConfig.data?.title : ''
+            modalConfig.type === 'VIEW_REASON' ? modalConfig.data?.title :
+            modalConfig.type === 'CONFIRM' ? 'Confirm Action' :
+            modalConfig.type === 'EDIT_VIOLATION_RULE' ? 'Edit Violation Rule' :
+            modalConfig.type === 'NOTIFICATIONS' ? 'Notifications' : ''
           }
           onClose={closeModal}
         >
@@ -1887,7 +1938,7 @@ export default function App() {
               <button onClick={closeModal} className="mt-6 w-full px-4 py-3 bg-slate-800 text-white rounded-xl font-bold hover:bg-slate-700 transition-colors shadow-sm">Acknowledge</button>
             </div>
           )}
-          {modalConfig.type === 'EDIT_VIOLATION' && <EditViolationForm violation={modalConfig.data} rules={violationRules} onClose={closeModal} onSave={(data) => { setViolationsData(prev => prev.map(v => v.id === modalConfig.data.id ? { ...v, ruleId: data.ruleId } : v)); closeModal(); }} />}
+          {modalConfig.type === 'EDIT_VIOLATION' && <EditViolationForm violation={modalConfig.data} rules={violationRules} onClose={closeModal} onSave={(data) => { setViolationsData(prev => prev.map(v => v.id === modalConfig.data.id ? { ...v, ruleId: data.ruleId, loggedDetails: data.loggedDetails } : v)); closeModal(); }} />}
           {modalConfig.type === 'DELETE_VIOLATION' && (
             <div>
               <p className="text-slate-600 mb-6 text-sm">Are you sure you want to completely remove this violation record? This action cannot be undone.</p>
@@ -1906,7 +1957,7 @@ export default function App() {
                 setShifts(prev => prev.map(s => s.id === modalConfig.data.id ? { ...s, name: data.name, clockIn: formatTime(data.clockIn), clockOut: formatTime(data.clockOut), days: data.days, gracePeriod: data.gracePeriod } : s)); closeModal();
               }} />
           )}
-          {modalConfig.type === 'ADD_HOLIDAY' && <AddHolidayForm onClose={closeModal} onSave={(data) => { setCalendar(prev => [...prev, { id: 'C' + Date.now(), name: data.name, startDate: data.startDate, endDate: data.endDate, type: 'Company Holiday' }]); closeModal(); }} />}
+          {modalConfig.type === 'ADD_HOLIDAY' && <AddHolidayForm onClose={closeModal} onSave={(data) => { setCalendar(prev => [...prev, { id: 'C' + Date.now(), name: data.name, startDate: data.startDate, endDate: data.endDate, type: data.type }]); closeModal(); }} />}
           {modalConfig.type === 'REQUEST_LEAVE' && (
             <RequestLeaveForm onClose={closeModal} onSave={(data) => {
                 setLeavesData(prev => [...prev, { id: 'L' + Date.now(), userId: currentUserId, type: data.type, startDate: data.startDate, endDate: data.endDate, status: 'Pending_Manager', days: data.days, reason: data.reason, attachment: data.attachment }]); closeModal();
@@ -2074,6 +2125,51 @@ export default function App() {
                 )}
               </div>
               <div className="flex justify-end mt-6"><button onClick={closeModal} className="px-6 py-2 text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-sm transition-colors">Close</button></div>
+            </div>
+          )}
+
+          {modalConfig.type === 'CONFIRM' && (
+            <div>
+              <p className="text-slate-600 text-sm mb-6 leading-relaxed">{confirmAction?.message}</p>
+              <div className="flex justify-end gap-3">
+                <button onClick={closeModal} className="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-200 rounded-lg transition-colors">Cancel</button>
+                <button onClick={() => { confirmAction?.action(); closeModal(); }} className="px-4 py-2 text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg shadow-sm transition-colors">Confirm</button>
+              </div>
+            </div>
+          )}
+
+          {modalConfig.type === 'EDIT_VIOLATION_RULE' && <EditViolationRuleForm rule={modalConfig.data} onClose={closeModal} onSave={(data) => { setViolationRules(prev => prev.map(r => r.id === modalConfig.data.id ? { ...r, ...data } : r)); closeModal(); }} />}
+
+          {modalConfig.type === 'NOTIFICATIONS' && (
+            <div className="space-y-3">
+              {leaves.filter(l => l?.status?.includes('Pending')).length === 0 && violations.filter(v => v.status === 'Under_Review').length === 0 ? (
+                <div className="flex flex-col items-center py-8 text-center">
+                  <div className="bg-emerald-50 p-3 rounded-full mb-3"><CheckCircle2 className="w-6 h-6 text-emerald-500" /></div>
+                  <p className="text-sm font-medium text-slate-600">No pending notifications</p>
+                </div>
+              ) : (
+                <>
+                  {leaves.filter(l => l?.status?.includes('Pending')).map((leave, i) => (
+                    <div key={`ln-${i}`} onClick={() => { closeModal(); openLeaveReviewModal(leave); }} className="flex items-start gap-3 p-3 rounded-xl border border-amber-100 bg-amber-50/40 cursor-pointer hover:bg-amber-50 transition-colors">
+                      <div className="p-1.5 bg-amber-100 rounded-lg mt-0.5"><CalendarDays className="w-4 h-4 text-amber-600" /></div>
+                      <div>
+                        <p className="text-sm font-semibold text-slate-800">{usersData.find(u => u.id === leave.userId)?.name}</p>
+                        <p className="text-xs text-slate-500">{leave.type} leave · {leave.days} days · pending approval</p>
+                      </div>
+                    </div>
+                  ))}
+                  {violations.filter(v => v.status === 'Under_Review').map((v, i) => (
+                    <div key={`vn-${i}`} onClick={() => { closeModal(); openViolationReviewModal(v); }} className="flex items-start gap-3 p-3 rounded-xl border border-purple-100 bg-purple-50/40 cursor-pointer hover:bg-purple-50 transition-colors">
+                      <div className="p-1.5 bg-purple-100 rounded-lg mt-0.5"><AlertTriangle className="w-4 h-4 text-purple-600" /></div>
+                      <div>
+                        <p className="text-sm font-semibold text-slate-800">{usersData.find(u => u.id === v.userId)?.name}</p>
+                        <p className="text-xs text-slate-500">Violation appeal pending review</p>
+                      </div>
+                    </div>
+                  ))}
+                </>
+              )}
+              <div className="flex justify-end pt-2"><button onClick={closeModal} className="px-4 py-2 text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg shadow-sm transition-colors">Close</button></div>
             </div>
           )}
         </Modal>
