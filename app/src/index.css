@@ -1,27 +1,30 @@
 @import "tailwindcss";
 
+/* ─── Design Tokens ────────────────────────────────── */
 :root {
   --bg-primary: #ffffff;
-  --bg-secondary: #f1f5f9;
-  --bg-tertiary: #f8fafc;
-  --text-primary: #1e293b;
-  --text-secondary: #64748b;
+  --bg-secondary: #f1f3f8;
+  --bg-tertiary: #e8eaf0;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
   --text-muted: #94a3b8;
   --border-color: #e2e8f0;
   --card-bg: #ffffff;
-  --sidebar-bg: #ffffff;
+  --sidebar-bg: #0f1117;
+  --accent: #5b5bd6;
+  --accent-hover: #4d4dc4;
 }
 
 html.dark {
-  --bg-primary: #0f1419;
-  --bg-secondary: #1a1f2e;
-  --bg-tertiary: #252d3d;
-  --text-primary: #e4e6eb;
-  --text-secondary: #a0a6b8;
-  --text-muted: #6b7280;
-  --border-color: #2a3142;
-  --card-bg: #1a1f2e;
-  --sidebar-bg: #1a1f2e;
+  --bg-primary: #141924;
+  --bg-secondary: #0d1017;
+  --bg-tertiary: #1a2035;
+  --text-primary: #e8eaf0;
+  --text-secondary: #94a3b8;
+  --text-muted: #4b5563;
+  --border-color: #1e2a3a;
+  --card-bg: #141924;
+  --sidebar-bg: #0a0c12;
 }
 
 html,
@@ -29,12 +32,42 @@ body,
 #root {
   margin: 0;
   min-height: 100%;
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   background-color: var(--bg-secondary);
   color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   transition: background-color 0.3s, color 0.3s;
 }
 
 #root {
   width: 100%;
   min-height: 100vh;
+}
+
+/* Monospace for IDs, times, financial data */
+.font-mono-data {
+  font-family: 'JetBrains Mono', 'Fira Code', monospace;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 10px;
+}
+html.dark ::-webkit-scrollbar-thumb {
+  background: #2a3142;
+}
+
+/* Selection */
+::selection {
+  background: rgba(91, 91, 214, 0.15);
+  color: #5b5bd6;
 }

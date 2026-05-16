@@ -37,13 +37,13 @@ export const ThemeToggle = () => {
   return (
     <button
       onClick={() => setIsDark(!isDark)}
-      className="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+      className="w-9 h-9 flex items-center justify-center rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
       aria-label="Toggle theme"
     >
       {isDark ? (
-        <Sun className="w-5 h-5 text-amber-400" />
+        <Sun className="w-[18px] h-[18px] text-amber-400" />
       ) : (
-        <Moon className="w-5 h-5 text-slate-600" />
+        <Moon className="w-[18px] h-[18px]" />
       )}
     </button>
   );
