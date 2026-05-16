@@ -1,11 +1,12 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { 
-  Users, Clock, CalendarDays, AlertTriangle, Award, 
-  DollarSign, LayoutDashboard, CheckCircle2, XCircle, 
+import {
+  Users, Clock, CalendarDays, AlertTriangle, Award,
+  DollarSign, LayoutDashboard, CheckCircle2, XCircle,
   Clock4, Briefcase, FileText, Bell, UserCircle, ChevronDown, Activity,
   Calendar, Settings, Edit, Trash2, Plus, MessageSquare, Download, FileCode, Check, ShieldAlert,
   Paperclip, BarChart3
 } from 'lucide-react';
+import { ThemeProvider, ThemeToggle } from './ThemeProvider';
 
 // --- INITIAL DATA ---
 const INITIAL_USERS = [
@@ -158,21 +159,21 @@ const Badge = ({ children, variant = 'gray' }) => {
     gray: 'bg-slate-50 text-slate-700 border border-slate-200',
   };
   return (
-    <span className={`px-2.5 py-1 rounded-md text-xs font-medium tracking-wide ${colors[variant] || colors.gray}`}>
+    <span className={`px-2.5 py-1 rounded-md text-xs font-medium tracking-wide dark:opacity-90 ${colors[variant] || colors.gray}`}>
       {children}
     </span>
   );
 };
 
 const Card = ({ title, icon: Icon, children, className = '', action, description }) => (
-  <div className={`bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden flex flex-col ${className}`}>
+  <div className={`rounded-xl border shadow-sm overflow-hidden flex flex-col ${className}`} style={{ backgroundColor: 'var(--card-bg)', borderColor: 'var(--border-color)' }}>
     {(title || action) && (
-      <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-white">
+      <div className="px-6 py-4 border-b flex items-center justify-between" style={{ borderColor: 'var(--border-color)', backgroundColor: 'var(--card-bg)' }}>
         <div className="flex items-center gap-3">
-          {Icon && <div className="p-2 bg-slate-50 rounded-lg"><Icon className="w-5 h-5 text-indigo-600" /></div>}
+          {Icon && <div className="p-2 bg-slate-50 dark:bg-dark-border rounded-lg"><Icon className="w-5 h-5 text-indigo-600 dark:text-indigo-400" /></div>}
           <div>
-            <h3 className="font-semibold text-slate-800">{title}</h3>
-            {description && <p className="text-xs text-slate-500 mt-0.5">{description}</p>}
+            <h3 className="font-semibold text-slate-800 dark:text-dark-text">{title}</h3>
+            {description && <p className="text-xs text-slate-500 dark:text-dark-text-secondary mt-0.5">{description}</p>}
           </div>
         </div>
         {action && <div>{action}</div>}
@@ -206,7 +207,7 @@ const EmptyState = ({ message, icon: Icon }) => (
 
 const Modal = ({ title, onClose, children }) => (
   <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-    <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden flex flex-col max-h-[90vh] animate-in fade-in zoom-in-95 duration-200">
+    <div className="bg-white dark:bg-dark-card rounded-2xl shadow-2xl dark:shadow-none w-full max-w-md overflow-hidden flex flex-col max-h-[90vh] animate-in fade-in zoom-in-95 duration-200">
       <div className="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-white">
         <h3 className="font-semibold text-slate-800 text-lg">{title}</h3>
         <button onClick={onClose} className="text-slate-400 hover:text-slate-600 hover:bg-slate-100 p-1.5 rounded-lg transition-colors"><XCircle className="w-5 h-5"/></button>
@@ -981,7 +982,7 @@ export default function App() {
               tabIndex={0}
               onClick={() => openModal('VIEW_ATTENDANCE', log)}
               onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openModal('VIEW_ATTENDANCE', log); } }}
-              className="hover:bg-slate-50/80 transition-colors cursor-pointer"
+              className="hover:bg-slate-50/80 dark:hover:bg-dark-border/50 transition-colors cursor-pointer"
             >
               <td className="px-6 py-4 font-medium text-slate-700">{log.date}</td>
               <td className="px-6 py-4 font-semibold text-slate-800">{usersData.find(u => u.id === log.userId)?.name}</td>
@@ -1229,7 +1230,7 @@ export default function App() {
           tabIndex={0}
           onClick={() => openViolationReviewModal(v)}
           onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openViolationReviewModal(v); } }}
-          className="hover:bg-slate-50/80 transition-colors cursor-pointer"
+          className="hover:bg-slate-50/80 dark:hover:bg-dark-border/50 transition-colors cursor-pointer"
         >
           <td className="px-6 py-4 font-medium text-slate-600 text-xs tracking-wide">{v.date}</td>
           <td className="px-6 py-4 font-semibold text-slate-800">{usersData.find(u => u.id === v.userId)?.name}</td>
@@ -1338,7 +1339,7 @@ export default function App() {
             tabIndex={0}
             onClick={() => openModal('VIEW_BONUS', r)}
             onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openModal('VIEW_BONUS', r); } }}
-            className="hover:bg-slate-50/80 transition-colors cursor-pointer"
+            className="hover:bg-slate-50/80 dark:hover:bg-dark-border/50 transition-colors cursor-pointer"
           >
             <td className="px-6 py-4 font-semibold text-slate-800">{usersData.find(u => u.id === r.userId)?.name}</td>
             <td className="px-6 py-4 font-medium text-slate-700">{r.type}</td>
@@ -1600,7 +1601,7 @@ export default function App() {
                       tabIndex={0}
                       onClick={() => openModal('VIEW_ATTENDANCE', log)}
                       onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openModal('VIEW_ATTENDANCE', log); } }}
-                      className="hover:bg-slate-50/80 transition-colors cursor-pointer"
+                      className="hover:bg-slate-50/80 dark:hover:bg-dark-border/50 transition-colors cursor-pointer"
                     >
                       <td className="px-6 py-4 font-medium text-slate-700">{log.date}</td>
                       <td className="px-6 py-4 text-slate-600">{log.clockIn}</td>
@@ -1611,7 +1612,7 @@ export default function App() {
                 )}
                 {subTab.employee_dashboard === 'leaves' && (
                   renderTable(['Type', 'Duration', 'Days', 'State', 'Actions'], myLeaves, (leave, i) => (
-                    <tr key={i} role="button" tabIndex={0} onClick={() => openLeaveReviewModal(leave)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openLeaveReviewModal(leave); } }} className="hover:bg-slate-50/80 transition-colors cursor-pointer">
+                    <tr key={i} role="button" tabIndex={0} onClick={() => openLeaveReviewModal(leave)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openLeaveReviewModal(leave); } }} className="hover:bg-slate-50/80 dark:hover:bg-dark-border/50 transition-colors cursor-pointer">
                       <td className="px-6 py-4 text-slate-700 font-medium">{leave.type}</td>
                       <td className="px-6 py-4 text-slate-500 text-xs tracking-wide">{leave.startDate} <span className="mx-1 text-slate-300">→</span> {leave.endDate}</td>
                       <td className="px-6 py-4 font-bold text-slate-700">{leave.days}d</td>
@@ -1634,7 +1635,7 @@ export default function App() {
                     const rule = violationRules.find(r => r.id === v.ruleId) || { name: 'Unknown Rule', severity: 'Unknown' };
                     const typeDisplay = getViolationTypeDisplay(v, rule);
                     return (
-                      <tr key={i} role="button" tabIndex={0} onClick={() => openViolationReviewModal(v)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openViolationReviewModal(v); } }} className="hover:bg-slate-50/80 transition-colors cursor-pointer">
+                      <tr key={i} role="button" tabIndex={0} onClick={() => openViolationReviewModal(v)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openViolationReviewModal(v); } }} className="hover:bg-slate-50/80 dark:hover:bg-dark-border/50 transition-colors cursor-pointer">
                         <td className="px-6 py-4 font-medium text-slate-700">{typeDisplay}</td>
                         <td className="px-6 py-4"><Badge variant={rule.severity === 'Major' ? 'red' : rule.severity === 'Manual' ? 'gray' : 'yellow'}>{rule.severity}</Badge></td>
                         <td className="px-6 py-4"><Badge variant={v.status === 'Open' ? 'blue' : v?.status?.includes('Review') ? 'purple' : v.status === 'Penalized' ? 'red' : 'green'}>{v?.status?.replace('_', ' ')}</Badge></td>
@@ -1660,7 +1661,7 @@ export default function App() {
                     tabIndex={0}
                     onClick={() => openModal('VIEW_BONUS', r)}
                     onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openModal('VIEW_BONUS', r); } }}
-                    className="hover:bg-slate-50/80 transition-colors cursor-pointer"
+                    className="hover:bg-slate-50/80 dark:hover:bg-dark-border/50 transition-colors cursor-pointer"
                   >
                     <td className="px-6 py-4 font-medium text-slate-700">{r.type}</td>
                     <td className="px-6 py-4 text-slate-500 text-xs tracking-wide">{r.category}</td>
@@ -1773,53 +1774,55 @@ export default function App() {
   const navItems = baseNavItems.filter(item => !item.roles || item.roles.includes(currentUser?.role));
 
   return (
-    <div className="flex h-screen bg-[#F1F5F9] font-sans text-slate-800 overflow-hidden">
+    <ThemeProvider>
+      <div className="flex h-screen font-sans overflow-hidden" style={{ backgroundColor: 'var(--bg-secondary)', color: 'var(--text-primary)' }}>
       {/* SIDEBAR */}
-      <aside className="w-64 bg-white border-r border-slate-200 flex flex-col flex-shrink-0 z-20 shadow-[4px_0_24px_rgba(0,0,0,0.02)]">
-        <div className="p-6 border-b border-slate-100 flex-shrink-0">
-          <div className="flex items-center gap-2 text-indigo-600 font-black text-2xl tracking-tight"><Briefcase className="w-7 h-7" /><span>NexusHR</span></div>
-          <p className="text-[10px] text-slate-400 mt-1.5 font-bold tracking-widest uppercase">Core Architecture Demo</p>
+      <aside className="w-64 border-r flex flex-col flex-shrink-0 z-20" style={{ backgroundColor: 'var(--sidebar-bg)', borderColor: 'var(--border-color)' }}>
+        <div className="p-6 border-b border-slate-100 dark:border-dark-border flex-shrink-0">
+          <div className="flex items-center gap-2 text-indigo-600 dark:text-indigo-400 font-black text-2xl tracking-tight"><Briefcase className="w-7 h-7" /><span>NexusHR</span></div>
+          <p className="text-[10px] text-slate-400 dark:text-dark-text-secondary mt-1.5 font-bold tracking-widest uppercase">Core Architecture Demo</p>
         </div>
         <nav className="flex-1 px-4 py-6 space-y-1.5 overflow-y-auto">
           {navItems.map((item) => (
-            <button key={item.id} onClick={() => setActiveTab(item.id)} className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg font-semibold transition-all duration-200 text-sm ${activeTab === item.id ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/20' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'}`}>
-              <item.icon className={`w-5 h-5 ${activeTab === item.id ? 'text-indigo-200' : 'text-slate-400'}`} />{item.label}
+            <button key={item.id} onClick={() => setActiveTab(item.id)} className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg font-semibold transition-all duration-200 text-sm ${activeTab === item.id ? 'bg-indigo-600 dark:bg-indigo-600 text-white shadow-md shadow-indigo-600/20' : 'text-slate-600 dark:text-dark-text-secondary hover:bg-slate-100 dark:hover:bg-dark-border hover:text-slate-900 dark:hover:text-dark-text'}`}>
+              <item.icon className={`w-5 h-5 ${activeTab === item.id ? 'text-indigo-200' : 'text-slate-400 dark:text-dark-text-secondary'}`} />{item.label}
             </button>
           ))}
         </nav>
         
         {/* RBAC Simulator Box */}
-        <div className="p-5 border-t border-slate-800 bg-slate-900 text-slate-300 flex-shrink-0">
-          <div className="text-[11px] font-black uppercase tracking-widest mb-3 flex items-center gap-2 text-slate-400"><Users className="w-4 h-4 text-indigo-400"/> RBAC Simulator</div>
-          <select value={currentUserId} onChange={(e) => { setCurrentUserId(e.target.value); setActiveTab('dashboard'); }} className="w-full bg-slate-800 border border-slate-700 text-white text-sm font-medium rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 block p-2.5 shadow-sm outline-none transition-shadow">
+        <div className="p-5 border-t border-slate-200 dark:border-dark-border bg-slate-50 dark:bg-dark-border text-slate-700 dark:text-dark-text flex-shrink-0">
+          <div className="text-[11px] font-black uppercase tracking-widest mb-3 flex items-center gap-2 text-slate-500 dark:text-dark-text-secondary"><Users className="w-4 h-4 text-indigo-500 dark:text-indigo-400"/> RBAC Simulator</div>
+          <select value={currentUserId} onChange={(e) => { setCurrentUserId(e.target.value); setActiveTab('dashboard'); }} className="w-full bg-white dark:bg-dark-card border border-slate-300 dark:border-dark-border text-slate-900 dark:text-dark-text text-sm font-medium rounded-lg focus:ring-2 focus:ring-indigo-500 dark:focus:ring-indigo-600 focus:border-indigo-500 dark:focus:border-indigo-600 block p-2.5 shadow-sm outline-none transition-shadow">
             {usersData.map(u => <option key={u.id} value={u.id}>{u.name} ({u?.role?.replace('_', ' ')})</option>)}
           </select>
-          <p className="text-[10px] text-slate-500 mt-3 leading-snug">Changing users instantly alters module visibility and data scope (Role-Based Access).</p>
+          <p className="text-[10px] text-slate-600 dark:text-dark-text-secondary mt-3 leading-snug">Changing users instantly alters module visibility and data scope (Role-Based Access).</p>
         </div>
       </aside>
 
       {/* MAIN CONTENT */}
       <main className="flex-1 flex flex-col min-w-0 overflow-hidden relative">
         {/* HEADER */}
-        <header className="bg-white border-b border-slate-200 px-8 py-5 flex justify-between items-center flex-shrink-0 sticky top-0 z-10">
+        <header className="border-b px-8 py-5 flex justify-between items-center flex-shrink-0 sticky top-0 z-10" style={{ backgroundColor: 'var(--bg-primary)', borderColor: 'var(--border-color)' }}>
           <div>
-            <h1 className="text-2xl font-extrabold text-slate-800 capitalize tracking-tight flex items-center gap-2">
+            <h1 className="text-2xl font-extrabold text-slate-800 dark:text-dark-text capitalize tracking-tight flex items-center gap-2">
               {navItems.find(i => i.id === activeTab)?.label || 'Dashboard'}
             </h1>
           </div>
           <div className="flex items-center gap-5">
-            <button onClick={() => openModal('NOTIFICATIONS')} className="relative p-2 text-slate-400 hover:text-indigo-600 hover:bg-slate-50 rounded-full transition-colors"><Bell className="w-5 h-5" />{(leaves.filter(l => l?.status?.includes('Pending')).length + violations.filter(v => v.status === 'Under_Review').length) > 0 && <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-rose-500 border-2 border-white rounded-full"></span>}</button>
-            <div className="h-8 w-px bg-slate-200"></div>
+            <button onClick={() => openModal('NOTIFICATIONS')} className="relative p-2 text-slate-400 dark:text-dark-text-secondary hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-slate-50 dark:hover:bg-dark-border rounded-full transition-colors"><Bell className="w-5 h-5" />{(leaves.filter(l => l?.status?.includes('Pending')).length + violations.filter(v => v.status === 'Under_Review').length) > 0 && <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-rose-500 border-2 border-white dark:border-dark-card rounded-full"></span>}</button>
+            <ThemeToggle />
+            <div className="h-8 w-px bg-slate-200 dark:bg-dark-border"></div>
             
             {/* Profile Dropdown */}
             <div className="relative">
-              <button 
+              <button
                 onClick={() => setIsProfileOpen(!isProfileOpen)}
-                className="flex items-center gap-3 focus:outline-none hover:bg-slate-50 p-1.5 rounded-xl transition-colors"
+                className="flex items-center gap-3 focus:outline-none hover:bg-slate-50 dark:hover:bg-dark-border p-1.5 rounded-xl transition-colors"
               >
                 <div className="hidden md:block text-right">
-                  <p className="font-bold text-slate-800 text-sm leading-tight">{currentUser.name}</p>
-                  <p className="text-[11px] font-semibold tracking-wide uppercase text-indigo-600 leading-tight mt-0.5">{currentUser?.role?.replace('_', ' ')}</p>
+                  <p className="font-bold text-slate-800 dark:text-dark-text text-sm leading-tight">{currentUser.name}</p>
+                  <p className="text-[11px] font-semibold tracking-wide uppercase text-indigo-600 dark:text-indigo-400 leading-tight mt-0.5">{currentUser?.role?.replace('_', ' ')}</p>
                 </div>
                 <div className="w-10 h-10 bg-gradient-to-tr from-indigo-600 to-violet-500 text-white rounded-xl flex items-center justify-center font-bold shadow-sm ring-2 ring-white">
                   {currentUser?.name?.charAt(0)}
@@ -1858,7 +1861,7 @@ export default function App() {
         </header>
 
         {/* PAGE CONTENT */}
-        <div className="flex-1 overflow-auto p-8 bg-slate-50/50">
+        <div className="flex-1 overflow-auto p-8" style={{ backgroundColor: 'var(--bg-secondary)' }}>
           <div className="max-w-6xl mx-auto pb-12">
             {activeTab === 'dashboard' && renderDashboardContent()}
             {activeTab === 'time_leaves' && renderTimeAndLeaves()}
@@ -2174,6 +2177,7 @@ export default function App() {
           )}
         </Modal>
       )}
-    </div>
+      </div>
+    </ThemeProvider>
   );
 }
