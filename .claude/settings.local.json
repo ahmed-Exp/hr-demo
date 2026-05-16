@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(find \"C:/Users/acer/.claude/projects/C--Users-acer-Desktop-HR-Demo/memory/\" -type f -name \"*.md\" 2>/dev/null | head -20)",
+      "Skill(caveman:caveman-compress)",
+      "Skill(caveman:caveman-compress:*)",
+      "Skill(anthropic-skills:consolidate-memory)",
+      "Skill(anthropic-skills:consolidate-memory:*)",
+      "Skill(anthropic-skills:project-navigator)",
+      "Skill(anthropic-skills:project-navigator:*)",
+      "Read(//c/Users/acer/.claude/plugins/cache/caveman/caveman/63a91ecadbf4/skills/caveman-compress/**)",
+      "Bash(python3 -m scripts \"C:\\\\Users\\\\acer\\\\Desktop\\\\HR Demo\\\\.claude\\\\worktrees\\\\heuristic-margulis-91a206\\\\app\\\\README.md\")",
+      "Bash(python -m scripts \"C:\\\\Users\\\\acer\\\\Desktop\\\\HR Demo\\\\.claude\\\\worktrees\\\\heuristic-margulis-91a206\\\\app\\\\README.md\")",
+      "Bash(python -m \"C:\\\\Users\\\\acer\\\\.claude\\\\plugins\\\\cache\\\\caveman\\\\caveman\\\\63a91ecadbf4\\\\skills\\\\caveman-compress\\\\scripts\" \"app/README.md\")"
+    ]
+  }
+}
