@@ -191,7 +191,7 @@ const Badge = ({ children, variant = 'gray' }) => {
     gray:   'bg-slate-100 text-slate-600 ring-1 ring-slate-200/80',
   };
   return (
-    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold tracking-wide whitespace-nowrap ${colors[variant] || colors.gray}`}>
+    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold tracking-wide whitespace-nowrap ${colors[variant] || colors.gray}`}>
       {children}
     </span>
   );
@@ -272,7 +272,7 @@ const MiniBarChart = ({ data, title, icon: Icon }) => {
                 {item.value}
               </span>
             </div>
-            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider truncate w-full text-center">{item.label}</span>
+            <span className="text-xs font-bold text-slate-400 uppercase tracking-wider truncate w-full text-center">{item.label}</span>
           </div>
         ))}
       </div>
@@ -316,7 +316,7 @@ const AddViolationRuleForm = ({ onSave, onClose }) => {
         <div>
           <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-wider">Escalation Penalty (Days Deducted)</label>
           <input required type="number" min="0" step="0.1" value={penaltyDays} onChange={e => setPenaltyDays(e.target.value)} placeholder="e.g. 0.5" className="w-full border border-slate-200 dark:border-slate-700 rounded-lg px-3.5 py-2.5 text-sm bg-white dark:bg-slate-800/60 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 transition-all" />
-          <p className="text-[10px] text-slate-500 mt-1.5 leading-tight">This numeric penalty is automatically suggested when the employee hits the threshold limit. Set to 0 for a warning.</p>
+          <p className="text-xs text-slate-500 mt-1.5 leading-tight">This numeric penalty is automatically suggested when the employee hits the threshold limit. Set to 0 for a warning.</p>
         </div>
       </div>
       <div className="flex justify-end gap-3">
@@ -340,7 +340,7 @@ const EditViolationRuleForm = ({ rule, onSave, onClose }) => {
           <div><label className="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-wider">Severity</label><select value={severity} onChange={e => setSeverity(e.target.value)} className="w-full border border-slate-200 dark:border-slate-700 rounded-lg px-3.5 py-2.5 text-sm bg-white dark:bg-slate-800/60 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 transition-all"><option value="Minor">Minor</option><option value="Major">Major</option></select></div>
           <div><label className="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-wider">Threshold limit</label><input required type="number" min="1" value={threshold} onChange={e => setThreshold(e.target.value)} className="w-full border border-slate-200 dark:border-slate-700 rounded-lg px-3.5 py-2.5 text-sm bg-white dark:bg-slate-800/60 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 transition-all" /></div>
         </div>
-        <div><label className="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-wider">Penalty (Days Deducted)</label><input required type="number" min="0" step="0.5" value={penaltyDays} onChange={e => setPenaltyDays(e.target.value)} className="w-full border border-slate-200 dark:border-slate-700 rounded-lg px-3.5 py-2.5 text-sm bg-white dark:bg-slate-800/60 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 transition-all" /><p className="text-[10px] text-slate-500 mt-1.5">Set to 0 for warning only.</p></div>
+        <div><label className="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-wider">Penalty (Days Deducted)</label><input required type="number" min="0" step="0.5" value={penaltyDays} onChange={e => setPenaltyDays(e.target.value)} className="w-full border border-slate-200 dark:border-slate-700 rounded-lg px-3.5 py-2.5 text-sm bg-white dark:bg-slate-800/60 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 transition-all" /><p className="text-xs text-slate-500 mt-1.5">Set to 0 for warning only.</p></div>
       </div>
       <div className="flex justify-end gap-3">
         <button type="button" onClick={onClose} className="px-4 py-2 text-sm font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors">Cancel</button>
@@ -400,7 +400,7 @@ const AddViolationForm = ({ users, rules, onSave, onClose }) => {
               </option>
             ))}
           </select>
-          <p className="text-[11px] text-slate-500 mt-1.5">Matrix rules use the admin threshold and automatic penalty. <strong>Else</strong>: you name the incident, add details/photo, then set deduction when enforcing.</p>
+          <p className="text-xs text-slate-500 mt-1.5">Matrix rules use the admin threshold and automatic penalty. <strong>Else</strong>: you name the incident, add details/photo, then set deduction when enforcing.</p>
         </div>
         {ruleId === ELSE_VIOLATION_RULE_ID && (
           <div>
@@ -414,7 +414,7 @@ const AddViolationForm = ({ users, rules, onSave, onClose }) => {
         </div>
         <div className="bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 p-3 rounded-xl">
           <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-wider flex items-center gap-1"><Paperclip className="w-4 h-4"/> Photo / screenshot (optional)</label>
-          <p className="text-[11px] text-slate-500 mb-2">Upload an image for the incident record (stored as filename in this demo).</p>
+          <p className="text-xs text-slate-500 mb-2">Upload an image for the incident record (stored as filename in this demo).</p>
           <input type="file" accept="image/*" onChange={e => setLoggedAttachment(e.target.files[0]?.name || null)} className="w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-rose-50 file:text-rose-700 hover:file:bg-rose-100 cursor-pointer" />
         </div>
       </div>
@@ -502,7 +502,7 @@ const EditShiftForm = ({ shift, onSave, onClose }) => {
     <form onSubmit={(e) => { e.preventDefault(); onSave({ name, clockIn, clockOut, days, gracePeriod: parseInt(gracePeriod) }); }}>
       <div className="space-y-4 mb-6">
         <div><label className="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-wider">Shift Name</label><input required value={name} onChange={e => setName(e.target.value)} placeholder="e.g. Night Shift" className="w-full border border-slate-200 dark:border-slate-700 rounded-lg px-3.5 py-2.5 text-sm bg-white dark:bg-slate-800/60 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 transition-all" disabled={shift.isDefault} />
-        {shift.isDefault && <p className="text-[10px] text-slate-400 mt-1">Default shift name cannot be changed.</p>}
+        {shift.isDefault && <p className="text-xs text-slate-400 mt-1">Default shift name cannot be changed.</p>}
         </div>
         <div>
           <label className="block text-sm font-medium text-slate-700 mb-2">Working Days</label>
@@ -549,13 +549,14 @@ const AddHolidayForm = ({ onSave, onClose }) => {
   );
 };
 
-const RequestLeaveForm = ({ onSave, onClose }) => {
+const RequestLeaveForm = ({ onSave, onClose, existingLeaves = [] }) => {
   const [type, setType] = useState('Annual');
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
   const [reasonCategory, setReasonCategory] = useState('Personal Matters');
   const [customReason, setCustomReason] = useState('');
   const [attachment, setAttachment] = useState(null);
+  const [overlapError, setOverlapError] = useState('');
 
   // Dynamically calculate requested days
   const days = useMemo(() => {
@@ -569,6 +570,18 @@ const RequestLeaveForm = ({ onSave, onClose }) => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    const newStart = new Date(startDate);
+    const newEnd = new Date(endDate);
+    const overlap = existingLeaves.find(l => {
+      const lStart = new Date(l.startDate);
+      const lEnd = new Date(l.endDate);
+      return newStart <= lEnd && newEnd >= lStart;
+    });
+    if (overlap) {
+      setOverlapError(`Overlaps with existing ${overlap.type} leave (${overlap.startDate} → ${overlap.endDate}, ${overlap.status?.replace('_', ' ')}).`);
+      return;
+    }
+    setOverlapError('');
     const finalReason = reasonCategory === 'Other (Please specify)' ? customReason : `${reasonCategory} - ${customReason}`;
     onSave({ type, startDate, endDate, days, reason: finalReason, attachment });
   };
@@ -597,10 +610,17 @@ const RequestLeaveForm = ({ onSave, onClose }) => {
           </div>
         )}
 
+        {overlapError && (
+          <div className="bg-rose-50 border border-rose-200 p-3 rounded-lg flex items-start gap-2">
+            <AlertTriangle className="w-4 h-4 text-rose-500 flex-shrink-0 mt-0.5" />
+            <p className="text-xs text-rose-700 font-semibold">{overlapError}</p>
+          </div>
+        )}
+
         {isSickLeaveOver2Days && (
           <div className="bg-rose-50 border border-rose-200 p-3 rounded-lg animate-in fade-in slide-in-from-top-2">
             <label className="block text-sm font-bold text-rose-800 mb-1 flex items-center gap-1"><AlertTriangle className="w-4 h-4"/> Mandatory Doctor's Note</label>
-            <p className="text-[11px] text-rose-600 mb-2">Company policy requires a medical certificate for sick leaves exceeding 2 days.</p>
+            <p className="text-xs text-rose-600 mb-2">Company policy requires a medical certificate for sick leaves exceeding 2 days.</p>
             <input required type="file" onChange={e => setAttachment(e.target.files[0]?.name)} className="w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-rose-100 file:text-rose-700 hover:file:bg-rose-200 cursor-pointer" />
           </div>
         )}
@@ -639,7 +659,7 @@ const ReasonForm = ({ label, submitText, submitClass="bg-indigo-600 hover:bg-ind
         {allowAttachment && (
           <div className="bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 p-3 rounded-xl">
             <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-wider flex items-center gap-1"><Paperclip className="w-4 h-4"/> Supporting Proof (Optional)</label>
-            <p className="text-[11px] text-slate-500 mb-2">Upload a photo, screenshot, or PDF to support your case.</p>
+            <p className="text-xs text-slate-500 mb-2">Upload a photo, screenshot, or PDF to support your case.</p>
             <input type="file" onChange={e => setAttachment(e.target.files[0]?.name)} className="w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer" />
           </div>
         )}
@@ -1064,6 +1084,18 @@ export default function App() {
           {v.status === 'Open' && (
             <button type="button" onClick={() => { closeModal(); openModal('ENFORCE_VIOLATION', { violation: v, rule }); }} className="px-3 py-2 rounded-xl text-xs font-bold bg-rose-600 text-white hover:bg-rose-700 shadow-sm shadow-rose-500/20 transition-all active:scale-[0.98]">Enforce</button>
           )}
+          {v.status === 'Penalized' && currentUser?.role === 'HR_Admin' && !v.appealReason && (
+            <button
+              type="button"
+              onClick={() => openConfirm(
+                `Undo enforcement for this violation? It will revert to Open with 0 deduction days. Use only to correct errors.`,
+                () => setViolationsData(prev => prev.map(vi => vi.id === v.id ? { ...vi, status: 'Open', deductionDays: 0, appealRejectReason: '' } : vi))
+              )}
+              className="px-3 py-2 rounded-xl text-xs font-bold bg-amber-500 text-white hover:bg-amber-600 shadow-sm shadow-amber-500/20 transition-all active:scale-[0.98]"
+            >
+              Undo Enforcement
+            </button>
+          )}
           {v.status === 'Under_Review' && (
             <>
               <button type="button" onClick={() => openConfirm('Accept this excuse and clear the violation?', () => setViolationsData(prev => prev.map(vi => vi.id === v.id ? { ...vi, status: 'Excused', deductionDays: 0 } : vi)))} className="px-3 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm shadow-emerald-500/20 transition-all active:scale-[0.98]">Accept excuse</button>
@@ -1094,7 +1126,7 @@ export default function App() {
         <thead>
           <tr className="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-700/60">
             {headers.map((h, i) => (
-              <th key={i} className="px-6 py-3 text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest">{h}</th>
+              <th key={i} className="px-6 py-3 text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest">{h}</th>
             ))}
           </tr>
         </thead>
@@ -1129,12 +1161,12 @@ export default function App() {
           action={currentUser?.role !== 'Employee' && (
             <div className="flex items-center gap-3 bg-slate-50 dark:bg-slate-800 p-1.5 rounded-xl border border-slate-200 dark:border-slate-700">
               <div className="flex items-center gap-1 border-r border-slate-200 dark:border-slate-700 pr-3">
-                 <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest px-1">Weekly</span>
+                 <span className="text-xs font-bold text-slate-400 uppercase tracking-widest px-1">Weekly</span>
                  <button onClick={() => handleAttendanceExport('Weekly', 'csv')} className="p-1.5 text-slate-400 hover:text-indigo-600 hover:bg-white dark:hover:bg-slate-700 rounded-lg transition-colors" title="Export CSV"><Download className="w-3.5 h-3.5"/></button>
                  <button onClick={() => handleAttendanceExport('Weekly', 'html')} className="p-1.5 text-slate-400 hover:text-indigo-600 hover:bg-white dark:hover:bg-slate-700 rounded-lg transition-colors" title="Export HTML"><FileCode className="w-3.5 h-3.5"/></button>
               </div>
               <div className="flex items-center gap-1">
-                 <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest px-1">Monthly</span>
+                 <span className="text-xs font-bold text-slate-400 uppercase tracking-widest px-1">Monthly</span>
                  <button onClick={() => handleAttendanceExport('Monthly', 'csv')} className="p-1.5 text-slate-400 hover:text-indigo-600 hover:bg-white dark:hover:bg-slate-700 rounded-lg transition-colors" title="Export CSV"><Download className="w-3.5 h-3.5"/></button>
                  <button onClick={() => handleAttendanceExport('Monthly', 'html')} className="p-1.5 text-slate-400 hover:text-indigo-600 hover:bg-white dark:hover:bg-slate-700 rounded-lg transition-colors" title="Export HTML"><FileCode className="w-3.5 h-3.5"/></button>
               </div>
@@ -1165,7 +1197,7 @@ export default function App() {
                   <div className="flex gap-2 items-center">
                     <button type="button" onClick={() => openModal('EDIT_ATTENDANCE', log)} className="p-1.5 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors" title="Edit Log"><Edit className="w-4 h-4"/></button>
                     {log.status === 'Late' && (
-                      <button type="button" onClick={() => openModal('WAIVE_ATTENDANCE', log)} className="text-[11px] font-bold text-emerald-700 bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800/40 px-2 py-1 rounded-lg hover:bg-emerald-100 transition-colors">Waive</button>
+                      <button type="button" onClick={() => openModal('WAIVE_ATTENDANCE', log)} className="text-xs font-bold text-emerald-700 bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800/40 px-2 py-1 rounded-lg hover:bg-emerald-100 transition-colors">Waive</button>
                     )}
                   </div>
                 </td>
@@ -1223,10 +1255,10 @@ export default function App() {
         <td className="px-6 py-4" onClick={(e) => e.stopPropagation()}>
           <div className="flex gap-2 items-center flex-wrap">
           {leave.reason && (
-            <button onClick={() => openModal('VIEW_REASON', { title: 'Leave Request Reason', text: leave.reason, attachment: leave.attachment })} className="text-indigo-600 bg-indigo-50 dark:bg-indigo-900/20 px-2 py-1.5 rounded-lg border border-indigo-200 dark:border-indigo-800/40 hover:bg-indigo-100 text-[11px] font-semibold flex items-center gap-1 transition-colors"><FileText className="w-3 h-3"/> View Reason</button>
+            <button onClick={() => openModal('VIEW_REASON', { title: 'Leave Request Reason', text: leave.reason, attachment: leave.attachment })} className="text-indigo-600 bg-indigo-50 dark:bg-indigo-900/20 px-2 py-1.5 rounded-lg border border-indigo-200 dark:border-indigo-800/40 hover:bg-indigo-100 text-xs font-semibold flex items-center gap-1 transition-colors"><FileText className="w-3 h-3"/> View Reason</button>
           )}
           {leave.rejectReason && (
-            <button onClick={() => openModal('VIEW_REASON', { title: 'Rejection Details', text: leave.rejectReason })} className="text-rose-600 bg-rose-50 dark:bg-rose-900/20 px-2 py-1.5 rounded-lg border border-rose-200 dark:border-rose-800/40 hover:bg-rose-100 text-[11px] font-semibold flex items-center gap-1 transition-colors"><FileText className="w-3 h-3"/> View Rejection</button>
+            <button onClick={() => openModal('VIEW_REASON', { title: 'Rejection Details', text: leave.rejectReason })} className="text-rose-600 bg-rose-50 dark:bg-rose-900/20 px-2 py-1.5 rounded-lg border border-rose-200 dark:border-rose-800/40 hover:bg-rose-100 text-xs font-semibold flex items-center gap-1 transition-colors"><FileText className="w-3 h-3"/> View Rejection</button>
           )}
           {currentUser?.role !== 'Employee' && leave?.status?.includes('Pending') && (
             <>
@@ -1289,7 +1321,7 @@ export default function App() {
               ],
             })}
           >
-            <td className="px-6 py-4 font-semibold text-slate-800 dark:text-slate-200">{s.name} {s.isDefault && <span className="ml-2 text-[10px] font-bold bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded uppercase tracking-wider">Default</span>}</td>
+            <td className="px-6 py-4 font-semibold text-slate-800 dark:text-slate-200">{s.name} {s.isDefault && <span className="ml-2 text-xs font-bold bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded uppercase tracking-wider">Default</span>}</td>
             <td className="px-6 py-4"><div className="flex gap-1 flex-wrap">{s.days?.map(d => <Badge key={d} variant="purple">{d}</Badge>)}</div></td>
             <td className="px-6 py-4 font-medium text-slate-600 dark:text-slate-400">{s.clockIn}</td>
             <td className="px-6 py-4 font-medium text-slate-600 dark:text-slate-400">{s.clockOut}</td>
@@ -1428,10 +1460,10 @@ export default function App() {
                 {v.status === 'Open' && <button onClick={() => openModal('ENFORCE_VIOLATION', { violation: v, rule })} className="text-rose-700 bg-rose-50 dark:bg-rose-900/20 border border-rose-200 dark:border-rose-800/40 px-3 py-1.5 rounded-lg hover:bg-rose-100 text-xs font-bold transition-all">Enforce</button>}
                 {v.status === 'Under_Review' && <button onClick={() => openConfirm('Accept this excuse and clear the violation?', () => setViolationsData(prev => prev.map(vi => vi.id === v.id ? { ...vi, status: 'Excused', deductionDays: 0 } : vi)))} className="text-emerald-700 bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800/40 px-3 py-1.5 rounded-lg hover:bg-emerald-100 text-xs font-bold transition-all">Accept Excuse</button>}
                 {v.status === 'Under_Review' && <button onClick={() => openModal('ENFORCE_VIOLATION', { violation: v, rule })} className="text-rose-700 bg-rose-50 dark:bg-rose-900/20 border border-rose-200 dark:border-rose-800/40 px-3 py-1.5 rounded-lg hover:bg-rose-100 text-xs font-bold transition-all">Reject & Enforce</button>}
-                <div className="flex border border-slate-200 rounded-lg overflow-hidden ml-1">
-                  <button onClick={() => openModal('VIOLATION_ALERT', { user: usersData.find(u => u.id === v.userId), rule, violationLabel: getViolationTypeDisplay(v, rule) })} className="p-1.5 bg-white text-slate-400 hover:text-indigo-600 hover:bg-slate-50 transition-colors border-r border-slate-200" title="Simulate Alert"><MessageSquare className="w-3.5 h-3.5"/></button>
-                  <button onClick={() => openModal('EDIT_VIOLATION', v)} className="p-1.5 bg-white text-slate-400 hover:text-indigo-600 hover:bg-slate-50 transition-colors border-r border-slate-200" title="Edit"><Edit className="w-3.5 h-3.5"/></button>
-                  <button onClick={() => openModal('DELETE_VIOLATION', { id: v.id })} className="p-1.5 bg-white text-slate-400 hover:text-rose-600 hover:bg-slate-50 transition-colors" title="Delete"><Trash2 className="w-3.5 h-3.5"/></button>
+                <div className="flex border border-slate-200 dark:border-slate-700 rounded-lg overflow-hidden ml-1">
+                  <button onClick={() => openModal('VIOLATION_ALERT', { user: usersData.find(u => u.id === v.userId), rule, violationLabel: getViolationTypeDisplay(v, rule) })} className="p-1.5 bg-white dark:bg-slate-800 text-slate-400 hover:text-indigo-600 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors border-r border-slate-200 dark:border-slate-700" title="Simulate Alert"><MessageSquare className="w-3.5 h-3.5"/></button>
+                  <button onClick={() => openModal('EDIT_VIOLATION', v)} className="p-1.5 bg-white dark:bg-slate-800 text-slate-400 hover:text-indigo-600 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors border-r border-slate-200 dark:border-slate-700" title="Edit"><Edit className="w-3.5 h-3.5"/></button>
+                  <button onClick={() => openModal('DELETE_VIOLATION', { id: v.id })} className="p-1.5 bg-white dark:bg-slate-800 text-slate-400 hover:text-rose-600 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors" title="Delete"><Trash2 className="w-3.5 h-3.5"/></button>
                 </div>
               </>
             )}
@@ -1443,7 +1475,7 @@ export default function App() {
 
     return (
       <div className="space-y-6 animate-in fade-in duration-300">
-        <div className="flex justify-between items-center bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+        <div className="flex justify-between items-center bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm">
            <div>
              <h2 className="text-lg font-bold text-slate-800">Violations Control Center</h2>
              <p className="text-xs text-slate-500">Manage accountability matrix and user infractions.</p>
@@ -1470,9 +1502,9 @@ export default function App() {
                 <td className="px-6 py-4 font-bold text-slate-700">{rule.threshold} <span className="text-xs text-slate-400 font-normal">Occurrences</span></td>
                 <td className="px-6 py-4 text-slate-600 font-medium">{rule.penaltyDays > 0 ? `Deduct ${rule.penaltyDays} Day(s)` : 'Warning Only'}</td>
                 <td className="px-6 py-4">
-                  <div className="flex border border-slate-200 rounded-lg overflow-hidden w-fit">
-                    <button onClick={() => openModal('EDIT_VIOLATION_RULE', rule)} className="p-1.5 bg-white text-slate-400 hover:text-indigo-600 hover:bg-slate-50 transition-colors border-r border-slate-200" title="Edit Rule"><Edit className="w-3.5 h-3.5"/></button>
-                    <button onClick={() => openConfirm(`Delete the "${rule.name}" rule?`, () => setViolationRules(prev => prev.filter(r => r.id !== rule.id)))} className="p-1.5 bg-white text-slate-400 hover:text-rose-600 hover:bg-slate-50 transition-colors" title="Delete Rule"><Trash2 className="w-3.5 h-3.5"/></button>
+                  <div className="flex border border-slate-200 dark:border-slate-700 rounded-lg overflow-hidden w-fit">
+                    <button onClick={() => openModal('EDIT_VIOLATION_RULE', rule)} className="p-1.5 bg-white dark:bg-slate-800 text-slate-400 hover:text-indigo-600 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors border-r border-slate-200 dark:border-slate-700" title="Edit Rule"><Edit className="w-3.5 h-3.5"/></button>
+                    <button onClick={() => openConfirm(`Delete the "${rule.name}" rule?`, () => setViolationRules(prev => prev.filter(r => r.id !== rule.id)))} className="p-1.5 bg-white dark:bg-slate-800 text-slate-400 hover:text-rose-600 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors" title="Delete Rule"><Trash2 className="w-3.5 h-3.5"/></button>
                   </div>
                 </td>
               </tr>
@@ -1530,7 +1562,11 @@ export default function App() {
             <td className="px-6 py-4"><Badge variant={r.status === 'Awarded' ? 'green' : 'yellow'}>{r?.status?.replace('_', ' ')}</Badge></td>
             <td className="px-6 py-4" onClick={(e) => e.stopPropagation()}>
               {r?.status?.includes('Pending') && currentUser?.role === 'HR_Admin' && <button type="button" onClick={() => setRewardsData(prev => prev.map(reward => reward.id === r.id ? { ...reward, status: 'Awarded' } : reward))} className="text-emerald-700 bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800/40 px-3 py-1.5 rounded-lg hover:bg-emerald-100 text-xs font-bold transition-all">Final Approve</button>}
-              {r?.status?.includes('Pending') && currentUser?.role !== 'HR_Admin' && <span className="text-slate-400 text-xs italic">Pending HR</span>}
+              {r?.status?.includes('Pending') && currentUser?.role !== 'HR_Admin' && (
+                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-700 ring-1 ring-amber-200/80">
+                  <Clock4 className="w-3 h-3" /> Awaiting HR
+                </span>
+              )}
             </td>
           </tr>
         ))}
@@ -1655,8 +1691,14 @@ export default function App() {
     const myRewards = rewardsData.filter(r => r.userId === currentUser.id);
 
     const annualLeaveEntitlement = 14;
-    const approvedLeaveDays = myLeaves.filter(l => l.status === 'Approved').reduce((sum, l) => sum + (l.days || 0), 0);
+    const approvedLeaveDays = myLeaves
+      .filter(l => l.status === 'Approved' && l.type === 'Annual')
+      .reduce((sum, l) => sum + (l.days || 0), 0);
+    const pendingAnnualDays = myLeaves
+      .filter(l => l.status?.includes('Pending') && l.type === 'Annual')
+      .reduce((sum, l) => sum + (l.days || 0), 0);
     const leaveBalance = annualLeaveEntitlement - approvedLeaveDays;
+    const projectedBalance = leaveBalance - pendingAnnualDays;
     const pendingCount = currentUser?.role !== 'Employee'
       ? leaves.filter(l => l?.status?.includes('Pending')).length
       : myLeaves.filter(l => l?.status?.includes('Pending')).length;
@@ -1670,14 +1712,25 @@ export default function App() {
               <div>
                 <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-1.5">Leave Balance</p>
                 <h4 className="text-3xl font-black text-slate-800 dark:text-slate-100 leading-none">{leaveBalance}<span className="text-sm font-semibold text-slate-400 ml-1">days</span></h4>
-                <p className="text-xs text-slate-400 mt-2">{approvedLeaveDays} of {annualLeaveEntitlement} used</p>
+                <p className="text-xs text-slate-400 mt-2">{approvedLeaveDays} of {annualLeaveEntitlement} approved</p>
+                {pendingAnnualDays > 0 && (
+                  <p className="text-xs text-amber-500 mt-1 font-semibold flex items-center gap-1">
+                    <Clock4 className="w-3 h-3" />{pendingAnnualDays} day(s) pending approval
+                  </p>
+                )}
+                {pendingAnnualDays > 0 && projectedBalance < 0 && (
+                  <p className="text-xs text-rose-500 mt-0.5 font-semibold">Projected deficit if approved</p>
+                )}
               </div>
               <div className="w-10 h-10 bg-sky-100 dark:bg-sky-900/40 rounded-xl flex items-center justify-center flex-shrink-0">
                 <CalendarDays className="w-5 h-5 text-sky-600 dark:text-sky-400"/>
               </div>
             </div>
-            <div className="mt-3 h-1 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
-              <div className="h-full bg-sky-400 rounded-full transition-all duration-700" style={{ width: `${Math.min((approvedLeaveDays / annualLeaveEntitlement) * 100, 100)}%` }} />
+            <div className="mt-3 h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden flex">
+              <div className="h-full bg-sky-400 rounded-l-full transition-all duration-700" style={{ width: `${Math.min((approvedLeaveDays / annualLeaveEntitlement) * 100, 100)}%` }} />
+              {pendingAnnualDays > 0 && (
+                <div className="h-full bg-amber-300 transition-all duration-700" style={{ width: `${Math.min((pendingAnnualDays / annualLeaveEntitlement) * 100, 100 - (approvedLeaveDays / annualLeaveEntitlement) * 100)}%` }} />
+              )}
             </div>
           </div>
           <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-700/60 p-5 shadow-sm hover:shadow-md transition-shadow">
@@ -1733,7 +1786,7 @@ export default function App() {
                 )}
               </div>
               {currentUser?.role === 'Employee' && (
-                <p className="text-[11px] text-slate-500 mt-4 flex items-center gap-1.5 bg-slate-50 p-2 rounded-lg border border-slate-100">
+                <p className="text-xs text-slate-500 mt-4 flex items-center gap-1.5 bg-slate-50 p-2 rounded-lg border border-slate-100">
                   <AlertTriangle className="w-3.5 h-3.5 text-amber-500" /> Checking in late automatically triggers the T&A Webhook to the Violations Engine.
               </p>
             )}
@@ -1866,10 +1919,10 @@ export default function App() {
                       <td className="px-6 py-4" onClick={(e) => e.stopPropagation()}>
                         <div className="flex gap-2 items-center flex-wrap">
                         {leave.reason && (
-                          <button onClick={() => openModal('VIEW_REASON', { title: 'Leave Request Reason', text: leave.reason, attachment: leave.attachment })} className="text-indigo-600 bg-indigo-50 dark:bg-indigo-900/20 px-2 py-1.5 rounded-lg border border-indigo-200 dark:border-indigo-800/40 hover:bg-indigo-100 text-[11px] font-semibold flex items-center gap-1 transition-colors"><FileText className="w-3 h-3"/> View Reason</button>
+                          <button onClick={() => openModal('VIEW_REASON', { title: 'Leave Request Reason', text: leave.reason, attachment: leave.attachment })} className="text-indigo-600 bg-indigo-50 dark:bg-indigo-900/20 px-2 py-1.5 rounded-lg border border-indigo-200 dark:border-indigo-800/40 hover:bg-indigo-100 text-xs font-semibold flex items-center gap-1 transition-colors"><FileText className="w-3 h-3"/> View Reason</button>
                         )}
                         {leave.rejectReason && (
-                          <button onClick={() => openModal('VIEW_REASON', { title: 'Rejection Details', text: leave.rejectReason })} className="text-rose-600 bg-rose-50 dark:bg-rose-900/20 px-2 py-1.5 rounded-lg border border-rose-200 dark:border-rose-800/40 hover:bg-rose-100 text-[11px] font-semibold flex items-center gap-1 transition-colors"><FileText className="w-3 h-3"/> View Rejection</button>
+                          <button onClick={() => openModal('VIEW_REASON', { title: 'Rejection Details', text: leave.rejectReason })} className="text-rose-600 bg-rose-50 dark:bg-rose-900/20 px-2 py-1.5 rounded-lg border border-rose-200 dark:border-rose-800/40 hover:bg-rose-100 text-xs font-semibold flex items-center gap-1 transition-colors"><FileText className="w-3 h-3"/> View Rejection</button>
                         )}
                         </div>
                       </td>
@@ -1988,7 +2041,7 @@ export default function App() {
                   { label: 'Violation deduction days', value: `${row.totalDeductionDays} day(s)` },
                   { label: 'Violation deduction amount', value: `-$${Number(row.deductionAmount).toLocaleString()}` },
                   { label: 'Bonuses amount', value: `+$${Number(row.bonusAmount).toLocaleString()}` },
-                  { label: 'Net ledger', value: `$${Number(row.net).toLocaleString()}` },
+                  { label: 'Net ledger', value: row.net < 0 ? `$${Number(row.net).toLocaleString()} ⚠ Deficit — deductions exceed base salary` : `$${Number(row.net).toLocaleString()}` },
                 ],
               })}
             >
@@ -2003,7 +2056,11 @@ export default function App() {
                 -${row.deductionAmount.toLocaleString()} <span className="text-xs font-normal text-slate-400 block tracking-wide">({row.totalDeductionDays} days)</span>
               </td>
               <td className="px-6 py-4 text-emerald-600 font-bold">+${row.bonusAmount.toLocaleString()}</td>
-              <td className="px-6 py-4 font-black text-slate-900 text-lg">${row.net.toLocaleString()}</td>
+              <td className={`px-6 py-4 font-black text-lg flex items-center gap-2 ${row.net < 0 ? 'text-rose-600' : 'text-slate-900 dark:text-slate-100'}`}>
+                {row.net < 0 && <AlertTriangle className="w-4 h-4 text-rose-500 flex-shrink-0" />}
+                ${row.net.toLocaleString()}
+                {row.net < 0 && <span className="text-xs font-semibold text-rose-400 bg-rose-50 border border-rose-200 px-1.5 py-0.5 rounded ml-1">Deficit</span>}
+              </td>
             </ClickableRow>
           ))}
         </Card>
@@ -2045,7 +2102,7 @@ export default function App() {
               onClick={() => setActiveTab(item.id)}
               className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all duration-150 ${
                 activeTab === item.id
-                  ? 'bg-white/10 text-white'
+                  ? 'bg-white/10 text-white shadow-[inset_3px_0_0_#818cf8]'
                   : 'text-slate-400 hover:bg-white/5 hover:text-slate-200'
               }`}
             >
@@ -2059,7 +2116,7 @@ export default function App() {
         {/* RBAC Simulator */}
         <div className="p-3 border-t border-white/5 flex-shrink-0">
           <div className="bg-white/5 rounded-xl p-3">
-            <div className="text-[10px] font-bold uppercase tracking-widest mb-2.5 flex items-center gap-1.5 text-slate-500">
+            <div className="text-xs font-bold uppercase tracking-widest mb-2.5 flex items-center gap-1.5 text-slate-500">
               <Users className="w-3.5 h-3.5 text-indigo-400 flex-shrink-0" /> Role Simulator
             </div>
             <select
@@ -2074,7 +2131,7 @@ export default function App() {
                 </option>
               ))}
             </select>
-            <p className="text-[10px] text-slate-600 mt-2 leading-snug">Switch to change module access and data scope.</p>
+            <p className="text-xs text-slate-600 mt-2 leading-snug">Switch to change module access and data scope.</p>
           </div>
         </div>
       </aside>
@@ -2113,7 +2170,7 @@ export default function App() {
                 </div>
                 <div className="hidden md:block text-left">
                   <p className="font-bold text-slate-800 dark:text-slate-100 text-[13px] leading-tight">{currentUser.name}</p>
-                  <p className="text-[10px] font-bold tracking-widest uppercase text-indigo-500 leading-tight">{currentUser?.role?.replace('_', ' ')}</p>
+                  <p className="text-xs font-bold tracking-widest uppercase text-indigo-500 leading-tight">{currentUser?.role?.replace('_', ' ')}</p>
                 </div>
                 <ChevronDown className={`w-3.5 h-3.5 text-slate-400 transition-transform duration-200 ${isProfileOpen ? 'rotate-180' : ''}`} />
               </button>
@@ -2254,7 +2311,7 @@ export default function App() {
               <p className="text-slate-500 text-sm text-center mt-2 mb-5 leading-relaxed">
                 <strong className="text-slate-700 dark:text-slate-300">{modalConfig.data?.user?.name}</strong> has been notified about their <strong className="text-slate-700 dark:text-slate-300">{modalConfig.data?.violationLabel || modalConfig.data?.rule?.name}</strong> violation.
               </p>
-              <div className="bg-[#0d1117] text-emerald-400 p-4 rounded-xl text-[11px] font-mono w-full leading-relaxed border border-slate-700">
+              <div className="bg-[#0d1117] text-emerald-400 p-4 rounded-xl text-xs font-mono w-full leading-relaxed border border-slate-700">
                 <p className="text-slate-500">▶ Sending payload to notification queue...</p>
                 <p className="mt-1">▶ To: {modalConfig.data?.user?.name}</p>
                 <p>▶ Channel: Slack DM / WhatsApp (+1xxx)</p>
@@ -2284,9 +2341,14 @@ export default function App() {
           )}
           {modalConfig.type === 'ADD_HOLIDAY' && <AddHolidayForm onClose={closeModal} onSave={(data) => { setCalendar(prev => [...prev, { id: 'C' + Date.now(), name: data.name, startDate: data.startDate, endDate: data.endDate, type: data.type }]); closeModal(); }} />}
           {modalConfig.type === 'REQUEST_LEAVE' && (
-            <RequestLeaveForm onClose={closeModal} onSave={(data) => {
-                setLeavesData(prev => [...prev, { id: 'L' + Date.now(), userId: currentUserId, type: data.type, startDate: data.startDate, endDate: data.endDate, status: 'Pending_Manager', days: data.days, reason: data.reason, attachment: data.attachment }]); closeModal();
-              }} />
+            <RequestLeaveForm
+              existingLeaves={leavesData.filter(l => l.userId === currentUserId && l.status !== 'Rejected')}
+              onClose={closeModal}
+              onSave={(data) => {
+                setLeavesData(prev => [...prev, { id: 'L' + Date.now(), userId: currentUserId, type: data.type, startDate: data.startDate, endDate: data.endDate, status: 'Pending_Manager', days: data.days, reason: data.reason, attachment: data.attachment }]);
+                closeModal();
+              }}
+            />
           )}
           {modalConfig.type === 'REJECT_LEAVE' && <ReasonForm allowAttachment={false} label="Reason for Rejection" submitText="Reject Leave" submitClass="bg-rose-600 hover:bg-rose-700" onClose={closeModal} onSave={(data) => { setLeavesData(prev => prev.map(l => l.id === modalConfig.data.id ? { ...l, status: 'Rejected', rejectReason: data.reason } : l)); closeModal(); }} />}
           {modalConfig.type === 'ADD_EXCUSE' && <ReasonForm label="Reason / Excuse" submitText="Submit Excuse" onClose={closeModal} onSave={(data) => { setViolationsData(prev => prev.map(v => v.id === modalConfig.data.id ? { ...v, status: 'Under_Review', excuse: data.reason, attachment: data.attachment } : v)); closeModal(); }} />}
@@ -2318,6 +2380,14 @@ export default function App() {
                   </button>
                 )}
               >
+                {modalConfig.data?.status?.includes('Pending') && currentUser?.role !== 'HR_Admin' && (
+                  <div className="mb-4 flex items-start gap-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/40 p-3 rounded-xl">
+                    <Clock4 className="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5" />
+                    <p className="text-xs text-amber-800 dark:text-amber-300 font-semibold leading-snug">
+                      This nomination is pending final approval by HR. No action required from you.
+                    </p>
+                  </div>
+                )}
                 <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-5 text-sm">
                   <div>
                     <dt className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Bonus type</dt>
