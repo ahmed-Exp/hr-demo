@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 /* ─── Design Tokens ────────────────────────────────── */
 :root {
   --bg-primary: #ffffff;
@@ -42,7 +44,7 @@ body,
 
 #root {
   width: 100%;
-  min-height: 100vh;
+  min-height: 100dvh;
 }
 
 /* Monospace for IDs, times, financial data */
