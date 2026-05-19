@@ -5,7 +5,7 @@
 
 ## 1. Overview
 
-**NexusHR Core Demo** is a single-page HR management web app. It covers the full HR workflow: attendance tracking, leave management, disciplinary violations, rewards/bonuses, and payroll pre-processing — across three role tiers.
+**NexusHR Core Demo** is a single-page HR management web app. It covers the full HR workflow: attendance tracking, leave management, disciplinary violations, rewards/bonuses, payroll pre-processing, and performance review cycles — across three role tiers.
 
 **Key characteristics:**
 - Role-based access control (3 roles: Employee, Team Leader, HR Admin)
@@ -42,11 +42,12 @@ Accent color: **Indigo #5b5bd6** throughout.
 
 ### 3.1 User
 
-**Fields:** `id, name, role, department, managerId, status, hireDate, baseSalary, shiftId, bankDetails`
+**Fields:** `id, name, role, department, managerId, status, hireDate, baseSalary, shiftId, jobTitle, bankDetails`
 
 - `role`: one of `Employee`, `Team_Leader`, `HR_Admin`
 - `managerId`: references another user's `id` (null for HR Admin)
 - `shiftId`: references a shift template; falls back to the default shift if unset
+- `jobTitle`: free-text string (e.g. `"Frontend Engineer"`, `"Marketing Manager"`); used to auto-match employees to review templates when a cycle activates
 - `bankDetails`: `null` by default; set via the Edit Bank Details modal (see Section 7.17)
 - `status`: `Active` | `Inactive`
 
@@ -104,12 +105,13 @@ Accent color: **Indigo #5b5bd6** throughout.
 
 ### 3.7 Leave Request
 
-**Fields:** `id, userId, type, startDate, endDate, days, status, reason, attachment, rejectionReason, cancelReason, refundedDays`
+**Fields:** `id, userId, type, startDate, endDate, days, status, reason, attachment, rejectionReason, cancelReason, refundedDays, holidayRefundDays`
 
 - `type`: `"Annual"` | `"Sick"` | `"Unpaid"` | `"Maternity_Paternity"` | `"Bereavement"`
 - `status`: `"Pending_Manager"` | `"Approved"` | `"Rejected"` | `"Cancelled"`
 - `cancelReason`: string — present on all `Cancelled` leaves
-- `refundedDays`: number — present on `Cancelled` Annual leaves only; days returned to balance
+- `refundedDays`: number — present on `Cancelled` Annual leaves only; days returned to balance on manual cancellation
+- `holidayRefundDays`: number — present on `Approved` Annual leaves when a company holiday is added retroactively and overlaps with the leave; accumulated across multiple holiday additions
 - `attachment`: filename string; required for Sick leave > 2 days
 - `rejectionReason`: set when manager/HR rejects
 
@@ -120,6 +122,43 @@ Accent color: **Indigo #5b5bd6** throughout.
 - `category`: `"Automated"` | `"Manual Nominated"`
 - `status`: `"Pending_HR"` | `"Awarded"`
 - `type`: free text (e.g., "Perfect Attendance Bonus", "Spot Bonus")
+
+### 3.9 ReviewTemplate
+
+**Fields:** `id, name, jobTitles, competencies`
+
+- `name`: free text (e.g., `"Engineering Template"`)
+- `jobTitles`: string array — job title values that auto-map to this template when a cycle activates (e.g., `["Frontend Engineer", "Backend Engineer"]`)
+- `competencies`: array of `{ id, name }` objects defining what is rated in reviews
+
+Three default templates ship with seed data: Engineering, Marketing, Management.
+
+### 3.10 ReviewCycle
+
+**Fields:** `id, name, period, startDate, endDate, status, createdAt`
+
+- `period`: `"Monthly"` | `"Quarterly"` | `"Yearly"`
+- `status`: `"Draft"` | `"Active"` | `"Closed"`
+- When activated, one `ReviewRecord` is auto-generated per non-HR employee
+
+### 3.11 ReviewRecord
+
+**Fields:** `id, cycleId, employeeId, managerId, templateId, status, selfAssessment, managerReview, hrFeedback`
+
+- `status`: `"Pending_Self"` | `"Pending_Manager"` | `"Pending_HR"` | `"Completed"`
+- `templateId`: which `ReviewTemplate` was used; HR can change it post-activation if unsubmitted
+- `selfAssessment`: `{ ratings: { [competencyId]: 1–5 }, comment, submittedAt }` | `null`
+- `managerReview`: `{ ratings: { [competencyId]: 1–5 }, comment, privateNote, submittedAt }` | `null` — `privateNote` is HR-only
+- `hrFeedback`: `{ comment, finalRating: 1–5, submittedAt }` | `null`
+
+**State machine:**
+```
+Pending_Self → [employee submits] → Pending_Manager
+Pending_Manager → [manager submits] → Pending_HR
+Pending_HR → [HR finalizes] → Completed
+```
+
+**Rating scale:** 1 = Needs Improvement, 2 = Below Expectations, 3 = Meets Expectations, 4 = Exceeds Expectations, 5 = Outstanding
 
 ---
 
@@ -141,6 +180,7 @@ Accent color: **Indigo #5b5bd6** throughout.
 | Team Time & Leaves | No | Yes | Yes |
 | Attendance Reports | No | Yes | Yes |
 | Team Performance | No | Yes | Yes |
+| Performance Reviews | No | Yes | Yes |
 | Payroll | No | No | Yes |
 | Settings | No | Yes | Yes |
 
@@ -377,6 +417,49 @@ Settings page contains configuration panels:
 
 ---
 
+### 6.6 Performance Reviews
+
+**Visible to:** Team Leader, HR Admin (nav page); Employee (Dashboard → Reviews sub-tab)
+
+Three sub-tabs via `SegmentControl`: **Cycles** | **Reviews** | **Templates**
+
+Tab visibility by role:
+- **Templates**: HR Admin only
+- **Cycles**: HR Admin only
+- **Reviews**: Team Leader + HR Admin
+
+#### Templates Sub-tab (HR Admin only)
+- Table: Template Name, Job Titles (indigo tag pills), Competencies (comma-separated), Actions
+- Actions: Edit (pencil) → **EDIT_REVIEW_TEMPLATE modal**, Delete (trash)
+- "New Template" button → **ADD_REVIEW_TEMPLATE modal**
+
+#### Cycles Sub-tab (HR Admin only)
+- Table: Cycle Name, Period, Dates, Status badge, Employee count, Actions
+- Status badges: `Draft` → gray, `Active` → green, `Closed` → blue
+- Actions:
+  - Draft cycles: "Activate" button → **ACTIVATE_CYCLE modal**, "Delete" button → confirm
+  - Active cycles: "Close" button → **CLOSE_CYCLE modal**
+- "New Cycle" button → **ADD_REVIEW_CYCLE modal**
+- Clicking a row opens **VIEW_CYCLE** (read-only detail)
+
+#### Reviews Sub-tab (TL + HR)
+- RBAC filter: TL sees direct reports only; HR sees all
+- Table: Employee, Job Title, Cycle, Status badge, Self Avg (color-coded), Manager Avg, Final Rating, Actions
+- Avg scores use `RATING_COLORS`: rose/orange/amber/emerald/indigo for 1–5
+- Actions column:
+  - `Pending_Manager` + viewer is manager or HR → "Review" button → **MANAGER_REVIEW modal**
+  - `Pending_HR` + viewer is HR → "Finalize" button → **HR_FINALIZE modal**
+- Clicking a row → **VIEW_REVIEW modal**
+
+#### Employee Dashboard: Reviews Sub-tab
+- Shows employee's own `ReviewRecord`s
+- Table: Cycle, Period, Template, Status, Self Avg, Final Rating (with label), Action
+- `Pending_Self` rows: "Start Assessment" button → **SELF_ASSESSMENT modal**
+- All other rows: "View" button → **VIEW_REVIEW modal**
+- Empty state shown if no records exist
+
+---
+
 ### 6.X Attendance Reports Page
 
 **Visible to:** Team Leader, HR Admin  
@@ -543,6 +626,10 @@ Same as ADD_SHIFT, pre-filled. Converts stored "09:00 AM" format to HH:MM for `<
 - Reason (textarea)
 - Doctor's Note (file input, `image/*,application/pdf`) — conditionally required for Sick leave if days > 2
 
+**Days preview**: displayed dynamically as dates are entered. Counts only the employee's shift working days within the range, excluding company holidays. Off-days and holidays show as 0 deduction.
+
+**Past-date validation**: Start Date and End Date inputs have `min` set to today; submission is also blocked server-side if start date is before today. Shows inline error: "Start date cannot be in the past."
+
 **Overlap validation**: prevents submission if dates overlap with any existing non-rejected leave for same employee. Shows inline error: "This request overlaps with an existing leave."
 
 **Buttons**: Cancel | Submit Request
@@ -559,28 +646,49 @@ Same as ADD_SHIFT, pre-filled. Converts stored "09:00 AM" format to HH:MM for `<
 **Visible to**: TL and HR_Admin only, on `Approved` leaves
 **Buttons**: Cancel | Confirm Cancellation (red)
 
-### 7.13 ADD_EXCUSE
+### 7.13 VIEW_RECORD (Leave)
+**Title**: "Leave request"  
+**Triggered by**: clicking a leave row anywhere in the app  
+**Shows fields** (empty values hidden):
+- Employee
+- Type
+- Start date
+- End date
+- Days
+- Refunded days — shown only when `holidayRefundDays > 0`; displays the count of days refunded due to company holiday overlap
+- Refund reason — shown only when `holidayRefundDays > 0`; auto-labeled "Company holiday overlap"
+- State
+- Reason
+- Rejection reason
+- Attachment
+
+**Actions** (TL / HR Admin only):
+- View rejection button (when rejection reason exists)
+- Approve / Reject buttons (when status is Pending)
+- Cancel leave button (when status is Approved)
+
+### 7.14 ADD_EXCUSE
 **Title**: "Submit Excuse"  
 **Shows**: Violation details  
 **Fields**: Excuse / explanation (textarea, required)  
 **Effect**: Sets violation `status` to `Under_Review`, stores `excuseText`  
 **Buttons**: Cancel | Submit Excuse
 
-### 7.14 APPEAL_VIOLATION
+### 7.15 APPEAL_VIOLATION
 **Title**: "Appeal Violation"  
 **Shows**: Violation details, current status  
 **Fields**: Appeal reason (textarea)  
 **Effect**: Sets violation status to `Under_Review`  
 **Buttons**: Cancel | Submit Appeal
 
-### 7.15 APPEAL_ATTENDANCE
+### 7.16 APPEAL_ATTENDANCE
 **Title**: "Appeal Attendance Record"  
 **Shows**: Attendance date, status  
 **Fields**: Appeal reason (textarea, required)  
 **Effect**: Sets `appealStatus: 'Pending'`, stores `appealReason` on the attendance record  
 **Buttons**: Cancel | Submit Appeal
 
-### 7.16 ADD_BONUS
+### 7.17 ADD_BONUS
 **Title**: "Nominate Bonus"  
 **Fields**:
 - Employee (select)
@@ -591,7 +699,7 @@ Same as ADD_SHIFT, pre-filled. Converts stored "09:00 AM" format to HH:MM for `<
 **Effect**: Creates reward with `status: 'Pending_HR'`, `category: 'Manual Nominated'`  
 **Buttons**: Cancel | Submit Nomination
 
-### 7.17 EDIT_BANK_DETAILS
+### 7.18 EDIT_BANK_DETAILS
 **Title**: "Edit Bank Details"  
 **Fields**:
 - Transfer Type (select: Internal Transfer (Saudi Bank) / International Transfer / Western Union Pick-up)
@@ -602,36 +710,36 @@ Same as ADD_SHIFT, pre-filled. Converts stored "09:00 AM" format to HH:MM for `<
 
 **Buttons**: Cancel | Save
 
-### 7.18 EDIT_SALARY
+### 7.19 EDIT_SALARY
 **Title**: "Edit Base Salary"  
 **Shows**: Employee name, current salary  
 **Fields**: New base salary (number input)  
 **Buttons**: Cancel | Save
 
-### 7.19 EDIT_ATTENDANCE
+### 7.20 EDIT_ATTENDANCE
 **Title**: "Edit Attendance Record" (or "Log Attendance" for new)  
 **Fields**: Employee (select), Date, Clock In (time), Clock Out (time), Status (select: On Time / Late / Excused / Absent), Notes  
 **Buttons**: Cancel | Save
 
-### 7.20 WAIVE_ATTENDANCE
+### 7.21 WAIVE_ATTENDANCE
 **Title**: "Waive Record as Excused"  
 **Shows**: Record summary  
 **Fields**: Reason for waiver (textarea)  
 **Effect**: Sets status to `Excused`  
 **Buttons**: Cancel | Confirm Waiver
 
-### 7.21 EXPORT_SUCCESS
+### 7.22 EXPORT_SUCCESS
 **Title**: "Export Complete"  
 Simple confirmation: "Your file has been downloaded."  
 **Button**: Close
 
-### 7.22 VIEW_BONUS
+### 7.23 VIEW_BONUS
 **Title**: Bonus type as title  
 **Fields (read-only)**: Employee, Category, Date, Amount, Status, Reason  
 HR Admin sees "Award" button if status is `Pending_HR`  
 **Button**: Close (+ Award if eligible)
 
-### 7.23 VIEW_ATTENDANCE
+### 7.24 VIEW_ATTENDANCE
 **Title**: "Attendance Record"  
 **Fields**: Employee, Date, Clock In, Clock Out, Status (badge), Notes, Reason  
 If appeal exists: Appeal Status (badge), Appeal Reason  
@@ -639,23 +747,23 @@ TL/HR action buttons: "Edit Record", "Waive as Excused"
 TL can approve/reject pending attendance appeals from here  
 **Button**: Close
 
-### 7.24 VIEW_RECORD (Payroll)
+### 7.25 VIEW_RECORD (Payroll)
 **Title**: Employee name  
 **Fields**: Employee, Employee ID, Base Salary, Violation Deduction Days, Violation Deduction Amount, Bonuses Amount, Net Ledger  
 Deficit warning if `net < 0`: red alert banner  
 "Edit base salary" button  
 **Button**: Close
 
-### 7.25 VIEW_REASON
+### 7.26 VIEW_REASON
 **Title**: Context-dependent (e.g., "Leave Details", "Violation Details")  
 Shows full reason text, rejection reason if rejected, status badge  
 **Button**: Close
 
-### 7.26 CONFIRM
+### 7.27 CONFIRM
 Generic confirmation dialog. Takes: `title`, `message`, `confirmLabel`, `confirmVariant` (red/indigo), `onConfirm` callback.  
 **Buttons**: Cancel | [confirmLabel]
 
-### 7.27 NOTIFICATIONS
+### 7.28 NOTIFICATIONS
 **Title**: "Notifications"  
 Three sections with colored section headers:
 1. **Pending Leave Approvals** (amber) — lists all `Pending_Manager` leaves with employee name + leave type + date range
@@ -663,6 +771,77 @@ Three sections with colored section headers:
 3. **Attendance Appeals** (sky) — lists attendance records with `appealStatus: 'Pending'` with employee name + date
 
 Empty state per section if none. Bell icon badge in header = total count across all three.  
+**Button**: Close
+
+### 7.28 ADD_REVIEW_TEMPLATE
+**Title**: "New Review Template"
+**Fields**: Template Name (text), Job Titles (tag editor — type + Enter to add, click × to remove), Competencies (dynamic list with add/remove/rename; pre-filled from DEFAULT_COMPETENCIES preset)
+**Buttons**: Cancel | Save Template (disabled if name, jobTitles, or competencies empty)
+
+### 7.29 EDIT_REVIEW_TEMPLATE
+Same as ADD_REVIEW_TEMPLATE, pre-filled with existing template data.
+**Buttons**: Cancel | Save Template
+
+### 7.30 ADD_REVIEW_CYCLE
+**Title**: "New Review Cycle"
+**Fields**:
+- Cycle Name (text)
+- Period (toggle: Monthly / Quarterly / Yearly) — selecting a period auto-fills Start/End Date
+- Start Date / End Date (date pickers, editable after auto-fill)
+
+**Buttons**: Cancel | Create Draft (creates cycle with `status: "Draft"`)
+
+### 7.31 ACTIVATE_CYCLE
+**Title**: `"Activate: <cycle name>"`
+**Logic**: Scans all non-HR employees. For each, checks if `user.jobTitle` matches any template's `jobTitles[]`. Auto-assigns matched templates.
+**Shows**:
+- Amber warning banner if any employees are unmatched
+- Emerald success banner if all matched
+- Table: Employee, Job Title, Assigned Template (dropdown — editable for all rows)
+- Unmatched rows highlighted amber
+
+**Activate button** disabled until all employees have a template assigned.
+**Effect**: Sets cycle `status → "Active"`, generates one `ReviewRecord` per non-HR employee.
+**Buttons**: Cancel | Activate Cycle (emerald, disabled until all resolved)
+
+### 7.32 CLOSE_CYCLE
+**Title**: "Close Review Cycle"
+Confirmation dialog. Warns that in-progress reviews remain in their current state.
+**Effect**: Sets cycle `status → "Closed"`.
+**Buttons**: Cancel | Close Cycle
+
+### 7.33 SELF_ASSESSMENT
+**Title**: "Self-Assessment"
+**Shows**: Employee name + template name in indigo info banner
+**Fields**: Per-competency star rating (1–5) with label; Overall Comments (textarea)
+**Effect**: Sets `record.selfAssessment`, advances status `Pending_Self → Pending_Manager`
+**Buttons**: Cancel | Submit Self-Assessment (disabled until all competencies rated)
+
+### 7.34 MANAGER_REVIEW
+**Title**: "Manager Review"
+**Shows**: Employee name + template name in indigo info banner; for each competency, employee's self-rating shown as read-only reference above the manager's rating input
+**Fields**: Per-competency star rating (1–5); Feedback for Employee (textarea); Private Note — HR only (textarea, dashed border, slate bg)
+**Effect**: Sets `record.managerReview`, advances status `Pending_Manager → Pending_HR`
+**Buttons**: Cancel | Submit Review (disabled until all competencies rated)
+
+### 7.35 HR_FINALIZE
+**Title**: "Finalize Review"
+**Shows**: Employee name in indigo banner; Self Avg + Manager Avg as large colored numbers in a 2-column grid; Manager's Private Note in amber box (if present)
+**Fields**: Final Overall Rating (1–5 stars); HR Comment (textarea)
+**Effect**: Sets `record.hrFeedback`, advances status `Pending_HR → Completed`
+**Buttons**: Cancel | Finalize Review (emerald, disabled until final rating selected)
+
+### 7.36 VIEW_REVIEW
+**Title**: "Performance Review"
+**Shows** (role-filtered):
+- Employee name, job title, cycle name + period, status badge
+- Competency scores table: Competency | Self | Manager (star ratings, read-only)
+- Employee Comment (if self-assessment submitted)
+- Manager Feedback (if manager review submitted)
+- Manager Private Note (amber box, HR Admin only)
+- HR Finalization block: Final Rating + HR comment (if completed)
+- Action buttons at bottom: "Submit Review" (TL/HR if `Pending_Manager`), "Finalize" (HR if `Pending_HR`)
+
 **Button**: Close
 
 ---
@@ -737,12 +916,16 @@ Approved        → Cancelled  (TL/HR cancels, reason required)
 
 **Leave balance calculation**:
 - Total entitlement: 14 days (Annual only)
-- Used: sum of `days` for `status === 'Approved'` Annual leaves
+- Used: sum of `(days − holidayRefundDays)` for `status === 'Approved'` Annual leaves
 - Cancelled used: sum of `(days − refundedDays)` for `status === 'Cancelled'` Annual leaves
 - Pending: sum of `days` for `status === 'Pending_Manager'` Annual leaves
 - Remaining: `14 − used − cancelledUsed − pending`
 - Full cancel stores `refundedDays = leave.days` (zero net deduction)
 - Partial cancel stores `refundedDays = N` where `1 ≤ N < leave.days`
+
+**Days counting**: `days` is the number of working days in the leave date range — calendar days that fall on the employee's shift working days AND are not company holidays. Off-days (per the employee's shift) and company holidays do not count toward the leave balance.
+
+**Retroactive holiday refund**: When a company holiday is added and its date range overlaps with an existing `Approved` Annual leave, the system automatically computes how many working days (per that employee's shift) fall on the new holiday within the leave range, and adds them to `holidayRefundDays` on the leave record. Subsequent holiday additions accumulate on the same field. Only Annual leaves are affected.
 
 **Overlap detection**: On submitting a new leave request, check all existing leaves for same employee that are NOT `Rejected`. If any date range overlaps with the new request, block submission with inline error message.
 Cancelled leaves are excluded from overlap detection (same behaviour as Rejected).
@@ -779,6 +962,44 @@ If `net < 0`: flagged as deficit.
 `bellCount = pendingLeaves.length + violationsUnderReview.length + attendanceAppeals.length`
 
 Shown as a red badge on the bell icon in the header. Clicking the bell opens the NOTIFICATIONS modal.
+
+### 8.9 Performance Review Cycle Logic
+
+**Cycle activation:**
+1. HR creates a cycle (status: `Draft`) via ADD_REVIEW_CYCLE modal.
+2. HR clicks "Activate" → ACTIVATE_CYCLE modal scans all non-HR employees.
+3. Each employee is auto-matched to a template via `user.jobTitle ∈ template.jobTitles[]`.
+4. Unmatched employees block activation — HR must assign a template manually in the conflict table.
+5. On confirm: cycle status → `Active`; one `ReviewRecord` generated per non-HR employee with `status: "Pending_Self"`.
+
+**Review pipeline:**
+```
+Pending_Self   → employee submits SELF_ASSESSMENT       → Pending_Manager
+Pending_Manager → manager submits MANAGER_REVIEW         → Pending_HR
+Pending_HR     → HR submits HR_FINALIZE                 → Completed
+```
+
+**Score calculation:**
+- `selfAvg = average of all competency ratings in selfAssessment.ratings`
+- `mgrAvg = average of all competency ratings in managerReview.ratings`
+- `finalRating` = HR-set integer 1–5 (not auto-calculated)
+- Color coding: 1 → rose, 2 → orange, 3 → amber, 4 → emerald, 5 → indigo
+
+**Template assignment after activation:** HR can change a record's `templateId` via CHANGE_TEMPLATE modal as long as the record has not yet been submitted (i.e. `status === "Pending_Self"`).
+
+**Cycle closure:** HR clicks "Close" on any Active cycle. Status → `Closed`. In-progress records remain in their current state — no automatic resolution.
+
+**RBAC summary:**
+| Action | Employee | Team Leader | HR Admin |
+|---|---|---|---|
+| Submit self-assessment (own record) | Yes | Yes | — |
+| Submit manager review | — | Yes (direct reports) | Yes (all) |
+| Finalize review | — | — | Yes |
+| Create / activate / close cycles | — | — | Yes |
+| Manage templates | — | — | Yes |
+| View own completed review | Yes | Yes | Yes |
+| View team reviews | — | Yes (direct reports) | Yes (all) |
+| See manager private notes | — | — | Yes |
 
 ---
 

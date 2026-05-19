@@ -4,21 +4,21 @@ import {
   DollarSign, LayoutDashboard, CheckCircle2, XCircle,
   Clock4, Briefcase, FileText, Bell, UserCircle, ChevronDown, Activity,
   Calendar, Settings, Edit, Trash2, Plus, MessageSquare, Download, FileCode, Check, ShieldAlert,
-  Paperclip, BarChart3, ChevronLeft, ChevronRight, TrendingUp
+  Paperclip, BarChart3, ChevronLeft, ChevronRight, TrendingUp, ClipboardList, Star, X
 } from 'lucide-react';
 import { ThemeProvider, ThemeToggle } from './ThemeProvider';
 
 // --- INITIAL DATA ---
 const INITIAL_USERS = [
-  { id: 'E001', name: 'Sarah Connor', role: 'Employee', department: 'Engineering', managerId: 'TL01', status: 'Active', hireDate: '2023-01-15', baseSalary: 5000, shiftId: 'SH1', bankDetails: { type: 'internal', fullName: 'Sarah Connor', bankName: 'Bank of America', accountNo: '987654321098', iban: 'SA4420000001234567890123' } },
-  { id: 'E002', name: 'John Smith', role: 'Employee', department: 'Engineering', managerId: 'TL01', status: 'Active', hireDate: '2023-06-01', baseSalary: 4500, shiftId: 'SH2', bankDetails: { type: 'internal', fullName: 'John Smith', bankName: 'Chase Bank', accountNo: '123456789012', iban: 'SA0380000000608010167519' } },
-  { id: 'E003', name: 'Kyle Reese', role: 'Employee', department: 'Marketing', managerId: 'TL02', status: 'Active', hireDate: '2024-02-10', baseSalary: 4800, shiftId: 'SH1', bankDetails: { type: 'western_union', fullName: 'Kyle Reese', documentType: 'Passport', documentId: 'P9834521', nationality: 'American', age: 32 } },
-  { id: 'E004', name: 'Derek Reese', role: 'Employee', department: 'Marketing', managerId: 'TL02', status: 'Active', hireDate: '2024-03-15', baseSalary: 4200, shiftId: 'SH1', bankDetails: null },
-  { id: 'E005', name: 'Miles Dyson', role: 'Employee', department: 'Engineering', managerId: 'TL01', status: 'Active', hireDate: '2022-11-01', baseSalary: 6000, shiftId: 'SH1', bankDetails: null },
-  { id: 'E006', name: 'Tarissa Dyson', role: 'Employee', department: 'Engineering', managerId: 'TL01', status: 'Active', hireDate: '2023-08-20', baseSalary: 5500, shiftId: 'SH1', bankDetails: null },
-  { id: 'TL01', name: 'Marcus Wright', role: 'Team_Leader', department: 'Engineering', managerId: 'HR01', status: 'Active', hireDate: '2021-03-10', baseSalary: 8000, shiftId: 'SH1', bankDetails: { type: 'internal', fullName: 'Marcus Wright', bankName: 'Wells Fargo', accountNo: '112233445566', iban: 'SA7060000001122334455667' } },
-  { id: 'TL02', name: 'James Gordon', role: 'Team_Leader', department: 'Marketing', managerId: 'HR01', status: 'Active', hireDate: '2022-05-12', baseSalary: 7800, shiftId: 'SH1', bankDetails: null },
-  { id: 'HR01', name: 'Eleanor Vance', role: 'HR_Admin', department: 'Human Resources', managerId: null, status: 'Active', hireDate: '2019-11-20', baseSalary: 9500, shiftId: 'SH1', bankDetails: { type: 'international', fullName: 'Eleanor Vance', country: 'United Kingdom', bankName: 'Barclays', swiftCode: 'BARCGB22', iban: 'GB29BARC20201530093459' } },
+  { id: 'E001', name: 'Sarah Connor', role: 'Employee', department: 'Engineering', managerId: 'TL01', status: 'Active', hireDate: '2023-01-15', baseSalary: 5000, shiftId: 'SH1', jobTitle: 'Frontend Engineer', bankDetails: { type: 'internal', fullName: 'Sarah Connor', bankName: 'Bank of America', accountNo: '987654321098', iban: 'SA4420000001234567890123' } },
+  { id: 'E002', name: 'John Smith', role: 'Employee', department: 'Engineering', managerId: 'TL01', status: 'Active', hireDate: '2023-06-01', baseSalary: 4500, shiftId: 'SH2', jobTitle: 'Backend Engineer', bankDetails: { type: 'internal', fullName: 'John Smith', bankName: 'Chase Bank', accountNo: '123456789012', iban: 'SA0380000000608010167519' } },
+  { id: 'E003', name: 'Kyle Reese', role: 'Employee', department: 'Marketing', managerId: 'TL02', status: 'Active', hireDate: '2024-02-10', baseSalary: 4800, shiftId: 'SH1', jobTitle: 'Marketing Specialist', bankDetails: { type: 'western_union', fullName: 'Kyle Reese', documentType: 'Passport', documentId: 'P9834521', nationality: 'American', age: 32 } },
+  { id: 'E004', name: 'Derek Reese', role: 'Employee', department: 'Marketing', managerId: 'TL02', status: 'Active', hireDate: '2024-03-15', baseSalary: 4200, shiftId: 'SH1', jobTitle: 'Content Writer', bankDetails: null },
+  { id: 'E005', name: 'Miles Dyson', role: 'Employee', department: 'Engineering', managerId: 'TL01', status: 'Active', hireDate: '2022-11-01', baseSalary: 6000, shiftId: 'SH1', jobTitle: 'Backend Engineer', bankDetails: null },
+  { id: 'E006', name: 'Tarissa Dyson', role: 'Employee', department: 'Engineering', managerId: 'TL01', status: 'Active', hireDate: '2023-08-20', baseSalary: 5500, shiftId: 'SH1', jobTitle: 'Frontend Engineer', bankDetails: null },
+  { id: 'TL01', name: 'Marcus Wright', role: 'Team_Leader', department: 'Engineering', managerId: 'HR01', status: 'Active', hireDate: '2021-03-10', baseSalary: 8000, shiftId: 'SH1', jobTitle: 'Engineering Manager', bankDetails: { type: 'internal', fullName: 'Marcus Wright', bankName: 'Wells Fargo', accountNo: '112233445566', iban: 'SA7060000001122334455667' } },
+  { id: 'TL02', name: 'James Gordon', role: 'Team_Leader', department: 'Marketing', managerId: 'HR01', status: 'Active', hireDate: '2022-05-12', baseSalary: 7800, shiftId: 'SH1', jobTitle: 'Marketing Manager', bankDetails: null },
+  { id: 'HR01', name: 'Eleanor Vance', role: 'HR_Admin', department: 'Human Resources', managerId: null, status: 'Active', hireDate: '2019-11-20', baseSalary: 9500, shiftId: 'SH1', jobTitle: 'HR Administrator', bankDetails: { type: 'international', fullName: 'Eleanor Vance', country: 'United Kingdom', bankName: 'Barclays', swiftCode: 'BARCGB22', iban: 'GB29BARC20201530093459' } },
 ];
 
 const INITIAL_SHIFTS = [
@@ -199,6 +199,48 @@ const INITIAL_REWARDS = [
   { id: 'R2', userId: 'E002', type: 'Spot Bonus', category: 'Manual Nominated', date: '2026-05-05', status: 'Pending_HR', amount: 500, reason: 'Led client demo; team shipped milestone two days early.' },
 ];
 
+const RATING_LABELS = { 1: 'Needs Improvement', 2: 'Below Expectations', 3: 'Meets Expectations', 4: 'Exceeds Expectations', 5: 'Outstanding' };
+const RATING_COLORS = { 1: 'text-rose-600', 2: 'text-orange-500', 3: 'text-amber-500', 4: 'text-emerald-600', 5: 'text-indigo-600' };
+const DEFAULT_COMPETENCIES = [
+  { id: 'DC1', name: 'Quality of Work' },
+  { id: 'DC2', name: 'Communication' },
+  { id: 'DC3', name: 'Teamwork' },
+  { id: 'DC4', name: 'Reliability' },
+  { id: 'DC5', name: 'Initiative' },
+];
+
+const INITIAL_REVIEW_TEMPLATES = [
+  { id: 'RT1', name: 'Engineering Template', jobTitles: ['Frontend Engineer', 'Backend Engineer'], competencies: [{ id: 'RT1C1', name: 'Code Quality' }, { id: 'RT1C2', name: 'Technical Skills' }, { id: 'RT1C3', name: 'Communication' }, { id: 'RT1C4', name: 'Reliability' }, { id: 'RT1C5', name: 'Initiative' }] },
+  { id: 'RT2', name: 'Marketing Template', jobTitles: ['Marketing Specialist', 'Content Writer'], competencies: [{ id: 'RT2C1', name: 'Campaign Performance' }, { id: 'RT2C2', name: 'Creativity' }, { id: 'RT2C3', name: 'Communication' }, { id: 'RT2C4', name: 'Reliability' }, { id: 'RT2C5', name: 'Collaboration' }] },
+  { id: 'RT3', name: 'Management Template', jobTitles: ['Engineering Manager', 'Marketing Manager'], competencies: [{ id: 'RT3C1', name: 'Leadership' }, { id: 'RT3C2', name: 'Team Development' }, { id: 'RT3C3', name: 'Communication' }, { id: 'RT3C4', name: 'Strategic Thinking' }, { id: 'RT3C5', name: 'Execution' }] },
+];
+
+const INITIAL_REVIEW_CYCLES = [
+  { id: 'RC1', name: 'Q1 2026 Performance Review', period: 'Quarterly', startDate: '2026-01-01', endDate: '2026-03-31', status: 'Closed', createdAt: '2025-12-20' },
+  { id: 'RC2', name: 'Q2 2026 Performance Review', period: 'Quarterly', startDate: '2026-04-01', endDate: '2026-06-30', status: 'Active', createdAt: '2026-03-25' },
+];
+
+const INITIAL_REVIEW_RECORDS = [
+  // RC1 — Closed, all Completed
+  { id: 'RR1', cycleId: 'RC1', employeeId: 'E001', managerId: 'TL01', templateId: 'RT1', status: 'Completed', selfAssessment: { ratings: { RT1C1: 4, RT1C2: 4, RT1C3: 4, RT1C4: 5, RT1C5: 3 }, comment: 'Delivered all features on schedule. Communication could improve during cross-team sprints.', submittedAt: '2026-03-24' }, managerReview: { ratings: { RT1C1: 4, RT1C2: 5, RT1C3: 4, RT1C4: 5, RT1C5: 4 }, comment: 'Sarah consistently ships quality code. Strong reliability and growing technical depth.', privateNote: 'Candidate for senior role next review.', submittedAt: '2026-03-27' }, hrFeedback: { comment: 'Strong performer, approved for annual merit review.', finalRating: 4, submittedAt: '2026-03-31' } },
+  { id: 'RR2', cycleId: 'RC1', employeeId: 'E002', managerId: 'TL01', templateId: 'RT1', status: 'Completed', selfAssessment: { ratings: { RT1C1: 3, RT1C2: 3, RT1C3: 3, RT1C4: 3, RT1C5: 3 }, comment: 'Met most targets. Attendance was an issue this quarter.', submittedAt: '2026-03-24' }, managerReview: { ratings: { RT1C1: 3, RT1C2: 3, RT1C3: 3, RT1C4: 2, RT1C5: 3 }, comment: 'Meets expectations technically but reliability requires improvement.', privateNote: 'Attendance violations flagged. Monitor closely.', submittedAt: '2026-03-28' }, hrFeedback: { comment: 'Meets expectations. Will be monitored next quarter.', finalRating: 3, submittedAt: '2026-03-31' } },
+  { id: 'RR3', cycleId: 'RC1', employeeId: 'E003', managerId: 'TL02', templateId: 'RT2', status: 'Completed', selfAssessment: { ratings: { RT2C1: 4, RT2C2: 5, RT2C3: 3, RT2C4: 4, RT2C5: 4 }, comment: 'Strong campaign results. Creativity is where I add most value.', submittedAt: '2026-03-23' }, managerReview: { ratings: { RT2C1: 4, RT2C2: 4, RT2C3: 4, RT2C4: 4, RT2C5: 4 }, comment: 'Consistently delivers good campaigns. Good team player.', privateNote: '', submittedAt: '2026-03-27' }, hrFeedback: { comment: 'Solid contributor.', finalRating: 4, submittedAt: '2026-03-31' } },
+  { id: 'RR4', cycleId: 'RC1', employeeId: 'E004', managerId: 'TL02', templateId: 'RT2', status: 'Completed', selfAssessment: { ratings: { RT2C1: 3, RT2C2: 3, RT2C3: 4, RT2C4: 4, RT2C5: 3 }, comment: 'Good communication this quarter. Content output was on target.', submittedAt: '2026-03-24' }, managerReview: { ratings: { RT2C1: 3, RT2C2: 3, RT2C3: 4, RT2C4: 3, RT2C5: 3 }, comment: 'Steady contributor. Room for growth in creativity.', privateNote: '', submittedAt: '2026-03-28' }, hrFeedback: { comment: 'Meets expectations.', finalRating: 3, submittedAt: '2026-03-31' } },
+  { id: 'RR5', cycleId: 'RC1', employeeId: 'E005', managerId: 'TL01', templateId: 'RT1', status: 'Completed', selfAssessment: { ratings: { RT1C1: 5, RT1C2: 5, RT1C3: 4, RT1C4: 5, RT1C5: 5 }, comment: 'Excellent quarter. Led the architecture redesign and maintained perfect attendance.', submittedAt: '2026-03-22' }, managerReview: { ratings: { RT1C1: 5, RT1C2: 5, RT1C3: 4, RT1C4: 5, RT1C5: 5 }, comment: 'Top performer. Miles drives quality across the entire team.', privateNote: 'Deserves promotion consideration.', submittedAt: '2026-03-26' }, hrFeedback: { comment: 'Outstanding. Promotion discussion scheduled.', finalRating: 5, submittedAt: '2026-03-31' } },
+  { id: 'RR6', cycleId: 'RC1', employeeId: 'E006', managerId: 'TL01', templateId: 'RT1', status: 'Completed', selfAssessment: { ratings: { RT1C1: 4, RT1C2: 4, RT1C3: 5, RT1C4: 4, RT1C5: 4 }, comment: 'Good quarter. Strong in communication and cross-team collaboration.', submittedAt: '2026-03-24' }, managerReview: { ratings: { RT1C1: 4, RT1C2: 4, RT1C3: 5, RT1C4: 4, RT1C5: 3 }, comment: 'Tarissa excels at communication. Technical output is solid.', privateNote: '', submittedAt: '2026-03-27' }, hrFeedback: { comment: 'Exceeds expectations in communication.', finalRating: 4, submittedAt: '2026-03-31' } },
+  { id: 'RR7', cycleId: 'RC1', employeeId: 'TL01', managerId: 'HR01', templateId: 'RT3', status: 'Completed', selfAssessment: { ratings: { RT3C1: 4, RT3C2: 4, RT3C3: 4, RT3C4: 4, RT3C5: 5 }, comment: 'Team shipped on time every sprint. Focused on removing blockers.', submittedAt: '2026-03-23' }, managerReview: { ratings: { RT3C1: 5, RT3C2: 4, RT3C3: 4, RT3C4: 4, RT3C5: 5 }, comment: "Marcus is a strong leader. His team has one of the best delivery records.", privateNote: 'Raise discussion next quarter.', submittedAt: '2026-03-28' }, hrFeedback: { comment: 'Excellent leadership quarter.', finalRating: 5, submittedAt: '2026-03-31' } },
+  { id: 'RR8', cycleId: 'RC1', employeeId: 'TL02', managerId: 'HR01', templateId: 'RT3', status: 'Completed', selfAssessment: { ratings: { RT3C1: 4, RT3C2: 3, RT3C3: 4, RT3C4: 3, RT3C5: 4 }, comment: 'Marketing campaigns hit KPIs. Team development is an area to grow.', submittedAt: '2026-03-24' }, managerReview: { ratings: { RT3C1: 4, RT3C2: 3, RT3C3: 4, RT3C4: 4, RT3C5: 4 }, comment: 'James delivers results. Strategic thinking is developing well.', privateNote: '', submittedAt: '2026-03-28' }, hrFeedback: { comment: 'Good progress. Encourage team development focus.', finalRating: 4, submittedAt: '2026-03-31' } },
+  // RC2 — Active, various states
+  { id: 'RR9', cycleId: 'RC2', employeeId: 'E001', managerId: 'TL01', templateId: 'RT1', status: 'Completed', selfAssessment: { ratings: { RT1C1: 4, RT1C2: 5, RT1C3: 4, RT1C4: 5, RT1C5: 4 }, comment: 'Stronger quarter. Took on extra design responsibilities.', submittedAt: '2026-05-01' }, managerReview: { ratings: { RT1C1: 5, RT1C2: 5, RT1C3: 4, RT1C4: 5, RT1C5: 4 }, comment: 'Sarah stepped up significantly. Ready for senior responsibilities.', privateNote: 'Promote to Senior Frontend Engineer.', submittedAt: '2026-05-05' }, hrFeedback: { comment: 'Promotion approved pending budget review.', finalRating: 5, submittedAt: '2026-05-08' } },
+  { id: 'RR10', cycleId: 'RC2', employeeId: 'E002', managerId: 'TL01', templateId: 'RT1', status: 'Pending_Manager', selfAssessment: { ratings: { RT1C1: 3, RT1C2: 3, RT1C3: 3, RT1C4: 3, RT1C5: 3 }, comment: 'Working on improving punctuality. Technical output is stable.', submittedAt: '2026-05-02' }, managerReview: null, hrFeedback: null },
+  { id: 'RR11', cycleId: 'RC2', employeeId: 'E003', managerId: 'TL02', templateId: 'RT2', status: 'Pending_Self', selfAssessment: null, managerReview: null, hrFeedback: null },
+  { id: 'RR12', cycleId: 'RC2', employeeId: 'E004', managerId: 'TL02', templateId: 'RT2', status: 'Pending_Self', selfAssessment: null, managerReview: null, hrFeedback: null },
+  { id: 'RR13', cycleId: 'RC2', employeeId: 'E005', managerId: 'TL01', templateId: 'RT1', status: 'Pending_HR', selfAssessment: { ratings: { RT1C1: 5, RT1C2: 5, RT1C3: 5, RT1C4: 5, RT1C5: 5 }, comment: 'Another strong quarter. Mentored two junior engineers.', submittedAt: '2026-04-28' }, managerReview: { ratings: { RT1C1: 5, RT1C2: 5, RT1C3: 5, RT1C4: 5, RT1C5: 5 }, comment: 'Miles continues to be the top performer. Exceptional in every category.', privateNote: 'Salary increase already approved informally.', submittedAt: '2026-05-03' }, hrFeedback: null },
+  { id: 'RR14', cycleId: 'RC2', employeeId: 'E006', managerId: 'TL01', templateId: 'RT1', status: 'Pending_Self', selfAssessment: null, managerReview: null, hrFeedback: null },
+  { id: 'RR15', cycleId: 'RC2', employeeId: 'TL01', managerId: 'HR01', templateId: 'RT3', status: 'Pending_Self', selfAssessment: null, managerReview: null, hrFeedback: null },
+  { id: 'RR16', cycleId: 'RC2', employeeId: 'TL02', managerId: 'HR01', templateId: 'RT3', status: 'Pending_Manager', selfAssessment: { ratings: { RT3C1: 4, RT3C2: 4, RT3C3: 4, RT3C4: 4, RT3C5: 4 }, comment: 'Good quarter for the marketing team. Launched two new campaigns.', submittedAt: '2026-05-03' }, managerReview: null, hrFeedback: null },
+];
+
 // --- HELPER FUNCTIONS ---
 const exportToCSV = (filename, rows) => {
   if (!rows || !rows.length) return;
@@ -377,9 +419,9 @@ const EmptyState = ({ message, icon: Icon }) => (
   </div>
 );
 
-const Modal = ({ title, onClose, children }) => (
+const Modal = ({ title, onClose, children, wide }) => (
   <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-    <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200/60 dark:border-slate-700/60 w-full max-w-md overflow-hidden flex flex-col max-h-[90vh]" style={{ animation: 'modalPop 0.18s ease-out forwards' }}>
+    <div className={`bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200/60 dark:border-slate-700/60 w-full ${wide ? 'max-w-2xl' : 'max-w-md'} overflow-hidden flex flex-col max-h-[90vh]`} style={{ animation: 'modalPop 0.18s ease-out forwards' }}>
       <div className="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center flex-shrink-0">
         <h3 className="font-bold text-slate-900 dark:text-slate-100 text-base">{title}</h3>
         <button onClick={onClose} className="w-7 h-7 flex items-center justify-center text-slate-400 hover:text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors">
@@ -685,7 +727,34 @@ const AddHolidayForm = ({ onSave, onClose }) => {
   );
 };
 
-const RequestLeaveForm = ({ onSave, onClose, existingLeaves = [] }) => {
+const fmtDateStr = (d) => {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+};
+
+const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+const countWorkingDays = (startDateStr, endDateStr, shiftDays, holidays) => {
+  if (!startDateStr || !endDateStr || !shiftDays?.length) return 0;
+  let count = 0;
+  const cur = new Date(startDateStr + 'T00:00:00');
+  const end = new Date(endDateStr + 'T00:00:00');
+  while (cur <= end) {
+    const dayName = DAY_NAMES[cur.getDay()];
+    if (shiftDays.includes(dayName)) {
+      const ds = fmtDateStr(cur);
+      if (!holidays?.some(h => ds >= h.startDate && ds <= h.endDate)) {
+        count++;
+      }
+    }
+    cur.setDate(cur.getDate() + 1);
+  }
+  return count;
+};
+
+const RequestLeaveForm = ({ onSave, onClose, existingLeaves = [], shiftDays = [], holidays = [] }) => {
   const [type, setType] = useState('Annual');
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
@@ -694,18 +763,21 @@ const RequestLeaveForm = ({ onSave, onClose, existingLeaves = [] }) => {
   const [attachment, setAttachment] = useState(null);
   const [overlapError, setOverlapError] = useState('');
 
-  // Dynamically calculate requested days
   const days = useMemo(() => {
     if (!startDate || !endDate) return 0;
-    const start = new Date(startDate);
-    const end = new Date(endDate);
-    return Math.max(1, Math.ceil((end - start) / (1000 * 60 * 60 * 24)) + 1) || 1;
-  }, [startDate, endDate]);
+    return Math.max(1, countWorkingDays(startDate, endDate, shiftDays, holidays));
+  }, [startDate, endDate, shiftDays, holidays]);
 
   const isSickLeaveOver2Days = type === 'Sick' && days > 2;
 
+  const today = fmtDateStr(new Date());
+
   const handleSubmit = (e) => {
     e.preventDefault();
+    if (startDate < today) {
+      setOverlapError('Start date cannot be in the past.');
+      return;
+    }
     const newStart = new Date(startDate);
     const newEnd = new Date(endDate);
     const overlap = existingLeaves.find(l => {
@@ -736,10 +808,10 @@ const RequestLeaveForm = ({ onSave, onClose, existingLeaves = [] }) => {
           </select>
         </div>
         <div className="grid grid-cols-2 gap-4">
-          <div><label className="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-wider">Start Date</label><input required type="date" value={startDate} onChange={e => setStartDate(e.target.value)} className="w-full border border-slate-200 dark:border-slate-700 rounded-lg px-3.5 py-2.5 text-sm bg-white dark:bg-slate-800/60 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 transition-all" /></div>
-          <div><label className="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-wider">End Date</label><input required type="date" value={endDate} onChange={e => setEndDate(e.target.value)} className="w-full border border-slate-200 dark:border-slate-700 rounded-lg px-3.5 py-2.5 text-sm bg-white dark:bg-slate-800/60 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 transition-all" /></div>
+          <div><label className="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-wider">Start Date</label><input required type="date" min={today} value={startDate} onChange={e => setStartDate(e.target.value)} className="w-full border border-slate-200 dark:border-slate-700 rounded-lg px-3.5 py-2.5 text-sm bg-white dark:bg-slate-800/60 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 transition-all" /></div>
+          <div><label className="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-wider">End Date</label><input required type="date" min={today} value={endDate} onChange={e => setEndDate(e.target.value)} className="w-full border border-slate-200 dark:border-slate-700 rounded-lg px-3.5 py-2.5 text-sm bg-white dark:bg-slate-800/60 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 transition-all" /></div>
         </div>
-        
+
         {days > 0 && (
           <div className="bg-indigo-50 text-indigo-700 p-2 rounded-lg text-xs font-semibold text-center border border-indigo-100">
             Total Requested: {days} Day(s)
@@ -1184,6 +1256,335 @@ const EditAttendanceForm = ({ record, onSave, onClose }) => {
   );
 };
 
+// --- REVIEW COMPONENTS ---
+
+const ReviewRatingInput = ({ value, onChange, disabled = false }) => (
+  <div className="flex items-center gap-1">
+    {[1, 2, 3, 4, 5].map(n => (
+      <button key={n} type="button" disabled={disabled} onClick={() => onChange && onChange(n)}
+        className={`w-8 h-8 rounded-lg flex items-center justify-center transition-colors ${n <= (value || 0) ? 'text-indigo-600 bg-indigo-50 dark:bg-indigo-900/40' : 'text-slate-300 dark:text-slate-600'} ${!disabled ? 'hover:text-indigo-500 hover:bg-indigo-50 dark:hover:bg-indigo-900/30' : 'cursor-default'}`}>
+        <Star className="w-5 h-5 fill-current" />
+      </button>
+    ))}
+    {value ? <span className={`ml-2 text-xs font-semibold ${RATING_COLORS[value]}`}>{RATING_LABELS[value]}</span> : <span className="ml-2 text-xs text-slate-400">Not rated</span>}
+  </div>
+);
+
+const CompetencyListEditor = ({ competencies, onChange }) => {
+  const [newName, setNewName] = useState('');
+  const add = () => {
+    const n = newName.trim();
+    if (!n) return;
+    onChange([...competencies, { id: 'C' + Date.now(), name: n }]);
+    setNewName('');
+  };
+  return (
+    <div className="space-y-2">
+      {competencies.map((c, i) => (
+        <div key={c.id} className="flex items-center gap-2">
+          <input value={c.name} onChange={e => onChange(competencies.map((x, j) => j === i ? { ...x, name: e.target.value } : x))}
+            className="flex-1 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-1.5 text-sm bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/40" />
+          <button type="button" onClick={() => onChange(competencies.filter((_, j) => j !== i))} className="p-1.5 text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-900/20 rounded-lg transition-colors"><X className="w-4 h-4" /></button>
+        </div>
+      ))}
+      <div className="flex gap-2 mt-2">
+        <input value={newName} onChange={e => setNewName(e.target.value)} onKeyDown={e => e.key === 'Enter' && (e.preventDefault(), add())}
+          placeholder="Add competency…" className="flex-1 border border-dashed border-slate-300 dark:border-slate-600 rounded-lg px-3 py-1.5 text-sm bg-transparent text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 placeholder:text-slate-400" />
+        <button type="button" onClick={add} className="px-3 py-1.5 text-sm font-semibold text-indigo-600 bg-indigo-50 dark:bg-indigo-900/30 rounded-lg hover:bg-indigo-100 transition-colors"><Plus className="w-4 h-4" /></button>
+      </div>
+    </div>
+  );
+};
+
+const JobTitleTagEditor = ({ titles, onChange }) => {
+  const [input, setInput] = useState('');
+  const add = () => { const t = input.trim(); if (!t || titles.includes(t)) return; onChange([...titles, t]); setInput(''); };
+  return (
+    <div>
+      <div className="flex flex-wrap gap-1.5 mb-2 min-h-[28px]">
+        {titles.map(t => (
+          <span key={t} className="flex items-center gap-1 text-xs bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-700/50 px-2 py-0.5 rounded-full">
+            {t}
+            <button type="button" onClick={() => onChange(titles.filter(x => x !== t))} className="hover:text-rose-500 transition-colors"><X className="w-3 h-3" /></button>
+          </span>
+        ))}
+      </div>
+      <div className="flex gap-2">
+        <input value={input} onChange={e => setInput(e.target.value)} onKeyDown={e => e.key === 'Enter' && (e.preventDefault(), add())}
+          placeholder="Type job title and press Enter…" className="flex-1 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-1.5 text-sm bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 placeholder:text-slate-400" />
+        <button type="button" onClick={add} className="px-3 py-1.5 text-sm font-semibold text-indigo-600 bg-indigo-50 dark:bg-indigo-900/30 rounded-lg hover:bg-indigo-100 transition-colors"><Plus className="w-4 h-4" /></button>
+      </div>
+    </div>
+  );
+};
+
+const ReviewTemplateForm = ({ initial, onSave, onClose }) => {
+  const [name, setName] = useState(initial?.name || '');
+  const [jobTitles, setJobTitles] = useState(initial?.jobTitles || []);
+  const [competencies, setCompetencies] = useState(initial?.competencies || DEFAULT_COMPETENCIES.map(c => ({ ...c })));
+  return (
+    <form onSubmit={e => { e.preventDefault(); onSave({ name, jobTitles, competencies }); }} className="space-y-5">
+      <div>
+        <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-wider">Template Name</label>
+        <input required value={name} onChange={e => setName(e.target.value)} className="w-full border border-slate-200 dark:border-slate-700 rounded-lg px-3.5 py-2.5 text-sm bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/40" />
+      </div>
+      <div>
+        <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-wider">Job Titles Using This Template</label>
+        <JobTitleTagEditor titles={jobTitles} onChange={setJobTitles} />
+      </div>
+      <div>
+        <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-2 uppercase tracking-wider">Competencies</label>
+        <CompetencyListEditor competencies={competencies} onChange={setCompetencies} />
+      </div>
+      <div className="flex justify-end gap-3 pt-2">
+        <button type="button" onClick={onClose} className="px-4 py-2 text-sm font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors">Cancel</button>
+        <button type="submit" disabled={!name || !jobTitles.length || !competencies.length} className="px-4 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed rounded-lg shadow-sm transition-all">Save Template</button>
+      </div>
+    </form>
+  );
+};
+
+const getPeriodDates = (period) => {
+  const now = new Date('2026-05-20');
+  if (period === 'Monthly') {
+    const y = now.getFullYear(), m = now.getMonth();
+    return { start: new Date(y, m, 1).toISOString().split('T')[0], end: new Date(y, m + 1, 0).toISOString().split('T')[0] };
+  }
+  if (period === 'Quarterly') {
+    const q = Math.floor(now.getMonth() / 3);
+    return { start: new Date(now.getFullYear(), q * 3, 1).toISOString().split('T')[0], end: new Date(now.getFullYear(), q * 3 + 3, 0).toISOString().split('T')[0] };
+  }
+  return { start: `${now.getFullYear()}-01-01`, end: `${now.getFullYear()}-12-31` };
+};
+
+const AddReviewCycleForm = ({ onSave, onClose }) => {
+  const [name, setName] = useState('');
+  const [period, setPeriod] = useState('Quarterly');
+  const [dates, setDates] = useState(() => getPeriodDates('Quarterly'));
+  const handlePeriod = (p) => { setPeriod(p); setDates(getPeriodDates(p)); };
+  return (
+    <form onSubmit={e => { e.preventDefault(); onSave({ name, period, startDate: dates.start, endDate: dates.end }); }} className="space-y-4">
+      <div>
+        <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-wider">Cycle Name</label>
+        <input required value={name} onChange={e => setName(e.target.value)} placeholder="e.g. Q3 2026 Performance Review"
+          className="w-full border border-slate-200 dark:border-slate-700 rounded-lg px-3.5 py-2.5 text-sm bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/40" />
+      </div>
+      <div>
+        <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-wider">Period</label>
+        <div className="flex gap-2">
+          {['Monthly', 'Quarterly', 'Yearly'].map(p => (
+            <button key={p} type="button" onClick={() => handlePeriod(p)}
+              className={`flex-1 py-2 text-sm font-semibold rounded-lg border transition-colors ${period === p ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-700 hover:border-indigo-400'}`}>
+              {p}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="grid grid-cols-2 gap-3">
+        <div>
+          <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-wider">Start Date</label>
+          <input type="date" required value={dates.start} onChange={e => setDates(d => ({ ...d, start: e.target.value }))}
+            className="w-full border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-sm bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/40" />
+        </div>
+        <div>
+          <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-wider">End Date</label>
+          <input type="date" required value={dates.end} onChange={e => setDates(d => ({ ...d, end: e.target.value }))}
+            className="w-full border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-sm bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/40" />
+        </div>
+      </div>
+      <div className="flex justify-end gap-3 pt-2">
+        <button type="button" onClick={onClose} className="px-4 py-2 text-sm font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors">Cancel</button>
+        <button type="submit" disabled={!name} className="px-4 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed rounded-lg shadow-sm transition-all">Create Draft</button>
+      </div>
+    </form>
+  );
+};
+
+const ActivateCycleModal = ({ cycle, templates, users, onClose, onActivate }) => {
+  const nonHRUsers = users.filter(u => u.role !== 'HR_Admin');
+  const getAutoTemplate = (u) => templates.find(t => t.jobTitles.includes(u.jobTitle));
+  const [assignments, setAssignments] = useState(() => {
+    const map = {};
+    nonHRUsers.forEach(u => { map[u.id] = getAutoTemplate(u)?.id || ''; });
+    return map;
+  });
+  const unresolved = nonHRUsers.filter(u => !assignments[u.id]);
+  const allResolved = unresolved.length === 0;
+
+  const handleActivate = () => {
+    const records = nonHRUsers.map(u => ({
+      id: 'RR' + Date.now() + '_' + u.id,
+      cycleId: cycle.id, employeeId: u.id, managerId: u.managerId,
+      templateId: assignments[u.id],
+      status: 'Pending_Self',
+      selfAssessment: null, managerReview: null, hrFeedback: null,
+    }));
+    onActivate(records);
+  };
+
+  return (
+    <div className="space-y-4">
+      {!allResolved && (
+        <div className="flex items-start gap-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700/50 rounded-xl p-3.5">
+          <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
+          <p className="text-sm text-amber-800 dark:text-amber-300"><strong>{unresolved.length}</strong> employee(s) have no matching template. Assign one below before activating.</p>
+        </div>
+      )}
+      {allResolved && (
+        <div className="flex items-start gap-3 bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-700/50 rounded-xl p-3.5">
+          <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 flex-shrink-0 mt-0.5" />
+          <p className="text-sm text-emerald-800 dark:text-emerald-300">All {nonHRUsers.length} employees matched. Ready to activate.</p>
+        </div>
+      )}
+      <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700/60">
+        <table className="w-full text-sm">
+          <thead className="bg-slate-50 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-700/60">
+            <tr>
+              {['Employee', 'Job Title', 'Assigned Template'].map(h => (
+                <th key={h} className="px-4 py-3 text-left text-xs font-bold text-slate-500 uppercase tracking-wider">{h}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+            {nonHRUsers.map(u => (
+              <tr key={u.id} className={!assignments[u.id] ? 'bg-amber-50/50 dark:bg-amber-900/10' : ''}>
+                <td className="px-4 py-3 font-semibold text-slate-900 dark:text-slate-100">{u.name}</td>
+                <td className="px-4 py-3 text-slate-500 dark:text-slate-400 text-xs">{u.jobTitle || <span className="text-rose-400">No title set</span>}</td>
+                <td className="px-4 py-3">
+                  <select value={assignments[u.id]} onChange={e => setAssignments(p => ({ ...p, [u.id]: e.target.value }))}
+                    className={`w-full border rounded-lg px-2.5 py-1.5 text-sm bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 ${!assignments[u.id] ? 'border-amber-400' : 'border-slate-200 dark:border-slate-700'}`}>
+                    <option value="">Select template…</option>
+                    {templates.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
+                  </select>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div className="flex justify-end gap-3 pt-2">
+        <button type="button" onClick={onClose} className="px-4 py-2 text-sm font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors">Cancel</button>
+        <button type="button" disabled={!allResolved} onClick={handleActivate}
+          className="px-4 py-2 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 disabled:cursor-not-allowed rounded-lg shadow-sm transition-all">
+          Activate Cycle
+        </button>
+      </div>
+    </div>
+  );
+};
+
+const SelfAssessmentForm = ({ record, template, employeeName, onSave, onClose }) => {
+  const [ratings, setRatings] = useState({});
+  const [comment, setComment] = useState('');
+  const allRated = template?.competencies?.every(c => ratings[c.id]);
+  return (
+    <form onSubmit={e => { e.preventDefault(); onSave({ ratings, comment, submittedAt: new Date().toISOString().split('T')[0] }); }} className="space-y-5">
+      <div className="bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-100 dark:border-indigo-800/40 rounded-xl p-3.5 text-sm text-indigo-800 dark:text-indigo-300">
+        Self-assessment for <strong>{employeeName}</strong> — <strong>{template?.name}</strong>
+      </div>
+      <div className="space-y-5">
+        {template?.competencies?.map(c => (
+          <div key={c.id}>
+            <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-2 uppercase tracking-wider">{c.name}</label>
+            <ReviewRatingInput value={ratings[c.id]} onChange={v => setRatings(p => ({ ...p, [c.id]: v }))} />
+          </div>
+        ))}
+      </div>
+      <div>
+        <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-wider">Overall Comments</label>
+        <textarea value={comment} onChange={e => setComment(e.target.value)} rows={3} placeholder="Summarize your performance this period…"
+          className="w-full border border-slate-200 dark:border-slate-700 rounded-lg px-3.5 py-2.5 text-sm bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 resize-none" />
+      </div>
+      <div className="flex justify-end gap-3">
+        <button type="button" onClick={onClose} className="px-4 py-2 text-sm font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors">Cancel</button>
+        <button type="submit" disabled={!allRated} className="px-4 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed rounded-lg shadow-sm transition-all">Submit Self-Assessment</button>
+      </div>
+    </form>
+  );
+};
+
+const ManagerReviewForm = ({ record, template, employeeName, onSave, onClose }) => {
+  const [ratings, setRatings] = useState({});
+  const [comment, setComment] = useState('');
+  const [privateNote, setPrivateNote] = useState('');
+  const allRated = template?.competencies?.every(c => ratings[c.id]);
+  const self = record.selfAssessment;
+  return (
+    <form onSubmit={e => { e.preventDefault(); onSave({ ratings, comment, privateNote, submittedAt: new Date().toISOString().split('T')[0] }); }} className="space-y-5">
+      <div className="bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-100 dark:border-indigo-800/40 rounded-xl p-3.5 text-sm text-indigo-800 dark:text-indigo-300">
+        Manager review for <strong>{employeeName}</strong> — <strong>{template?.name}</strong>
+      </div>
+      <div className="space-y-5">
+        {template?.competencies?.map(c => (
+          <div key={c.id} className="space-y-1.5">
+            <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">{c.name}</label>
+            {self?.ratings?.[c.id] && (
+              <div className="flex items-center gap-2 mb-1">
+                <span className="text-xs text-slate-400">Employee rated:</span>
+                <ReviewRatingInput value={self.ratings[c.id]} disabled />
+              </div>
+            )}
+            <ReviewRatingInput value={ratings[c.id]} onChange={v => setRatings(p => ({ ...p, [c.id]: v }))} />
+          </div>
+        ))}
+      </div>
+      <div>
+        <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-wider">Feedback for Employee</label>
+        <textarea value={comment} onChange={e => setComment(e.target.value)} rows={3} placeholder="Summarize performance and key feedback…"
+          className="w-full border border-slate-200 dark:border-slate-700 rounded-lg px-3.5 py-2.5 text-sm bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 resize-none" />
+      </div>
+      <div>
+        <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-wider">Private Note (HR only)</label>
+        <textarea value={privateNote} onChange={e => setPrivateNote(e.target.value)} rows={2} placeholder="Promotion notes, salary flags, etc. — not shown to employee…"
+          className="w-full border border-dashed border-slate-300 dark:border-slate-600 rounded-lg px-3.5 py-2.5 text-sm bg-slate-50 dark:bg-slate-800/50 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 resize-none" />
+      </div>
+      <div className="flex justify-end gap-3">
+        <button type="button" onClick={onClose} className="px-4 py-2 text-sm font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors">Cancel</button>
+        <button type="submit" disabled={!allRated} className="px-4 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed rounded-lg shadow-sm transition-all">Submit Review</button>
+      </div>
+    </form>
+  );
+};
+
+const HRFinalizeForm = ({ record, template, employeeName, onSave, onClose }) => {
+  const [comment, setComment] = useState('');
+  const [finalRating, setFinalRating] = useState(0);
+  const self = record.selfAssessment;
+  const mgr = record.managerReview;
+  const selfAvg = self ? (Object.values(self.ratings).reduce((a, b) => a + b, 0) / Object.values(self.ratings).length).toFixed(1) : null;
+  const mgrAvg = mgr ? (Object.values(mgr.ratings).reduce((a, b) => a + b, 0) / Object.values(mgr.ratings).length).toFixed(1) : null;
+  return (
+    <form onSubmit={e => { e.preventDefault(); onSave({ comment, finalRating, submittedAt: new Date().toISOString().split('T')[0] }); }} className="space-y-5">
+      <div className="bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-100 dark:border-indigo-800/40 rounded-xl p-3.5 text-sm text-indigo-800 dark:text-indigo-300">
+        Finalizing review for <strong>{employeeName}</strong>
+      </div>
+      <div className="grid grid-cols-2 gap-3">
+        {selfAvg && <div className="bg-slate-50 dark:bg-slate-800/60 rounded-xl p-3.5 text-center"><p className="text-xs text-slate-500 uppercase tracking-wider mb-1">Self Avg</p><p className={`text-2xl font-black ${RATING_COLORS[Math.round(selfAvg)]}`}>{selfAvg}</p></div>}
+        {mgrAvg && <div className="bg-slate-50 dark:bg-slate-800/60 rounded-xl p-3.5 text-center"><p className="text-xs text-slate-500 uppercase tracking-wider mb-1">Manager Avg</p><p className={`text-2xl font-black ${RATING_COLORS[Math.round(mgrAvg)]}`}>{mgrAvg}</p></div>}
+      </div>
+      {mgr?.privateNote && (
+        <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700/40 rounded-xl p-3.5">
+          <p className="text-xs font-bold text-amber-600 uppercase tracking-wider mb-1">Manager Private Note</p>
+          <p className="text-sm text-amber-900 dark:text-amber-200">{mgr.privateNote}</p>
+        </div>
+      )}
+      <div>
+        <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-2 uppercase tracking-wider">Final Overall Rating</label>
+        <ReviewRatingInput value={finalRating} onChange={setFinalRating} />
+      </div>
+      <div>
+        <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-wider">HR Comment</label>
+        <textarea value={comment} onChange={e => setComment(e.target.value)} rows={3} placeholder="Final HR remarks for this review cycle…"
+          className="w-full border border-slate-200 dark:border-slate-700 rounded-lg px-3.5 py-2.5 text-sm bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 resize-none" />
+      </div>
+      <div className="flex justify-end gap-3">
+        <button type="button" onClick={onClose} className="px-4 py-2 text-sm font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors">Cancel</button>
+        <button type="submit" disabled={!finalRating} className="px-4 py-2 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 disabled:cursor-not-allowed rounded-lg shadow-sm transition-all">Finalize Review</button>
+      </div>
+    </form>
+  );
+};
+
 // --- MAIN APP COMPONENT ---
 export default function App() {
   const [activeTab, setActiveTab] = useState('dashboard');
@@ -1199,6 +1600,7 @@ export default function App() {
     scheduling: 'shifts',
     performance: 'disciplinary',
     reports: 'daily',
+    performance_reviews: 'cycles',
   });
   const [reportDate, setReportDate] = useState(REPORT_TODAY);
   const [reportWeekStart, setReportWeekStart] = useState(satWeekStart(REPORT_TODAY));
@@ -1214,6 +1616,9 @@ export default function App() {
   const [attendanceLogRange, setAttendanceLogRange] = useState({ start: '2026-05-18', end: '2026-05-24' });
   const [leavesData, setLeavesData] = useState(INITIAL_LEAVES);
   const [rewardsData, setRewardsData] = useState(INITIAL_REWARDS);
+  const [reviewTemplates, setReviewTemplates] = useState(INITIAL_REVIEW_TEMPLATES);
+  const [reviewCycles, setReviewCycles] = useState(INITIAL_REVIEW_CYCLES);
+  const [reviewRecords, setReviewRecords] = useState(INITIAL_REVIEW_RECORDS);
 
   // Modal State
   const [modalConfig, setModalConfig] = useState({ isOpen: false, type: null, data: null });
@@ -1310,9 +1715,6 @@ export default function App() {
       description: `${usersData.find(u => u.id === leave.userId)?.name || 'Employee'} · ${leave.startDate} → ${leave.endDate}`,
       actions: (
         <div className="flex gap-2 items-center flex-wrap justify-end">
-          {leave.reason && (
-            <button type="button" onClick={() => openModal('VIEW_REASON', { title: 'Leave Request Reason', text: leave.reason, attachment: leave.attachment })} className="px-3 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm shadow-indigo-500/20 transition-all active:scale-[0.98]">View reason</button>
-          )}
           {leave.rejectReason && (
             <button type="button" onClick={() => openModal('VIEW_REASON', { title: 'Rejection Details', text: leave.rejectReason })} className="px-3 py-2 rounded-xl text-xs font-bold bg-rose-600 text-white hover:bg-rose-700 shadow-sm shadow-rose-500/20 transition-all active:scale-[0.98]">View rejection</button>
           )}
@@ -1340,6 +1742,8 @@ export default function App() {
         { label: 'Start date', value: leave.startDate },
         { label: 'End date', value: leave.endDate },
         { label: 'Days', value: String(leave.days) },
+        { label: 'Refunded days', value: leave.holidayRefundDays ? String(leave.holidayRefundDays) : '' },
+        { label: 'Refund reason', value: leave.holidayRefundDays ? 'Company holiday overlap' : '' },
         { label: 'State', value: leave?.status?.replace('_', ' ') },
         { label: 'Reason', value: leave.reason || '', full: true },
         { label: 'Rejection reason', value: leave.rejectReason || '', full: true },
@@ -2407,7 +2811,7 @@ export default function App() {
     const annualLeaveEntitlement = 14;
     const approvedLeaveDays = myLeaves
       .filter(l => l.status === 'Approved' && l.type === 'Annual')
-      .reduce((sum, l) => sum + (l.days || 0), 0);
+      .reduce((sum, l) => sum + (l.days || 0) - (l.holidayRefundDays || 0), 0);
     const cancelledLeaveDaysUsed = myLeaves
       .filter(l => l.status === 'Cancelled' && l.type === 'Annual')
       .reduce((sum, l) => sum + ((l.days || 0) - (l.refundedDays ?? (l.days || 0))), 0);
@@ -2593,8 +2997,8 @@ export default function App() {
                  </div>
                )}
             </div>
-            <SegmentControl 
-              options={[{id: 'attendance', label: 'Attendance'}, {id: 'leaves', label: 'Leaves'}, {id: 'violations', label: 'Violations'}, {id: 'rewards', label: 'Rewards'}]}
+            <SegmentControl
+              options={[{id: 'attendance', label: 'Attendance'}, {id: 'leaves', label: 'Leaves'}, {id: 'violations', label: 'Violations'}, {id: 'rewards', label: 'Rewards'}, {id: 'reviews', label: 'Reviews'}]}
               active={subTab.employee_dashboard}
               onChange={(v) => setSubTab(prev => ({...prev, employee_dashboard: v}))}
             />
@@ -2704,6 +3108,60 @@ export default function App() {
                   </tr>
                 ))
               )}
+              {subTab.employee_dashboard === 'reviews' && (() => {
+                const myReviewRecords = reviewRecords.filter(r => r.employeeId === currentUser.id);
+                const statusBadgeVariant = (s) => ({ Pending_Self: 'yellow', Pending_Manager: 'blue', Pending_HR: 'indigo', Completed: 'green' }[s] || 'gray');
+                if (!myReviewRecords.length) return (
+                  <div className="flex flex-col items-center justify-center py-16 text-center">
+                    <div className="w-12 h-12 bg-slate-100 dark:bg-slate-800 rounded-2xl flex items-center justify-center mb-3">
+                      <ClipboardList className="w-6 h-6 text-slate-400" />
+                    </div>
+                    <p className="text-sm font-semibold text-slate-500">No review records yet</p>
+                    <p className="text-xs text-slate-400 mt-1">Your performance reviews will appear here when a cycle is active.</p>
+                  </div>
+                );
+                return renderTable(
+                  ['Cycle', 'Period', 'Template', 'Status', 'Self Avg', 'Final Rating', 'Action'],
+                  myReviewRecords,
+                  (rec) => {
+                    const cycle = reviewCycles.find(c => c.id === rec.cycleId);
+                    const template = reviewTemplates.find(t => t.id === rec.templateId);
+                    const selfAvg = rec.selfAssessment ? (Object.values(rec.selfAssessment.ratings).reduce((a, b) => a + b, 0) / Object.values(rec.selfAssessment.ratings).length).toFixed(1) : null;
+                    return (
+                      <ClickableRow key={rec.id} onOpen={() => openModal('VIEW_REVIEW', rec)}>
+                        <td className="px-6 py-4 font-semibold text-slate-900 dark:text-slate-100 text-sm">{cycle?.name}</td>
+                        <td className="px-6 py-4 text-slate-500 dark:text-slate-400 text-sm">{cycle?.period}</td>
+                        <td className="px-6 py-4 text-slate-500 dark:text-slate-400 text-sm">{template?.name}</td>
+                        <td className="px-6 py-4"><Badge variant={statusBadgeVariant(rec.status)}>{rec.status.replace(/_/g, ' ')}</Badge></td>
+                        <td className="px-6 py-4 font-mono text-sm">
+                          {selfAvg ? <span className={RATING_COLORS[Math.round(selfAvg)]}>{selfAvg}</span> : <span className="text-slate-400">—</span>}
+                        </td>
+                        <td className="px-6 py-4 font-mono text-sm">
+                          {rec.hrFeedback ? <span className={RATING_COLORS[rec.hrFeedback.finalRating]}>{rec.hrFeedback.finalRating} <span className="text-xs font-normal text-slate-500">{RATING_LABELS[rec.hrFeedback.finalRating]}</span></span> : <span className="text-slate-400">—</span>}
+                        </td>
+                        <td className="px-6 py-4" onClick={e => e.stopPropagation()}>
+                          {rec.status === 'Pending_Self' && (
+                            <button
+                              onClick={() => openModal('SELF_ASSESSMENT', rec)}
+                              className="text-xs px-3 py-1.5 bg-indigo-600 text-white rounded-lg font-semibold hover:bg-indigo-700 transition-colors shadow-sm"
+                            >
+                              Start Assessment
+                            </button>
+                          )}
+                          {rec.status !== 'Pending_Self' && (
+                            <button
+                              onClick={() => openModal('VIEW_REVIEW', rec)}
+                              className="text-xs px-3 py-1.5 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 rounded-lg font-semibold hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
+                            >
+                              View
+                            </button>
+                          )}
+                        </td>
+                      </ClickableRow>
+                    );
+                  }
+                );
+              })()}
             </Card>
           </div>
         </div>
@@ -2802,11 +3260,152 @@ export default function App() {
     );
   };
 
+  const avgRatings = (ratings) => {
+    if (!ratings) return null;
+    const vals = Object.values(ratings);
+    if (!vals.length) return null;
+    return (vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(1);
+  };
+
+  const renderPerformanceReviews = () => {
+    const isHR = currentUser.role === 'HR_Admin';
+    const tabs = isHR
+      ? [{ id: 'cycles', label: 'Cycles' }, { id: 'reviews', label: 'Reviews' }, { id: 'templates', label: 'Templates' }]
+      : [{ id: 'reviews', label: 'Reviews' }];
+
+    const statusBadgeVariant = (s) => ({ Pending_Self: 'yellow', Pending_Manager: 'blue', Pending_HR: 'indigo', Completed: 'green' }[s] || 'gray');
+    const cycleBadgeVariant = (s) => ({ Draft: 'gray', Active: 'green', Closed: 'blue' }[s] || 'gray');
+
+    return (
+      <div>
+        <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100 mb-6">Performance Reviews</h1>
+        <SegmentControl
+          options={tabs}
+          active={subTab.performance_reviews}
+          onChange={(id) => setSubTab(p => ({ ...p, performance_reviews: id }))}
+        />
+
+        {/* ── CYCLES TAB ── */}
+        {subTab.performance_reviews === 'cycles' && isHR && (
+          <Card
+            title="Review Cycles"
+            icon={CalendarDays}
+            action={<button onClick={() => openModal('ADD_REVIEW_CYCLE')} className="flex items-center gap-1.5 px-3 py-1.5 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg transition-colors"><Plus className="w-4 h-4" />New Cycle</button>}
+          >
+            {renderTable(
+              ['Cycle Name', 'Period', 'Dates', 'Status', 'Employees', 'Actions'],
+              reviewCycles,
+              (cycle) => (
+                <ClickableRow key={cycle.id} onOpen={() => openModal('VIEW_CYCLE', cycle)}>
+                  <td className="px-6 py-4 font-semibold text-slate-900 dark:text-slate-100">{cycle.name}</td>
+                  <td className="px-6 py-4 text-slate-600 dark:text-slate-400">{cycle.period}</td>
+                  <td className="px-6 py-4 text-slate-600 dark:text-slate-400 font-mono text-xs">{cycle.startDate} → {cycle.endDate}</td>
+                  <td className="px-6 py-4"><Badge variant={cycleBadgeVariant(cycle.status)}>{cycle.status}</Badge></td>
+                  <td className="px-6 py-4 text-slate-600 dark:text-slate-400">{reviewRecords.filter(r => r.cycleId === cycle.id).length}</td>
+                  <td className="px-6 py-4">
+                    <div className="flex gap-2" onClick={e => e.stopPropagation()}>
+                      {cycle.status === 'Draft' && (
+                        <button onClick={() => openModal('ACTIVATE_CYCLE', cycle)} className="text-xs px-2.5 py-1 bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-400 rounded-lg font-semibold hover:bg-emerald-200 transition-colors">Activate</button>
+                      )}
+                      {cycle.status === 'Active' && (
+                        <button onClick={() => openModal('CLOSE_CYCLE', cycle)} className="text-xs px-2.5 py-1 bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400 rounded-lg font-semibold hover:bg-slate-200 transition-colors">Close</button>
+                      )}
+                      {cycle.status === 'Draft' && (
+                        <button onClick={() => openConfirm(`Delete cycle "${cycle.name}"? This cannot be undone.`, () => setReviewCycles(p => p.filter(c => c.id !== cycle.id)))} className="text-xs px-2.5 py-1 bg-rose-50 text-rose-600 dark:bg-rose-900/30 dark:text-rose-400 rounded-lg font-semibold hover:bg-rose-100 transition-colors">Delete</button>
+                      )}
+                    </div>
+                  </td>
+                </ClickableRow>
+              ),
+              'No review cycles yet.'
+            )}
+          </Card>
+        )}
+
+        {/* ── REVIEWS TAB ── */}
+        {subTab.performance_reviews === 'reviews' && (() => {
+          const visibleRecords = reviewRecords.filter(r => {
+            if (isHR) return true;
+            const emp = usersData.find(u => u.id === r.employeeId);
+            return emp?.managerId === currentUser.id;
+          });
+          return (
+            <Card title="Review Records" icon={ClipboardList}>
+              {renderTable(
+                ['Employee', 'Job Title', 'Cycle', 'Status', 'Self Avg', 'Mgr Avg', 'Final', 'Actions'],
+                visibleRecords,
+                (rec) => {
+                  const emp = usersData.find(u => u.id === rec.employeeId);
+                  const cycle = reviewCycles.find(c => c.id === rec.cycleId);
+                  const selfAvg = avgRatings(rec.selfAssessment?.ratings);
+                  const mgrAvg = avgRatings(rec.managerReview?.ratings);
+                  return (
+                    <ClickableRow key={rec.id} onOpen={() => openModal('VIEW_REVIEW', rec)}>
+                      <td className="px-6 py-4 font-semibold text-slate-900 dark:text-slate-100">{emp?.name}</td>
+                      <td className="px-6 py-4 text-slate-500 dark:text-slate-400 text-sm">{emp?.jobTitle}</td>
+                      <td className="px-6 py-4 text-slate-600 dark:text-slate-400 text-sm">{cycle?.name}</td>
+                      <td className="px-6 py-4"><Badge variant={statusBadgeVariant(rec.status)}>{rec.status.replace(/_/g, ' ')}</Badge></td>
+                      <td className="px-6 py-4 font-mono text-sm">{selfAvg ? <span className={RATING_COLORS[Math.round(selfAvg)]}>{selfAvg}</span> : <span className="text-slate-400">—</span>}</td>
+                      <td className="px-6 py-4 font-mono text-sm">{mgrAvg ? <span className={RATING_COLORS[Math.round(mgrAvg)]}>{mgrAvg}</span> : <span className="text-slate-400">—</span>}</td>
+                      <td className="px-6 py-4 font-mono text-sm">{rec.hrFeedback ? <span className={RATING_COLORS[rec.hrFeedback.finalRating]}>{rec.hrFeedback.finalRating}</span> : <span className="text-slate-400">—</span>}</td>
+                      <td className="px-6 py-4" onClick={e => e.stopPropagation()}>
+                        {rec.status === 'Pending_Manager' && (currentUser.id === rec.managerId || isHR) && (
+                          <button onClick={() => openModal('MANAGER_REVIEW', rec)} className="text-xs px-2.5 py-1 bg-indigo-100 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-400 rounded-lg font-semibold hover:bg-indigo-200 transition-colors">Review</button>
+                        )}
+                        {rec.status === 'Pending_HR' && isHR && (
+                          <button onClick={() => openModal('HR_FINALIZE', rec)} className="text-xs px-2.5 py-1 bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-400 rounded-lg font-semibold hover:bg-emerald-200 transition-colors">Finalize</button>
+                        )}
+                      </td>
+                    </ClickableRow>
+                  );
+                },
+                'No review records found.'
+              )}
+            </Card>
+          );
+        })()}
+
+        {/* ── TEMPLATES TAB ── */}
+        {subTab.performance_reviews === 'templates' && isHR && (
+          <Card
+            title="Review Templates"
+            icon={FileText}
+            action={<button onClick={() => openModal('ADD_REVIEW_TEMPLATE')} className="flex items-center gap-1.5 px-3 py-1.5 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg transition-colors"><Plus className="w-4 h-4" />New Template</button>}
+          >
+            {renderTable(
+              ['Template Name', 'Job Titles', 'Competencies', 'Actions'],
+              reviewTemplates,
+              (tmpl) => (
+                <ClickableRow key={tmpl.id} onOpen={() => openModal('EDIT_REVIEW_TEMPLATE', tmpl)}>
+                  <td className="px-6 py-4 font-semibold text-slate-900 dark:text-slate-100">{tmpl.name}</td>
+                  <td className="px-6 py-4">
+                    <div className="flex flex-wrap gap-1">
+                      {tmpl.jobTitles.map(jt => <span key={jt} className="text-xs bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-700/50 px-2 py-0.5 rounded-full">{jt}</span>)}
+                    </div>
+                  </td>
+                  <td className="px-6 py-4 text-slate-600 dark:text-slate-400 text-sm">{tmpl.competencies.map(c => c.name).join(', ')}</td>
+                  <td className="px-6 py-4" onClick={e => e.stopPropagation()}>
+                    <div className="flex gap-2">
+                      <button onClick={() => openModal('EDIT_REVIEW_TEMPLATE', tmpl)} className="p-1.5 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 rounded-lg transition-colors text-indigo-600"><Edit className="w-4 h-4" /></button>
+                      <button onClick={() => openConfirm(`Delete template "${tmpl.name}"?`, () => setReviewTemplates(p => p.filter(t => t.id !== tmpl.id)))} className="p-1.5 hover:bg-rose-50 dark:hover:bg-rose-900/30 rounded-lg transition-colors text-rose-500"><Trash2 className="w-4 h-4" /></button>
+                    </div>
+                  </td>
+                </ClickableRow>
+              ),
+              'No templates yet.'
+            )}
+          </Card>
+        )}
+      </div>
+    );
+  };
+
   const baseNavItems = [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { id: 'time_leaves', label: 'Team Time & Leaves', icon: Clock, roles: ['Team_Leader', 'HR_Admin'] },
     { id: 'reports', label: 'Attendance Reports', icon: BarChart3, roles: ['Team_Leader', 'HR_Admin'] },
     { id: 'performance', label: 'Team Performance', icon: ShieldAlert, roles: ['Team_Leader', 'HR_Admin'] },
+    { id: 'performance_reviews', label: 'Performance Reviews', icon: ClipboardList, roles: ['Team_Leader', 'HR_Admin'] },
     { id: 'payroll', label: 'Payroll', icon: DollarSign, roles: ['HR_Admin'] },
     { id: 'settings', label: 'Settings', icon: Settings, roles: ['Team_Leader', 'HR_Admin'] },
   ];
@@ -2978,6 +3577,7 @@ export default function App() {
             {activeTab === 'reports' && renderAttendanceReports()}
             {activeTab === 'settings' && renderSettings()}
             {activeTab === 'performance' && renderPerformance()}
+            {activeTab === 'performance_reviews' && renderPerformanceReviews()}
             {activeTab === 'payroll' && renderPayroll()}
           </div>
         </div>
@@ -2985,7 +3585,7 @@ export default function App() {
 
       {/* MODALS */}
       {modalConfig.isOpen && (
-        <Modal 
+        <Modal
           title={
             modalConfig.type === 'ADD_VIOLATION_RULE' ? 'Define Violation Matrix Rule' :
             modalConfig.type === 'ADD_VIOLATION' ? 'Log New Violation' :
@@ -3013,8 +3613,18 @@ export default function App() {
             modalConfig.type === 'VIEW_REASON' ? modalConfig.data?.title :
             modalConfig.type === 'CONFIRM' ? 'Confirm Action' :
             modalConfig.type === 'EDIT_VIOLATION_RULE' ? 'Edit Violation Rule' :
-            modalConfig.type === 'NOTIFICATIONS' ? 'Notifications' : ''
+            modalConfig.type === 'NOTIFICATIONS' ? 'Notifications' :
+            modalConfig.type === 'ADD_REVIEW_TEMPLATE' ? 'New Review Template' :
+            modalConfig.type === 'EDIT_REVIEW_TEMPLATE' ? 'Edit Review Template' :
+            modalConfig.type === 'ADD_REVIEW_CYCLE' ? 'New Review Cycle' :
+            modalConfig.type === 'ACTIVATE_CYCLE' ? `Activate: ${modalConfig.data?.name}` :
+            modalConfig.type === 'CLOSE_CYCLE' ? 'Close Review Cycle' :
+            modalConfig.type === 'SELF_ASSESSMENT' ? 'Self-Assessment' :
+            modalConfig.type === 'MANAGER_REVIEW' ? 'Manager Review' :
+            modalConfig.type === 'HR_FINALIZE' ? 'Finalize Review' :
+            modalConfig.type === 'VIEW_REVIEW' ? 'Performance Review' : ''
           }
+          wide={modalConfig.type === 'VIEW_RECORD'}
           onClose={closeModal}
         >
           {modalConfig.type === 'ADD_VIOLATION_RULE' && <AddViolationRuleForm onClose={closeModal} onSave={(data) => { setViolationRules(prev => [...prev, { id: 'VR' + Date.now(), ...data }]); closeModal(); }} />}
@@ -3077,10 +3687,27 @@ export default function App() {
                 setShifts(prev => prev.map(s => s.id === modalConfig.data.id ? { ...s, name: data.name, clockIn: formatTime(data.clockIn), clockOut: formatTime(data.clockOut), days: data.days, gracePeriod: data.gracePeriod } : s)); closeModal();
               }} />
           )}
-          {modalConfig.type === 'ADD_HOLIDAY' && <AddHolidayForm onClose={closeModal} onSave={(data) => { setCalendar(prev => [...prev, { id: 'C' + Date.now(), name: data.name, startDate: data.startDate, endDate: data.endDate, type: data.type }]); closeModal(); }} />}
+          {modalConfig.type === 'ADD_HOLIDAY' && <AddHolidayForm onClose={closeModal} onSave={(data) => {
+            const newHoliday = { id: 'C' + Date.now(), name: data.name, startDate: data.startDate, endDate: data.endDate, type: data.type };
+            setCalendar(prev => [...prev, newHoliday]);
+            setLeavesData(prev => prev.map(l => {
+              if (l.status !== 'Approved' || l.type !== 'Annual') return l;
+              if (l.endDate < data.startDate || l.startDate > data.endDate) return l;
+              const overlapStart = l.startDate > data.startDate ? l.startDate : data.startDate;
+              const overlapEnd = l.endDate < data.endDate ? l.endDate : data.endDate;
+              const user = usersData.find(u => u.id === l.userId);
+              const userShift = shifts.find(s => s.id === user?.shiftId) || defaultShift;
+              const refund = countWorkingDays(overlapStart, overlapEnd, userShift.days, []);
+              if (refund === 0) return l;
+              return { ...l, holidayRefundDays: (l.holidayRefundDays || 0) + refund };
+            }));
+            closeModal();
+          }} />}
           {modalConfig.type === 'REQUEST_LEAVE' && (
             <RequestLeaveForm
               existingLeaves={leavesData.filter(l => l.userId === currentUserId && l.status !== 'Rejected' && l.status !== 'Cancelled')}
+              shiftDays={currentUserShift.days}
+              holidays={calendar}
               onClose={closeModal}
               onSave={(data) => {
                 setLeavesData(prev => [...prev, { id: 'L' + Date.now(), userId: currentUserId, type: data.type, startDate: data.startDate, endDate: data.endDate, status: 'Pending_Manager', days: data.days, reason: data.reason, attachment: data.attachment }]);
@@ -3239,20 +3866,35 @@ export default function App() {
           )}
 
           {modalConfig.type === 'VIEW_RECORD' && modalConfig.data && (
-            <div className="space-y-6">
-              <Card title={modalConfig.data.title} icon={modalConfig.data.icon} description={modalConfig.data.description} action={modalConfig.data.actions}>
-                <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-5 text-sm">
-                  {(modalConfig.data.fields || [])
-                    .filter(f => String(f?.value || '').trim().length > 0)
-                    .map((f, idx) => (
-                      <div key={idx} className={f.full ? 'sm:col-span-2' : ''}>
-                        <dt className="text-xs font-semibold text-slate-500 uppercase tracking-wider">{f.label}</dt>
-                        <dd className="mt-1 text-slate-800 whitespace-pre-wrap leading-relaxed">{String(f.value)}</dd>
-                      </div>
-                    ))}
-                </dl>
-              </Card>
-              <div className="flex justify-end"><button type="button" onClick={closeModal} className="px-6 py-2.5 text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-sm shadow-indigo-500/20 transition-all active:scale-[0.98]">Close</button></div>
+            <div className="space-y-5">
+              {/* Hero row: icon + description */}
+              <div className="flex items-center gap-4 pb-5 border-b border-slate-100 dark:border-slate-800">
+                {modalConfig.data.icon && (() => { const RecordIcon = modalConfig.data.icon; return (
+                  <div className="w-12 h-12 bg-indigo-100 dark:bg-indigo-900/40 rounded-2xl flex items-center justify-center flex-shrink-0 ring-1 ring-indigo-200/60 dark:ring-indigo-700/40">
+                    <RecordIcon className="w-6 h-6 text-indigo-600 dark:text-indigo-400" />
+                  </div>
+                ); })()}
+                <div>
+                  <p className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-0.5">Record details</p>
+                  <p className="text-sm font-semibold text-slate-700 dark:text-slate-300 leading-snug">{modalConfig.data.description}</p>
+                </div>
+              </div>
+              {/* Fields grid */}
+              <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {(modalConfig.data.fields || [])
+                  .filter(f => String(f?.value || '').trim().length > 0)
+                  .map((f, idx) => (
+                    <div key={idx} className={`${f.full ? 'sm:col-span-2' : ''} bg-slate-50 dark:bg-slate-800/60 rounded-xl px-4 py-3.5 border border-slate-200/70 dark:border-slate-700/50`}>
+                      <dt className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-1.5">{f.label}</dt>
+                      <dd className="text-sm font-semibold text-slate-800 dark:text-slate-100 whitespace-pre-wrap leading-relaxed">{String(f.value)}</dd>
+                    </div>
+                  ))}
+              </dl>
+              {/* Footer: actions + close */}
+              <div className={`flex items-center ${modalConfig.data.actions ? 'justify-between' : 'justify-end'} pt-2 border-t border-slate-100 dark:border-slate-800`}>
+                {modalConfig.data.actions && <div className="flex gap-2 flex-wrap">{modalConfig.data.actions}</div>}
+                <button type="button" onClick={closeModal} className="px-5 py-2.5 text-sm font-bold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-all active:scale-[0.98]">Close</button>
+              </div>
             </div>
           )}
           
@@ -3349,6 +3991,165 @@ export default function App() {
               <div className="flex justify-end pt-2"><button onClick={closeModal} className="px-4 py-2 text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg shadow-sm transition-colors">Close</button></div>
             </div>
           )}
+
+          {modalConfig.type === 'ADD_REVIEW_TEMPLATE' && (
+            <ReviewTemplateForm onClose={closeModal} onSave={(data) => {
+              setReviewTemplates(p => [...p, { id: 'RT' + Date.now(), ...data }]);
+              closeModal();
+            }} />
+          )}
+          {modalConfig.type === 'EDIT_REVIEW_TEMPLATE' && modalConfig.data && (
+            <ReviewTemplateForm initial={modalConfig.data} onClose={closeModal} onSave={(data) => {
+              setReviewTemplates(p => p.map(t => t.id === modalConfig.data.id ? { ...t, ...data } : t));
+              closeModal();
+            }} />
+          )}
+          {modalConfig.type === 'ADD_REVIEW_CYCLE' && (
+            <AddReviewCycleForm onClose={closeModal} onSave={(data) => {
+              setReviewCycles(p => [...p, { id: 'RC' + Date.now(), ...data, status: 'Draft', createdAt: new Date().toISOString().split('T')[0] }]);
+              closeModal();
+            }} />
+          )}
+          {modalConfig.type === 'ACTIVATE_CYCLE' && modalConfig.data && (
+            <ActivateCycleModal
+              cycle={modalConfig.data}
+              templates={reviewTemplates}
+              users={usersData}
+              onClose={closeModal}
+              onActivate={(newRecords) => {
+                setReviewCycles(p => p.map(c => c.id === modalConfig.data.id ? { ...c, status: 'Active' } : c));
+                setReviewRecords(p => [...p, ...newRecords]);
+                closeModal();
+              }}
+            />
+          )}
+          {modalConfig.type === 'CLOSE_CYCLE' && modalConfig.data && (
+            <div className="space-y-5">
+              <p className="text-sm text-slate-600 dark:text-slate-400">Close <strong className="text-slate-800 dark:text-slate-200">{modalConfig.data.name}</strong>? No further reviews can be submitted after closing. In-progress reviews will remain in their current state.</p>
+              <div className="flex justify-end gap-3">
+                <button onClick={closeModal} className="px-4 py-2 text-sm font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors">Cancel</button>
+                <button onClick={() => { setReviewCycles(p => p.map(c => c.id === modalConfig.data.id ? { ...c, status: 'Closed' } : c)); closeModal(); }}
+                  className="px-4 py-2 text-sm font-semibold text-white bg-slate-700 hover:bg-slate-800 rounded-lg shadow-sm transition-all">Close Cycle</button>
+              </div>
+            </div>
+          )}
+          {modalConfig.type === 'SELF_ASSESSMENT' && modalConfig.data && (() => {
+            const rec = modalConfig.data;
+            const template = reviewTemplates.find(t => t.id === rec.templateId);
+            const emp = usersData.find(u => u.id === rec.employeeId);
+            return (
+              <SelfAssessmentForm record={rec} template={template} employeeName={emp?.name} onClose={closeModal} onSave={(sa) => {
+                setReviewRecords(p => p.map(r => r.id === rec.id ? { ...r, selfAssessment: sa, status: 'Pending_Manager' } : r));
+                closeModal();
+              }} />
+            );
+          })()}
+          {modalConfig.type === 'MANAGER_REVIEW' && modalConfig.data && (() => {
+            const rec = modalConfig.data;
+            const template = reviewTemplates.find(t => t.id === rec.templateId);
+            const emp = usersData.find(u => u.id === rec.employeeId);
+            return (
+              <ManagerReviewForm record={rec} template={template} employeeName={emp?.name} onClose={closeModal} onSave={(mr) => {
+                setReviewRecords(p => p.map(r => r.id === rec.id ? { ...r, managerReview: mr, status: 'Pending_HR' } : r));
+                closeModal();
+              }} />
+            );
+          })()}
+          {modalConfig.type === 'HR_FINALIZE' && modalConfig.data && (() => {
+            const rec = modalConfig.data;
+            const template = reviewTemplates.find(t => t.id === rec.templateId);
+            const emp = usersData.find(u => u.id === rec.employeeId);
+            return (
+              <HRFinalizeForm record={rec} template={template} employeeName={emp?.name} onClose={closeModal} onSave={(fb) => {
+                setReviewRecords(p => p.map(r => r.id === rec.id ? { ...r, hrFeedback: fb, status: 'Completed' } : r));
+                closeModal();
+              }} />
+            );
+          })()}
+          {modalConfig.type === 'VIEW_REVIEW' && modalConfig.data && (() => {
+            const rec = modalConfig.data;
+            const template = reviewTemplates.find(t => t.id === rec.templateId);
+            const emp = usersData.find(u => u.id === rec.employeeId);
+            const mgr = usersData.find(u => u.id === rec.managerId);
+            const cycle = reviewCycles.find(c => c.id === rec.cycleId);
+            const isHRViewer = currentUser.role === 'HR_Admin';
+            const statusBadgeVariant = (s) => ({ Pending_Self: 'yellow', Pending_Manager: 'blue', Pending_HR: 'indigo', Completed: 'green' }[s] || 'gray');
+            const RatingRow = ({ label, selfVal, mgrVal }) => (
+              <tr className="border-b border-slate-100 dark:border-slate-800">
+                <td className="py-2.5 pr-4 text-sm font-medium text-slate-700 dark:text-slate-300">{label}</td>
+                <td className="py-2.5 px-3 text-center"><ReviewRatingInput value={selfVal} disabled /></td>
+                <td className="py-2.5 px-3 text-center"><ReviewRatingInput value={mgrVal} disabled /></td>
+              </tr>
+            );
+            return (
+              <div className="space-y-5">
+                <div className="flex items-center justify-between flex-wrap gap-2">
+                  <div>
+                    <p className="font-bold text-slate-900 dark:text-slate-100">{emp?.name} <span className="text-slate-400 font-normal">·</span> <span className="text-slate-500 text-sm">{emp?.jobTitle}</span></p>
+                    <p className="text-xs text-slate-500 mt-0.5">{cycle?.name} · {cycle?.period}</p>
+                  </div>
+                  <Badge variant={statusBadgeVariant(rec.status)}>{rec.status.replace(/_/g, ' ')}</Badge>
+                </div>
+                {template && (rec.selfAssessment || rec.managerReview) && (
+                  <div>
+                    <p className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Competency Scores</p>
+                    <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700/60">
+                      <table className="w-full">
+                        <thead className="bg-slate-50 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-700/60">
+                          <tr>
+                            <th className="px-4 py-2 text-left text-xs font-bold text-slate-500 uppercase tracking-wider">Competency</th>
+                            <th className="px-4 py-2 text-center text-xs font-bold text-slate-500 uppercase tracking-wider">Self</th>
+                            <th className="px-4 py-2 text-center text-xs font-bold text-slate-500 uppercase tracking-wider">Manager</th>
+                          </tr>
+                        </thead>
+                        <tbody className="bg-white dark:bg-slate-900/50">
+                          {template.competencies.map(c => (
+                            <RatingRow key={c.id} label={c.name} selfVal={rec.selfAssessment?.ratings?.[c.id]} mgrVal={rec.managerReview?.ratings?.[c.id]} />
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                )}
+                {rec.selfAssessment?.comment && (
+                  <div>
+                    <p className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Employee Comment</p>
+                    <p className="text-sm text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/60 rounded-xl px-4 py-3">{rec.selfAssessment.comment}</p>
+                  </div>
+                )}
+                {rec.managerReview?.comment && (
+                  <div>
+                    <p className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Manager Feedback</p>
+                    <p className="text-sm text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/60 rounded-xl px-4 py-3">{rec.managerReview.comment}</p>
+                  </div>
+                )}
+                {isHRViewer && rec.managerReview?.privateNote && (
+                  <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700/40 rounded-xl p-3.5">
+                    <p className="text-xs font-bold text-amber-600 uppercase tracking-wider mb-1">Manager Private Note (HR only)</p>
+                    <p className="text-sm text-amber-900 dark:text-amber-200">{rec.managerReview.privateNote}</p>
+                  </div>
+                )}
+                {rec.hrFeedback && (
+                  <div>
+                    <p className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">HR Finalization</p>
+                    <div className="bg-slate-50 dark:bg-slate-800/60 rounded-xl p-4 space-y-2">
+                      <div className="flex items-center gap-2"><span className="text-xs text-slate-500">Final Rating:</span><ReviewRatingInput value={rec.hrFeedback.finalRating} disabled /></div>
+                      {rec.hrFeedback.comment && <p className="text-sm text-slate-700 dark:text-slate-300">{rec.hrFeedback.comment}</p>}
+                    </div>
+                  </div>
+                )}
+                <div className="flex justify-end gap-3 pt-2">
+                  {rec.status === 'Pending_Manager' && (currentUser.id === rec.managerId || isHRViewer) && (
+                    <button onClick={() => { closeModal(); openModal('MANAGER_REVIEW', rec); }} className="px-4 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg shadow-sm transition-all">Submit Review</button>
+                  )}
+                  {rec.status === 'Pending_HR' && isHRViewer && (
+                    <button onClick={() => { closeModal(); openModal('HR_FINALIZE', rec); }} className="px-4 py-2 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg shadow-sm transition-all">Finalize</button>
+                  )}
+                  <button onClick={closeModal} className="px-4 py-2 text-sm font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors">Close</button>
+                </div>
+              </div>
+            );
+          })()}
         </Modal>
       )}
       </div>
