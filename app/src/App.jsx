@@ -2444,9 +2444,9 @@ export default function App() {
               </div>
             </div>
             <div className="mt-3 h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden flex">
-              <div className="h-full bg-sky-400 rounded-l-full transition-all duration-700" style={{ width: `${Math.min((approvedLeaveDays / annualLeaveEntitlement) * 100, 100)}%` }} />
+              <div className="h-full bg-sky-400 rounded-l-full transition-all duration-700" style={{ width: `${Math.min(((approvedLeaveDays + cancelledLeaveDaysUsed) / annualLeaveEntitlement) * 100, 100)}%` }} />
               {pendingAnnualDays > 0 && (
-                <div className="h-full bg-amber-300 transition-all duration-700" style={{ width: `${Math.min((pendingAnnualDays / annualLeaveEntitlement) * 100, 100 - (approvedLeaveDays / annualLeaveEntitlement) * 100)}%` }} />
+                <div className="h-full bg-amber-300 transition-all duration-700" style={{ width: `${Math.min((pendingAnnualDays / annualLeaveEntitlement) * 100, 100 - ((approvedLeaveDays + cancelledLeaveDaysUsed) / annualLeaveEntitlement) * 100)}%` }} />
               )}
             </div>
           </div>
