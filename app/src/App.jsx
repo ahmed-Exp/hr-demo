@@ -844,10 +844,12 @@ const CancelLeaveForm = ({ leave, users, onSave, onClose }) => {
               <input type="radio" name="refundMode" value="full" checked={refundMode === 'full'} onChange={() => setRefundMode('full')} className="accent-indigo-600" />
               <span className="text-sm text-slate-700 dark:text-slate-300">Full refund ({leave.days} days)</span>
             </label>
-            <label className="flex items-center gap-2 cursor-pointer">
-              <input type="radio" name="refundMode" value="partial" checked={refundMode === 'partial'} onChange={() => setRefundMode('partial')} className="accent-indigo-600" />
-              <span className="text-sm text-slate-700 dark:text-slate-300">Partial refund</span>
-            </label>
+            {leave.days > 1 && (
+              <label className="flex items-center gap-2 cursor-pointer">
+                <input type="radio" name="refundMode" value="partial" checked={refundMode === 'partial'} onChange={() => setRefundMode('partial')} className="accent-indigo-600" />
+                <span className="text-sm text-slate-700 dark:text-slate-300">Partial refund</span>
+              </label>
+            )}
           </div>
           {refundMode === 'partial' && (
             <div>
@@ -857,7 +859,10 @@ const CancelLeaveForm = ({ leave, users, onSave, onClose }) => {
                 min="1"
                 max={leave.days - 1}
                 value={partialDays}
-                onChange={e => setPartialDays(e.target.value)}
+                onChange={e => {
+                  const val = parseInt(e.target.value);
+                  if (!isNaN(val)) setPartialDays(String(Math.max(1, Math.min(leave.days - 1, val))));
+                }}
                 className="w-full border border-slate-200 dark:border-slate-700 rounded-lg px-3.5 py-2.5 text-sm bg-white dark:bg-slate-800/60 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 transition-all"
               />
             </div>
