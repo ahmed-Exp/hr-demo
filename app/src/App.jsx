@@ -1329,6 +1329,9 @@ export default function App() {
               <button type="button" onClick={() => openModal('REJECT_LEAVE', { id: leave.id })} className="px-3 py-2 rounded-xl text-xs font-bold bg-rose-600 text-white hover:bg-rose-700 shadow-sm shadow-rose-500/20 transition-all active:scale-[0.98]">Reject</button>
             </>
           )}
+          {currentUser?.role !== 'Employee' && leave?.status === 'Approved' && (
+            <button type="button" onClick={() => { closeModal(); openModal('CANCEL_LEAVE', { leave }); }} className="px-3 py-2 rounded-xl text-xs font-bold bg-rose-600 text-white hover:bg-rose-700 shadow-sm shadow-rose-500/20 transition-all active:scale-[0.98]">Cancel leave</button>
+          )}
         </div>
       ),
       fields: [
