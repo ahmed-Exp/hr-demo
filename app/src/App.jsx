@@ -808,6 +808,86 @@ const ReasonForm = ({ label, submitText, submitClass="bg-indigo-600 hover:bg-ind
   );
 };
 
+const CancelLeaveForm = ({ leave, users, onSave, onClose }) => {
+  const [refundMode, setRefundMode] = useState('full');
+  const [partialDays, setPartialDays] = useState('1');
+  const [reason, setReason] = useState('');
+
+  const isAnnual = leave.type === 'Annual';
+  const employeeName = users.find(u => u.id === leave.userId)?.name || 'Employee';
+
+  const refundedDays = isAnnual
+    ? (refundMode === 'full' ? leave.days : Math.max(1, Math.min(leave.days - 1, parseInt(partialDays) || 1)))
+    : 0;
+  const stillDeducted = leave.days - refundedDays;
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    onSave({
+      cancelReason: reason,
+      ...(isAnnual && { refundedDays }),
+    });
+  };
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <div className="bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 p-4 rounded-2xl mb-4">
+        <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">{employeeName}</p>
+        <p className="text-xs text-slate-500 mt-0.5">{leave.type} · {leave.startDate} → {leave.endDate} · {leave.days} days</p>
+      </div>
+
+      {isAnnual && (
+        <div className="mb-4 space-y-3">
+          <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Refund</label>
+          <div className="space-y-2">
+            <label className="flex items-center gap-2 cursor-pointer">
+              <input type="radio" name="refundMode" value="full" checked={refundMode === 'full'} onChange={() => setRefundMode('full')} className="accent-indigo-600" />
+              <span className="text-sm text-slate-700 dark:text-slate-300">Full refund ({leave.days} days)</span>
+            </label>
+            <label className="flex items-center gap-2 cursor-pointer">
+              <input type="radio" name="refundMode" value="partial" checked={refundMode === 'partial'} onChange={() => setRefundMode('partial')} className="accent-indigo-600" />
+              <span className="text-sm text-slate-700 dark:text-slate-300">Partial refund</span>
+            </label>
+          </div>
+          {refundMode === 'partial' && (
+            <div>
+              <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-wider">Days to refund</label>
+              <input
+                type="number"
+                min="1"
+                max={leave.days - 1}
+                value={partialDays}
+                onChange={e => setPartialDays(e.target.value)}
+                className="w-full border border-slate-200 dark:border-slate-700 rounded-lg px-3.5 py-2.5 text-sm bg-white dark:bg-slate-800/60 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 transition-all"
+              />
+            </div>
+          )}
+          <p className="text-xs text-slate-500">
+            {refundedDays} day{refundedDays !== 1 ? 's' : ''} returned to balance
+            {stillDeducted > 0 && ` · ${stillDeducted} day${stillDeducted !== 1 ? 's' : ''} still deducted`}
+          </p>
+        </div>
+      )}
+
+      <div className="mb-6">
+        <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-wider">Reason for Cancellation</label>
+        <textarea
+          required
+          value={reason}
+          onChange={e => setReason(e.target.value)}
+          placeholder="Please explain the reason..."
+          className="w-full border border-slate-200 dark:border-slate-700 rounded-lg px-3.5 py-2.5 text-sm bg-white dark:bg-slate-800/60 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 h-24 resize-none transition-all"
+        />
+      </div>
+
+      <div className="flex justify-end gap-3">
+        <button type="button" onClick={onClose} className="px-4 py-2 text-sm font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors">Cancel</button>
+        <button type="submit" className="px-4 py-2 text-sm font-medium text-white bg-rose-600 hover:bg-rose-700 rounded-lg shadow-sm transition-colors">Confirm Cancellation</button>
+      </div>
+    </form>
+  );
+};
+
 const EnforceViolationForm = ({ violation, rule, allUserViolations, onSave, onClose }) => {
   const isManualElseRule = rule?.id === ELSE_VIOLATION_RULE_ID;
   const sameRuleOthers = allUserViolations.filter(v => v.ruleId === rule?.id && v.id !== violation?.id);
