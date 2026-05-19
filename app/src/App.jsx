@@ -2408,10 +2408,13 @@ export default function App() {
     const approvedLeaveDays = myLeaves
       .filter(l => l.status === 'Approved' && l.type === 'Annual')
       .reduce((sum, l) => sum + (l.days || 0), 0);
+    const cancelledLeaveDaysUsed = myLeaves
+      .filter(l => l.status === 'Cancelled' && l.type === 'Annual')
+      .reduce((sum, l) => sum + ((l.days || 0) - (l.refundedDays ?? (l.days || 0))), 0);
     const pendingAnnualDays = myLeaves
       .filter(l => l.status?.includes('Pending') && l.type === 'Annual')
       .reduce((sum, l) => sum + (l.days || 0), 0);
-    const leaveBalance = annualLeaveEntitlement - approvedLeaveDays;
+    const leaveBalance = annualLeaveEntitlement - approvedLeaveDays - cancelledLeaveDaysUsed;
     const projectedBalance = leaveBalance - pendingAnnualDays;
     const pendingCount = currentUser?.role !== 'Employee'
       ? leaves.filter(l => l?.status?.includes('Pending')).length
@@ -2426,7 +2429,7 @@ export default function App() {
               <div>
                 <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-1.5">Leave Balance</p>
                 <h4 className="text-3xl font-black text-slate-800 dark:text-slate-100 leading-none">{leaveBalance}<span className="text-sm font-semibold text-slate-400 ml-1">days</span></h4>
-                <p className="text-xs text-slate-400 mt-2">{approvedLeaveDays} of {annualLeaveEntitlement} approved</p>
+                <p className="text-xs text-slate-400 mt-2">{approvedLeaveDays + cancelledLeaveDaysUsed} of {annualLeaveEntitlement} used</p>
                 {pendingAnnualDays > 0 && (
                   <p className="text-xs text-amber-500 mt-1 font-semibold flex items-center gap-1">
                     <Clock4 className="w-3 h-3" />{pendingAnnualDays} day(s) pending approval
