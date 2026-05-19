@@ -2988,6 +2988,7 @@ export default function App() {
             modalConfig.type === 'ADD_HOLIDAY' ? 'Add Company Holiday' :
             modalConfig.type === 'REQUEST_LEAVE' ? 'Request Leave' :
             modalConfig.type === 'REJECT_LEAVE' ? 'Reject Leave Request' :
+            modalConfig.type === 'CANCEL_LEAVE' ? 'Cancel Approved Leave' :
             modalConfig.type === 'ADD_EXCUSE' ? 'Add Excuse' :
             modalConfig.type === 'APPEAL_VIOLATION' ? 'Appeal Violation' :
             modalConfig.type === 'ENFORCE_VIOLATION' ? 'Enforce Violation' :
@@ -3079,6 +3080,26 @@ export default function App() {
             />
           )}
           {modalConfig.type === 'REJECT_LEAVE' && <ReasonForm allowAttachment={false} label="Reason for Rejection" submitText="Reject Leave" submitClass="bg-rose-600 hover:bg-rose-700" onClose={closeModal} onSave={(data) => { setLeavesData(prev => prev.map(l => l.id === modalConfig.data.id ? { ...l, status: 'Rejected', rejectReason: data.reason } : l)); closeModal(); }} />}
+          {modalConfig.type === 'CANCEL_LEAVE' && modalConfig.data?.leave && (
+            <CancelLeaveForm
+              leave={modalConfig.data.leave}
+              users={usersData}
+              onClose={closeModal}
+              onSave={(data) => {
+                setLeavesData(prev => prev.map(l =>
+                  l.id === modalConfig.data.leave.id
+                    ? {
+                        ...l,
+                        status: 'Cancelled',
+                        cancelReason: data.cancelReason,
+                        ...(l.type === 'Annual' && { refundedDays: data.refundedDays }),
+                      }
+                    : l
+                ));
+                closeModal();
+              }}
+            />
+          )}
           {modalConfig.type === 'ADD_EXCUSE' && <ReasonForm label="Reason / Excuse" submitText="Submit Excuse" onClose={closeModal} onSave={(data) => { setViolationsData(prev => prev.map(v => v.id === modalConfig.data.id ? { ...v, status: 'Under_Review', excuse: data.reason, attachment: data.attachment } : v)); closeModal(); }} />}
           {modalConfig.type === 'APPEAL_VIOLATION' && <ReasonForm label="Reason for Appeal" submitText="Submit Appeal" onClose={closeModal} onSave={(data) => { setViolationsData(prev => prev.map(v => v.id === modalConfig.data.id ? { ...v, status: 'Under_Review', appealReason: data.reason, attachment: data.attachment } : v)); closeModal(); }} />}
           {modalConfig.type === 'APPEAL_ATTENDANCE' && <ReasonForm label="Reason for Appeal" submitText="Submit Appeal" onClose={closeModal} onSave={(data) => { setAttendanceData(prev => prev.map(a => a.id === modalConfig.data.id ? { ...a, appealStatus: 'Pending', appealReason: data.reason, appealAttachment: data.attachment } : a)); closeModal(); }} />}
