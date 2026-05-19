@@ -1,0 +1,912 @@
+# NexusHR Core Demo — Full Product Specification
+> Developer handoff document. All functionality, data models, UI, and business logic.
+
+---
+
+## 1. Overview
+
+**NexusHR Core Demo** is a single-page HR management web app. It covers the full HR workflow: attendance tracking, leave management, disciplinary violations, rewards/bonuses, and payroll pre-processing — across three role tiers.
+
+**Key characteristics:**
+- Role-based access control (3 roles: Employee, Team Leader, HR Admin)
+- Dark mode support
+- Fully responsive to viewport
+
+---
+
+## 2. Tech Stack
+
+| Layer | Technology |
+|---|---|
+| Framework | React 18 (hooks only — `useState`, `useMemo`, `useEffect`) |
+| Build tool | Vite |
+| Styling | Tailwind CSS v4 (`@import "tailwindcss"`) |
+| Icons | Lucide React |
+| Font (body) | Plus Jakarta Sans |
+| Font (data/IDs) | JetBrains Mono / Fira Code (monospace) |
+| Dark mode | CSS custom properties + `html.dark` class toggle |
+| Routing | Single `activeTab` state drives page rendering (no router library) |
+
+**Design tokens (CSS variables):**
+
+```
+Light: --bg-primary #ffffff, --bg-secondary #f1f3f8, --accent #5b5bd6
+Dark:  --bg-primary #141924, --bg-secondary #0d1017, --sidebar-bg #0a0c12
+```
+
+Accent color: **Indigo #5b5bd6** throughout.
+
+---
+
+## 3. Data Models
+
+### 3.1 User
+
+**Fields:** `id, name, role, department, managerId, status, hireDate, baseSalary, shiftId, bankDetails`
+
+- `role`: one of `Employee`, `Team_Leader`, `HR_Admin`
+- `managerId`: references another user's `id` (null for HR Admin)
+- `shiftId`: references a shift template; falls back to the default shift if unset
+- `bankDetails`: `null` by default; set via the Edit Bank Details modal (see Section 7.17)
+- `status`: `Active` | `Inactive`
+
+### 3.2 Shift
+
+**Fields:** `id, name, type, clockIn, clockOut, days, gracePeriod, isDefault`
+
+- `type`: `"fixed"` | `"free"` — free-schedule shifts have no set clock-in/clock-out time; employees still clock in and out, but no Late detection applies (no grace period enforcement)
+- `clockIn` / `clockOut`: stored as `"HH:MM AM/PM"` strings (e.g., `"09:00 AM"`); used only for fixed shifts
+- `days`: array of day abbreviations, e.g. `['Mon', 'Tue', 'Wed', 'Thu', 'Fri']`
+- `gracePeriod`: integer, minutes allowed after `clockIn` before marking Late; not applicable for free-schedule shifts
+- `isDefault`: boolean; exactly one shift is the fallback for employees with no explicit assignment
+
+### 3.3 Company Calendar Event
+
+**Fields:** `id, name, startDate, endDate, type`
+
+- `type`: `"Public Holiday"` | `"Company Rest Day"`
+- Dates: ISO format `YYYY-MM-DD`
+
+### 3.4 Violation Rule
+
+**Fields:** `id, name, severity, threshold, penaltyDays`
+
+- `severity`: `"Minor"` | `"Major"` | `"Manual"`
+- `threshold`: integer — number of occurrences before escalation triggers
+- `penaltyDays`: number — salary deduction in days (0 = warning only)
+- One special rule with id `VR_ELSE` exists as the "Else (manual penalty)" catch-all; its penalty is set manually at enforcement time
+
+### 3.5 Violation
+
+**Fields:** `id, userId, ruleId, date, time, status, deductionDays, loggedDetails, loggedAttachment, customViolationType, excuseText, appealReason`
+
+- `status`: `"Open"` | `"Under_Review"` | `"Penalized"` | `"Excused"`
+- `customViolationType`: free text, only used when `ruleId === VR_ELSE`
+- `loggedAttachment`: filename string (demo only, no real file storage)
+- `excuseText`: set when employee submits excuse
+- `deductionDays`: 0 until enforced; then set by HR at enforcement time
+
+### 3.6 Attendance Record
+
+**Fields:** `id, userId, date, clockIn, clockOut, hoursWorked, status, notes, reason, appealStatus, appealReason, shiftId, shiftDays, shiftGrace`
+
+- `status`: `"On Time"` | `"Late"` | `"Excused"` | `"Absent"` | `"No Checkout"`
+- `clockIn`: time string or `null` (null = absent or no clock-in recorded)
+- `clockOut`: time string or `null` (null = no checkout detected)
+- `hoursWorked`: computed from `clockOut − clockIn`; `null` if either is missing
+- `appealStatus`: `undefined` (no appeal) | `"Pending"` | `"Approved"` | `"Rejected"`
+- `notes`: system-generated context (e.g., "Grace period exceeded (+16m)", "No checkout recorded")
+- `reason`: employee-provided explanation
+- `shiftId`: snapshot of the employee's shift ID at the time of the record
+- `shiftDays`: snapshot array of working day names (e.g., `['Mon','Tue','Wed','Thu','Fri']`) at record creation time; used by attendance reports to prevent retroactive re-evaluation when shifts change
+- `shiftGrace`: snapshot of the shift's grace period (minutes) at record creation time
+- Attendance reports (`getStatusCellInfo`) prefer `rec.shiftDays` over the current shift's `days` when a record exists, preserving historical accuracy. Editing a record via the EDIT_ATTENDANCE modal preserves these snapshot fields.
+
+### 3.7 Leave Request
+
+**Fields:** `id, userId, type, startDate, endDate, days, status, reason, attachment, rejectionReason`
+
+- `type`: `"Annual"` | `"Sick"` | `"Unpaid"` | `"Maternity_Paternity"` | `"Bereavement"`
+- `status`: `"Pending_Manager"` | `"Approved"` | `"Rejected"`
+- `attachment`: filename string; required for Sick leave > 2 days
+- `rejectionReason`: set when manager/HR rejects
+
+### 3.8 Reward / Bonus
+
+**Fields:** `id, userId, type, category, date, status, amount, reason`
+
+- `category`: `"Automated"` | `"Manual Nominated"`
+- `status`: `"Pending_HR"` | `"Awarded"`
+- `type`: free text (e.g., "Perfect Attendance Bonus", "Spot Bonus")
+
+---
+
+## 4. Role-Based Access Control (RBAC)
+
+### 4.1 Roles
+
+| Role | Internal ID | Description |
+|---|---|---|
+| Employee | `Employee` | Sees own data only |
+| Team Leader | `Team_Leader` | Manages their direct reports |
+| HR Admin | `HR_Admin` | Full system access |
+
+### 4.2 Sidebar Navigation — Visibility by Role
+
+| Nav Item | Employee | Team Leader | HR Admin |
+|---|---|---|---|
+| Dashboard | Yes | Yes | Yes |
+| Team Time & Leaves | No | Yes | Yes |
+| Attendance Reports | No | Yes | Yes |
+| Team Performance | No | Yes | Yes |
+| Payroll | No | No | Yes |
+| Settings | No | Yes | Yes |
+
+### 4.3 Active User Context
+
+The current logged-in user drives all RBAC decisions. Every page and modal filters data and available actions based on `currentUser.role` and `currentUser.id`. Team Leaders additionally filter by `managerId` — they only see their direct reports.
+
+---
+
+## 5. Layout
+
+### 5.1 Sidebar
+
+- **Fixed left**, dark background (`#0f1117` light / `#0a0c12` dark)
+- **Logo**: "NexusHR" (white text) + "Core Demo" (indigo badge)
+- **Nav items**: Icon + label, indigo active state, hover highlight
+- **Role switcher**: `<select>` dropdown at the bottom of the sidebar showing all 9 users
+
+### 5.2 Header (top bar)
+
+- **Left**: Current page title (dynamic)
+- **Right** (left to right):
+  - Notifications bell icon with red badge counter (count of pending items)
+  - Theme toggle button (sun/moon icon)
+  - Profile dropdown: shows current user's name + role; clicking opens a small dropdown (no functional menu items in demo)
+
+### 5.3 Main Content Area
+
+Scrollable, padded content area right of the sidebar. All pages render here. Sub-tabs rendered at top of content via `SegmentControl` component.
+
+---
+
+## 6. Pages & Features
+
+---
+
+### 6.1 Dashboard
+
+**Visible to:** All roles (content adapts by role)
+
+**Employee Dashboard** (4 sub-tabs via `SegmentControl`):
+
+#### Tab 1: Attendance
+- Shows the employee's own attendance records, filtered by a date range
+- **Date range selector**: two `<input type="date">` pickers shown in the "My Personal Records" section header, visible only on the Attendance sub-tab
+  - Defaults to the current ISO week (Monday–Sunday); initial values: `2026-05-18` to `2026-05-24`
+  - Changing either input immediately filters the table
+- Table columns: Date, Clock In, Clock Out, Status (badge), Notes, Reason
+- Status badge colors: `On Time` → green, `Late` → yellow, `Excused` → blue, `Absent` → red
+- Clicking a row opens **VIEW_ATTENDANCE modal** (read-only detail view)
+- If the record has an appeal (`appealStatus`):
+  - `Pending` → shows "Appeal Pending" badge
+  - `Approved` → shows "Appeal Approved" badge
+  - Approved appeals change the record status to `Excused`
+- Employee can click "Appeal" on eligible records to open **APPEAL_ATTENDANCE modal**
+
+#### Tab 2: Leaves
+- Employee's own leave requests
+- Table columns: Type, Start Date, End Date, Days, Status (badge), Reason preview
+- Status badges: `Pending_Manager` → yellow, `Approved` → green, `Rejected` → red
+- Clicking a row opens **VIEW_REASON modal** (shows full reason + rejection reason if rejected)
+- "Request Leave" button opens **REQUEST_LEAVE modal**
+- **Leave balance tracker** shown above table:
+  - Total entitlement: 14 days
+  - Used (approved): computed from approved leaves
+  - Pending: computed from pending leaves (shown with context: "may reduce balance")
+  - Remaining: `14 − approved − pending` displayed as a colored progress-style tracker
+
+#### Tab 3: Violations
+- Employee's own violations
+- Table columns: Date/Time, Type, Severity (badge), Status (badge), Deduction Days
+- Status: `Open` → gray, `Under_Review` → blue/violet, `Penalized` → red, `Excused` → green
+- Clicking row opens **VIEW_REASON modal** (shows incident details + status context)
+- Employees can submit an excuse for `Open` violations → **ADD_EXCUSE modal**
+
+#### Tab 4: Rewards
+- Employee's own rewards/bonuses
+- Table columns: Date, Type, Category, Amount, Status
+- Status: `Pending_HR` → yellow, `Awarded` → green
+- Clicking opens **VIEW_BONUS modal**
+- Team Leaders see a bonus nomination for their own direct reports here via the TL view
+
+**HR Admin / Team Leader Dashboard:**
+- Stat cards at top (4 cards):
+  1. Total Employees (count of non-HR employees)
+  2. On Leave Today (count of currently approved leaves overlapping today)
+  3. Pending Approvals (total pending leaves + pending bonus nominations)
+  4. Active Violations (Open or Under_Review violations count)
+- Below stat cards: two `MiniBarChart` components:
+  - "Attendance This Week" — bar chart by day (Mon–Fri), value = on-time count
+  - "Leave Requests" — bar chart by type (Annual, Sick, Unpaid, etc.), value = count
+- Below charts: "Pending Actions" quick-action list
+  - Leaves pending manager approval → quick Approve / Reject buttons
+  - Violations under review → quick link to review
+
+---
+
+### 6.2 Team Time & Leaves
+
+**Visible to:** Team Leader, HR Admin
+
+One sub-tab: **Leave Requests**
+
+#### Leave Requests Sub-tab
+
+- **Filter**: Employee dropdown
+- **Table columns**: Employee, Type, Start Date, End Date, Days, Status (badge), Reason preview
+- Clicking row opens leave detail modal showing:
+  - All fields + reason
+  - For `Pending_Manager` leaves: "Approve" and "Reject" buttons visible to TL/HR
+  - "Reject" opens **REJECT_LEAVE modal** (requires rejection reason text)
+  - Approved/Rejected leaves show the decision + reason
+- "Add Leave Request" button (HR can add for any employee)
+
+**Shifts & Calendar Sub-tab** (appears within Team Time & Leaves for TL/HR):
+
+Two sub-tabs: **Shifts** | **Company Calendar**
+
+##### Shifts Sub-tab
+
+- Table of all shift templates
+- Columns: Shift Name, Clock In, Clock Out, Working Days (comma-separated), Grace Period, Default (badge)
+- Action buttons per row: Edit (pencil icon) → **EDIT_SHIFT modal**, Delete (trash icon, disabled for default shift)
+- "Add Shift" button → **ADD_SHIFT modal**
+- Below table: **Employee Shift Assignments** card
+  - Table: Employee Name, Department, Assigned Shift (dropdown to change inline)
+  - Each row has a shift `<select>` that immediately updates that employee's shift assignment
+
+##### Company Calendar Sub-tab
+
+- Table of holidays/rest days
+- Columns: Name, Type (badge: "Public Holiday" blue / "Company Rest Day" gray), Start Date, End Date
+- "Add Holiday" button → **ADD_HOLIDAY modal**
+- No edit/delete on calendar events in demo
+
+---
+
+### 6.3 Team Performance
+
+**Visible to:** Team Leader, HR Admin
+
+Two sub-tabs: **Disciplinary** | **Rewards**
+
+#### Disciplinary Sub-tab
+
+- **Section 1: Violation Rules Matrix** (HR Admin only)
+  - Table columns: Rule Name, Severity (badge), Threshold, Penalty (days), Actions
+  - Actions: Edit (pencil) → **EDIT_VIOLATION_RULE modal**, Delete (trash, disabled for `VR_ELSE`)
+  - "Add Rule" button → **ADD_VIOLATION_RULE modal**
+  - Info text: "Matrix-only rules use automatic penalty on enforce. VR_ELSE uses manual days at enforce time."
+
+- **Section 2: Active Violations**
+  - "Log Violation" button → **ADD_VIOLATION modal** (TL can only log for their direct reports; HR can log for all)
+  - **Under Review** violations appear first (sorted chronologically), then all others
+  - Table columns: Date/Time, Employee, Type, Severity (badge), Status (badge), Deduction Days
+  - Clicking a row opens **violation review modal** (varies by role and violation status):
+    - **HR Admin view**: shows all fields; buttons: "Edit" → **EDIT_VIOLATION modal**, "Delete" → confirm delete, "Enforce" → **ENFORCE_VIOLATION modal** (if `Open` or `Under_Review`), "Undo Enforcement" (if `Penalized`)
+    - **Team Leader view**: can review employee excuses; can "Escalate to HR" or mark as resolved
+    - **Employee view** (own violations): can submit excuse if `Open`
+  - Excused violations show in green, Penalized in red
+
+#### Rewards Sub-tab
+
+- All bonuses/rewards across team
+- Table columns: Employee, Type, Category (Automated / Manual Nominated), Date, Amount, Status (badge)
+- Status: `Pending_HR` → yellow, `Awarded` → green
+- "Nominate Bonus" button (TL/HR) → **ADD_BONUS modal**
+- HR Admin can "Award" pending bonuses directly from the table row or modal
+- Clicking row → **VIEW_BONUS modal** (shows all fields; HR sees Approve/Reject buttons)
+
+---
+
+### 6.4 Payroll
+
+**Visible to:** HR Admin only
+
+**Title**: "Payroll Pre-Processing Engine"
+
+**Info box** (yellow/amber): "End-of-Month Synthesis Matrix" explaining the formula:
+```
+Net Ledger = Base Salary − (Violation Deduction Days × Daily Rate) + Total Bonuses
+Daily Rate = Base Salary ÷ 30
+```
+
+**Export buttons**: "Export CSV" + "Export HTML" (top right)
+- CSV: `Payroll_Frozen_Ledger.csv`, columns: Employee_ID, Employee_Name, Base_Salary, Violations_Deduction_Amount, Total_Deduction_Days, Bonus_Addition_Amount, Net_Pay, Bank_Transfer_Type, Bank_Full_Name, Bank_Name, Account_No (masked — last 4 digits visible), IBAN
+- HTML: `Payroll_Frozen_Ledger.html`, styled report with same columns + generated timestamp
+- Employees without bank details show `Bank_Transfer_Type = "Not Set"` and empty string for remaining bank fields
+- Account numbers are masked via `maskAccountNo()` — all digits except the last 4 are replaced with bullets
+
+**Table columns**: Employee, Base Salary (+ Edit inline button), Violations (Deduct), Bonuses (Add), Net Ledger
+
+**Net Ledger cell logic:**
+- If `net < 0`: shows "⚠ Deficit — deductions exceed base salary" in red text + "Deficit" red badge
+- Normal: shows formatted currency value
+
+**Edit base salary**: pencil icon in the Base Salary column → **EDIT_SALARY modal**
+
+**Clicking any row** → **VIEW_RECORD modal** showing:
+- Employee (name)
+- Employee ID
+- Base Salary
+- Violation Deduction Days (sum of all `Penalized` violation `deductionDays` for that employee)
+- Violation Deduction Amount (computed: `days × baseSalary/30`)
+- Bonuses Amount (sum of all `Awarded` rewards for that employee)
+- Net Ledger (computed)
+- If deficit: warning message in red
+- "Edit base salary" button inside modal
+
+---
+
+### 6.5 Settings
+
+**Visible to:** Team Leader, HR Admin
+
+Settings page contains configuration panels:
+
+#### Panel 1: Violation Rules (HR Admin only)
+- Same rule matrix table as in Team Performance > Disciplinary
+- Add / Edit / Delete rules
+
+#### Panel 2: Shift Templates
+- Same shift table as in Team Time & Leaves > Shifts
+- Add / Edit / Delete shifts
+- Employee shift assignment table below
+
+#### Panel 3: Company Calendar
+- Holiday/rest day list
+- Add holiday button
+
+#### Panel 4: Bank Details (per employee, visible to the employee themselves or HR)
+- Shows payment method summary for current user
+- "Edit Bank Details" button → **EDIT_BANK_DETAILS modal**
+
+---
+
+### 6.X Attendance Reports Page
+
+**Visible to:** Team Leader, HR Admin  
+**Nav label:** "Attendance Reports" (BarChart3 icon)  
+**Data scope:** Same RBAC filtering as all other team pages — Team Leaders see their direct reports + themselves; HR Admins see all employees.
+
+Four sub-tabs via SegmentControl: **Daily Report** | **Weekly Heatmap** | **Monthly Report** | **Attendance Logs**
+
+#### Sub-tab 1: Daily Report
+
+- **Date picker** (top-right): selects the report date, defaults to today (`2026-05-19`).
+- **Summary stat cards** (5): Scheduled, Present, Late, Absent, On Leave. Each shows count with color-coded background (slate/emerald/amber/rose/sky).
+- **Attendance Log table**:
+  - Columns: Employee (name + ID), Department, Shift (name + grace period), Scheduled (clock-in–clock-out), Clock In, Clock Out, Hours (calculated), Status (badge), Notes
+  - Status is derived from the attendance record OR from shift + leave + calendar data:
+    - Not a working day for this shift → **Day Off** (row still shown)
+    - Date falls within a calendar holiday or company rest day → **Day Off**
+    - Approved leave spans the date → **On Leave**
+    - No record on a working day (and not a holiday) → **Absent**
+    - Record with `status: 'Late'` → **Late**
+    - Otherwise → **On Time**
+  - Alternating row shading; hover highlight.
+
+#### Sub-tab 2: Weekly Heatmap
+
+- **Week navigator**: Prev (ChevronLeft) / date range label / Next (ChevronRight). Week always starts **Saturday**, ends **Friday**. Defaults to current week.
+- **Summary stat cards** (4): Team Attendance %, Total Late, Total Absent, Hours Logged.
+- **Heatmap table**:
+  - Rows: one per visible employee.
+  - Columns: 7 day columns (Sat→Fri), then Total Hrs, Attend %.
+  - Each day cell is a colored block (12×9 rounded): emerald = On Time, amber = Late, rose = Absent, sky = On Leave, slate = Day Off, transparent dashed = Future.
+  - Cell label: hours worked (1 decimal) for present/late; "ABS" for absent; "LVE" for leave; empty for off/future.
+  - **Hover tooltip** on each non-off/non-future cell: employee name, full date, shift name + scheduled times, Clock In, Clock Out, Hours (color-coded emerald), late note if any.
+  - Attend % column color: ≥80% emerald, ≥60% amber, <60% rose.
+- **Legend** below table: On Time / Late / Absent / On Leave / Day Off swatches.
+
+#### Sub-tab 3: Monthly Report
+
+- **Month navigator**: Prev / month-year label / Next. Defaults to current month (May 2026).
+- **Summary stat cards** (4): Avg Attendance %, Total Late Days, Total Absent Days, Total Hours.
+- **Monthly Summary table**: one row per employee, columns: Employee, Shift, Sched. Days, Present, Late, Absent, On Leave, Total Hours, Attend %. Attend % color-coded: ≥90% emerald, ≥75% amber, <75% rose.
+- **Day-by-Day Heatmap**: compact grid, employee name sticky-left column, one column per calendar day (1–31). Cells are 16×16px colored squares with hover tooltip (same data as weekly tooltip). Day-of-week initial + day number shown in header. Future days shown as faded.
+- **Legend** below heatmap.
+
+#### Sub-tab 4: Attendance Logs
+
+- **Date range filter** (above the card): two `<input type="date">` fields — "From" and "To". Defaults to the current week (Monday 2026-05-18 → Sunday 2026-05-24).
+- Filters the attendance table to records whose `date` falls within [start, end] inclusive. The date range is applied on top of the existing RBAC filter (Team Leaders see their direct reports; HR Admins see all).
+- **Card title**: "Time & Attendance Tracking"
+- **Export buttons** (HR/TL only, top-right of card): Weekly CSV, Weekly HTML, Monthly CSV, Monthly HTML.
+- **Table columns**: Date, Employee, Clock In, Clock Out, Status (badge), Actions
+  - Actions (TL/HR): Edit (pencil icon) → **EDIT_ATTENDANCE modal**; "Waive" button for Late records → **WAIVE_ATTENDANCE modal**
+  - Actions (Employee): Submit Excuse / Appeal / Under Review / View Rejection buttons — same logic as the attendance tab previously in Team Time & Leaves
+- Clicking a row opens **VIEW_ATTENDANCE modal**.
+
+#### Demo Data
+
+Attendance records are generated programmatically at startup for all 9 employees spanning **2026-04-01 → 2026-05-19** (working days only per each employee's shift; public holidays and company rest days are excluded — no absent record is generated on those dates). Employee-specific attendance profiles control absent/late rates:
+- E002 (John Smith): highest late rate (~28%). Includes forced override: Late on 2026-05-07 (+16m, linked to V1 violation).
+- E001 (Sarah Connor): forced Absent on 2026-04-15 (linked to V2 violation).
+- E005 (Miles Dyson): near-perfect attendance (~2% absent, ~4% late).
+
+**Leave seed data** covers the same reporting window (April–May 2026). The following approved leaves are pre-loaded and surface as "On Leave" in all three report sub-tabs (Daily Report status badge, Weekly Heatmap sky cell with "LVE" label, Monthly Report heatmap and summary table):
+
+| ID | Employee | Type | Dates | Days |
+|----|----------|------|-------|------|
+| L3 | E003 | Annual | 2026-04-07 – 2026-04-09 | 3 |
+| L4 | E005 | Sick | 2026-04-14 | 1 |
+| L9 | E002 | Annual | 2026-04-17 | 1 |
+| L5 | E006 | Annual | 2026-04-21 – 2026-04-23 | 3 |
+| L6 | E001 | Sick | 2026-04-28 | 1 |
+| L7 | TL01 | Annual | 2026-05-05 – 2026-05-07 | 3 |
+| L10 | TL02 | Sick | 2026-05-08 – 2026-05-09 | 2 |
+| L8 | E004 | Sick | 2026-05-12 – 2026-05-13 | 2 |
+
+The status derivation order in all reports is: off-day → holiday → **approved leave** → absent → late → present.
+
+---
+
+## 7. Modals (Complete List)
+
+All modals share: centered overlay with `backdrop-blur`, max-width 448px, 90vh max-height, scroll inside, pop-in animation (scale + translateY from 0.95 → 1).
+
+### 7.1 ADD_VIOLATION_RULE
+**Title**: "Add Violation Rule"  
+**Fields**:
+- Rule Name (text input, required)
+- Severity (select: Minor / Major)
+- Threshold limit (number, min 1)
+- Escalation Penalty — Days Deducted (number, min 0, step 0.1)
+- Helper text: "This penalty is automatically suggested when the employee hits the threshold limit. Set to 0 for a warning."
+
+**Buttons**: Cancel | Add Rule (indigo)
+
+### 7.2 EDIT_VIOLATION_RULE
+**Title**: "Edit Violation Rule"  
+**Fields**: Same as ADD_VIOLATION_RULE, pre-filled  
+**Buttons**: Cancel | Save Changes (indigo)
+
+### 7.3 ADD_VIOLATION
+**Title**: "Log Violation"  
+**Fields**:
+- Employee (select, filtered to logged-in TL's direct reports or all for HR)
+- Violation Type (select from rules; `VR_ELSE` shows as "Else (manual penalty) — custom label & manual days at enforce")
+- Custom Violation Type (text input, only shown when `VR_ELSE` selected, required)
+- Incident details (textarea, required, red focus ring)
+- Photo / screenshot (file input, `image/*`, stores filename only)
+- Helper text: "Matrix rules use admin threshold and automatic penalty. Else: you name the incident, add details/photo, then set deduction when enforcing."
+
+**Buttons**: Cancel | Log Violation (red/rose)
+
+### 7.4 VIOLATION_ALERT
+Shown after logging a violation when it hits the threshold. Shows: "Threshold Reached" header, employee name, violation count, rule name, automatic penalty days suggested. Simulates Slack/WhatsApp notification dispatch (displayed as text confirmation in modal).  
+**Buttons**: Dismiss | Enforce Now (triggers ENFORCE_VIOLATION)
+
+### 7.5 EDIT_VIOLATION
+**Title**: "Edit Violation"  
+**Fields**: Violation Type (select), Incident Details (textarea)  
+**Buttons**: Cancel | Save Changes
+
+### 7.6 DELETE_VIOLATION
+Confirm dialog. "Are you sure you want to delete this violation? This cannot be undone."  
+**Buttons**: Cancel | Delete (red)
+
+### 7.7 ENFORCE_VIOLATION
+**Title**: "Enforce Violation"  
+**Shows**: Employee name, violation type, incident details  
+- For matrix rules: auto-calculated penalty days shown, read-only  
+- For `VR_ELSE`: manual input field "Deduction Days" (number, min 0, step 0.5)  
+**Effect**: Sets violation status to `Penalized`, sets `deductionDays`  
+**Buttons**: Cancel | Confirm Enforcement (red)
+
+### 7.8 ADD_SHIFT
+**Title**: "Add Shift"  
+**Fields**:
+- Shift Name (text)
+- Working Days (7 toggle buttons: Mon Tue Wed Thu Fri Sat Sun; active = indigo filled)
+- Clock In Time (time input)
+- Clock Out Time (time input)
+- Grace Period in Minutes (number, min 0)
+
+**Buttons**: Cancel | Add Shift (disabled if no days selected)
+
+### 7.9 EDIT_SHIFT
+Same as ADD_SHIFT, pre-filled. Converts stored "09:00 AM" format to HH:MM for `<input type="time">`.  
+**Buttons**: Cancel | Save Changes
+
+### 7.10 ADD_HOLIDAY
+**Title**: "Add Company Event"  
+**Fields**:
+- Event Name (text)
+- Type (select: Public Holiday / Company Rest Day)
+- Start Date (date input)
+- End Date (date input)
+
+**Buttons**: Cancel | Add Event
+
+### 7.11 REQUEST_LEAVE
+**Title**: "Request Leave"  
+**Fields**:
+- Leave Type (select: Annual / Sick / Unpaid / Maternity_Paternity / Bereavement)
+- Start Date (date)
+- End Date (date)
+- Reason (textarea)
+- Doctor's Note (file input, `image/*,application/pdf`) — conditionally required for Sick leave if days > 2
+
+**Overlap validation**: prevents submission if dates overlap with any existing non-rejected leave for same employee. Shows inline error: "This request overlaps with an existing leave."
+
+**Buttons**: Cancel | Submit Request
+
+### 7.12 REJECT_LEAVE
+**Title**: "Reject Leave Request"  
+**Shows**: Employee name, leave type, dates  
+**Fields**: Rejection Reason (textarea, required)  
+**Buttons**: Cancel | Reject (red)
+
+### 7.13 ADD_EXCUSE
+**Title**: "Submit Excuse"  
+**Shows**: Violation details  
+**Fields**: Excuse / explanation (textarea, required)  
+**Effect**: Sets violation `status` to `Under_Review`, stores `excuseText`  
+**Buttons**: Cancel | Submit Excuse
+
+### 7.14 APPEAL_VIOLATION
+**Title**: "Appeal Violation"  
+**Shows**: Violation details, current status  
+**Fields**: Appeal reason (textarea)  
+**Effect**: Sets violation status to `Under_Review`  
+**Buttons**: Cancel | Submit Appeal
+
+### 7.15 APPEAL_ATTENDANCE
+**Title**: "Appeal Attendance Record"  
+**Shows**: Attendance date, status  
+**Fields**: Appeal reason (textarea, required)  
+**Effect**: Sets `appealStatus: 'Pending'`, stores `appealReason` on the attendance record  
+**Buttons**: Cancel | Submit Appeal
+
+### 7.16 ADD_BONUS
+**Title**: "Nominate Bonus"  
+**Fields**:
+- Employee (select)
+- Bonus Type (text, e.g. "Spot Bonus", "Project Completion Bonus")
+- Amount (number, min 0)
+- Reason / justification (textarea)
+
+**Effect**: Creates reward with `status: 'Pending_HR'`, `category: 'Manual Nominated'`  
+**Buttons**: Cancel | Submit Nomination
+
+### 7.17 EDIT_BANK_DETAILS
+**Title**: "Edit Bank Details"  
+**Fields**:
+- Transfer Type (select: Internal Transfer (Saudi Bank) / International Transfer / Western Union Pick-up)
+
+**Internal Transfer fields**: Full Name, Bank Name, Account No., IBAN  
+**International Transfer fields**: Full Name, Country, Bank Name, Swift Code, IBAN  
+**Western Union fields**: Full Name, Document Type (select: National ID / Passport / Iqama), Document ID No., Nationality, Age, Country of Pick-up  
+
+**Buttons**: Cancel | Save
+
+### 7.18 EDIT_SALARY
+**Title**: "Edit Base Salary"  
+**Shows**: Employee name, current salary  
+**Fields**: New base salary (number input)  
+**Buttons**: Cancel | Save
+
+### 7.19 EDIT_ATTENDANCE
+**Title**: "Edit Attendance Record" (or "Log Attendance" for new)  
+**Fields**: Employee (select), Date, Clock In (time), Clock Out (time), Status (select: On Time / Late / Excused / Absent), Notes  
+**Buttons**: Cancel | Save
+
+### 7.20 WAIVE_ATTENDANCE
+**Title**: "Waive Record as Excused"  
+**Shows**: Record summary  
+**Fields**: Reason for waiver (textarea)  
+**Effect**: Sets status to `Excused`  
+**Buttons**: Cancel | Confirm Waiver
+
+### 7.21 EXPORT_SUCCESS
+**Title**: "Export Complete"  
+Simple confirmation: "Your file has been downloaded."  
+**Button**: Close
+
+### 7.22 VIEW_BONUS
+**Title**: Bonus type as title  
+**Fields (read-only)**: Employee, Category, Date, Amount, Status, Reason  
+HR Admin sees "Award" button if status is `Pending_HR`  
+**Button**: Close (+ Award if eligible)
+
+### 7.23 VIEW_ATTENDANCE
+**Title**: "Attendance Record"  
+**Fields**: Employee, Date, Clock In, Clock Out, Status (badge), Notes, Reason  
+If appeal exists: Appeal Status (badge), Appeal Reason  
+TL/HR action buttons: "Edit Record", "Waive as Excused"  
+TL can approve/reject pending attendance appeals from here  
+**Button**: Close
+
+### 7.24 VIEW_RECORD (Payroll)
+**Title**: Employee name  
+**Fields**: Employee, Employee ID, Base Salary, Violation Deduction Days, Violation Deduction Amount, Bonuses Amount, Net Ledger  
+Deficit warning if `net < 0`: red alert banner  
+"Edit base salary" button  
+**Button**: Close
+
+### 7.25 VIEW_REASON
+**Title**: Context-dependent (e.g., "Leave Details", "Violation Details")  
+Shows full reason text, rejection reason if rejected, status badge  
+**Button**: Close
+
+### 7.26 CONFIRM
+Generic confirmation dialog. Takes: `title`, `message`, `confirmLabel`, `confirmVariant` (red/indigo), `onConfirm` callback.  
+**Buttons**: Cancel | [confirmLabel]
+
+### 7.27 NOTIFICATIONS
+**Title**: "Notifications"  
+Three sections with colored section headers:
+1. **Pending Leave Approvals** (amber) — lists all `Pending_Manager` leaves with employee name + leave type + date range
+2. **Violations Under Review** (violet) — lists all `Under_Review` violations with employee name + type
+3. **Attendance Appeals** (sky) — lists attendance records with `appealStatus: 'Pending'` with employee name + date
+
+Empty state per section if none. Bell icon badge in header = total count across all three.  
+**Button**: Close
+
+---
+
+## 8. Business Logic
+
+### 8.1 Attendance Tracking & Auto-Detection
+
+The system automatically evaluates each employee's attendance at the end of each workday and logs the following:
+
+| Signal | Logged as |
+|---|---|
+| Clock-in within grace period | `On Time` |
+| Clock-in after grace period | `Late` |
+| No clock-in on a scheduled workday (excluding public holidays and company rest days) | `Absent` |
+| Clock-in present but no clock-out | `No Checkout` |
+| Manually waived or appeal approved | `Excused` |
+
+**Hours worked**: computed as `clockOut − clockIn`. Displayed on attendance records. `null` if clock-in or clock-out is missing.
+
+**Free-schedule employees**: still required to clock in and out. `Absent` and `No Checkout` detection still applies. Only `Late` detection is skipped — there is no expected clock-in time to compare against. Hours worked are computed normally from actual clock-in/clock-out times.
+
+Grace period is per-shift and configurable. Example: a shift starting at 09:00 AM with 15-min grace marks any clock-in after 09:15 AM as Late.
+
+### 8.2 Automatic Violation Generation
+
+Certain violation types are generated automatically by the system — no manual logging required:
+
+| Trigger | Rule | Applies to |
+|---|---|---|
+| Attendance status = `Late` | Late Check-in rule | Fixed-schedule employees only |
+| Attendance status = `Absent` | Unauthorized Absence rule | All employees |
+| Attendance status = `No Checkout` | No Checkout rule | All employees |
+
+When auto-generating a violation, the system:
+1. Creates the violation record with `status: "Penalized"` immediately (enforced by default)
+2. Checks if the new occurrence count meets `rule.threshold`
+3. If threshold met: applies `rule.penaltyDays` as `deductionDays` and fires the VIOLATION_ALERT notification
+4. If below threshold: sets `penaltyDays: 0` — treated as a warning; violation still recorded as `Penalized` but with 0 deduction
+
+**Below-threshold behavior**: occurrences still count toward the threshold. Example — Late Check-in rule with threshold 3 and penalty 0.5 days: occurrences 1 and 2 are warnings (Penalized, 0 deduction days); occurrence 3 triggers the 0.5-day deduction.
+
+**Manual violations** (via "Log Violation" button) follow the same threshold logic but start with `status: "Open"` and require HR to explicitly enforce.
+
+### 8.3 Violation State Machine
+
+```
+-- Auto-generated violations --
+Penalized (default) → Excused (waived by admin/TL after appeal)
+                    → Open (retracted by HR to correct an error)
+
+-- Manually logged violations --
+Open → Under_Review (employee submits excuse)
+     → Penalized (HR enforces)
+     → Excused (HR excuses after review)
+Penalized → Open (HR undoes enforcement — "Retract")
+```
+
+**Waiving a violation**: HR Admin or Team Leader can waive any `Penalized` violation (auto or manual) — sets status to `Excused` and removes the salary deduction. Requires a waiver reason. Can be triggered by an approved employee appeal or by admin action directly.
+
+**Threshold logic**: occurrence count = all violations for same employee + same rule regardless of current status (including Excused). Waiving does not decrement the count.
+
+**Deduction calculation**: `deductionDays × (baseSalary / 30) = deductionAmount`
+
+### 8.4 Leave State Machine
+
+```
+Pending_Manager → Approved (TL/HR approves)
+               → Rejected (TL/HR rejects, reason required)
+```
+
+**Leave balance calculation**:
+- Total entitlement: 14 days (Annual only)
+- Used: sum of `days` for `status === 'Approved'` Annual leaves
+- Pending: sum of `days` for `status === 'Pending_Manager'` Annual leaves
+- Remaining: `14 − used − pending`
+
+**Overlap detection**: On submitting a new leave request, check all existing leaves for same employee that are NOT `Rejected`. If any date range overlaps with the new request, block submission with inline error message.
+
+**Doctor's note**: Sick leave requests where `(endDate − startDate) > 2 days` require a file attachment.
+
+### 8.5 Payroll Calculation
+
+For each employee:
+```
+violationDeductionDays = sum of deductionDays for all Penalized violations
+violationDeductionAmount = violationDeductionDays × (baseSalary / 30)
+bonusesAmount = sum of amount for all Awarded rewards
+net = baseSalary − violationDeductionAmount + bonusesAmount
+```
+
+If `net < 0`: flagged as deficit.
+
+### 8.6 Violation "Else" Rule (VR_ELSE)
+
+- When logging: logger must provide a custom incident label (free text)
+- When enforcing: HR manually inputs deduction days (not auto-calculated from rule)
+- Display: shows the custom label in the type column, not the rule name
+
+### 8.7 Reward/Bonus Logic
+
+- **Automated**: Generated by system (e.g., Perfect Attendance Bonus), status starts as `Awarded`
+- **Manual Nominated**: TL or HR nominates, status starts as `Pending_HR`; HR Admin can then Award or Reject
+- Team Leaders can see bonuses for their direct reports only
+- HR Admin sees all
+
+### 8.8 Notification Badge Count
+
+`bellCount = pendingLeaves.length + violationsUnderReview.length + attendanceAppeals.length`
+
+Shown as a red badge on the bell icon in the header. Clicking the bell opens the NOTIFICATIONS modal.
+
+---
+
+## 9. UI Components Reference
+
+### Badge
+```
+Variants: green, red, yellow, blue, purple, gray
+Renders: pill-shaped, colored bg + ring
+Sizes: fixed (px-2.5 py-0.5, text-xs)
+```
+
+**Status → variant mapping:**
+- `On Time`, `Approved`, `Awarded`, `Active` → green
+- `Late`, `Rejected`, `Penalized`, `Deficit`, `Major` → red
+- `Pending_Manager`, `Pending_HR`, `Open`, `Minor` → yellow
+- `Under_Review`, `Appeal Pending` → blue/purple
+- `Excused`, `Appeal Approved` → blue
+- `Manual`, default → gray
+
+### Card
+Container with rounded-2xl border, white/slate-900 bg. Optional: `title`, `icon` (Lucide), `description`, `action` (rendered top-right of header bar).
+
+### ClickableRow
+`<tr>` with `role="button"`, `tabIndex={0}`, hover:bg-indigo-50/50, keyboard-accessible (Enter/Space triggers click).
+
+### EmptyState
+Centered icon + message. Icon in a small rounded box. Used in all tables when no data matches.
+
+### Modal
+Centered overlay. Dark backdrop with blur. Rounded-2xl card, max-w-md, max-h-[90vh] with internal scroll. Title bar with X close button. Pop-in animation (scale + translateY).
+
+### MiniBarChart
+Displays a bar chart for up to 5 items. Fixed height 128px. Bars are proportional to max value. On hover: value tooltip appears above bar (absolute positioned, white bg pill).
+
+### SegmentControl
+Tab-style navigation. Bottom-border highlight for active tab. Indigo color for active. Scrollable horizontally on overflow. Used for switching between sub-tabs within a page.
+
+### Table Structure
+All tables:
+- Header row: `text-xs uppercase tracking-wider text-slate-500`
+- Body rows: ClickableRow with indigo hover
+- Empty state: EmptyState component spanning all columns
+- Overflow: `overflow-x-auto` wrapper
+
+---
+
+## 10. Export System
+
+Two export formats triggered by buttons:
+
+### CSV Export
+- Downloads file directly via Blob + anchor click
+- Proper comma/quote escaping
+- First row = field names
+
+### HTML Export
+- Downloads standalone `.html` file
+- Styled with inline CSS: system font, indigo heading, slate table borders, hover rows
+- Header shows: Report title + "Generated on: [timestamp]"
+
+**Reports available:**
+| Report | Filename | Source |
+|---|---|---|
+| Attendance | `attendance-report.csv/.html` | Filtered attendance records |
+| Payroll Ledger | `payroll-report.csv/.html` | All employees' payroll calculations |
+
+---
+
+## 11. Dark Mode
+
+Toggle button in header (sun icon in light, moon icon in dark).
+
+Implementation:
+- `ThemeProvider` component wraps entire app
+- Toggles `html.dark` class on the `<html>` element
+- CSS custom properties change under `.dark` selector
+- All Tailwind classes use `dark:` variants throughout
+- Transition: 0.3s on background-color and color for smooth switching
+- Scrollbar thumb color also switches (lighter in light, darker in dark)
+
+---
+
+## 12. Data Validation Rules
+
+| Field | Rule |
+|---|---|
+| Violation penalty days | `>= 0`, step 0.1 (add) / 0.5 (edit) |
+| Shift grace period | `>= 0` minutes |
+| Base salary | Positive number |
+| Leave dates | End >= Start; no overlap with existing |
+| Doctor's note | Required if sick leave > 2 days |
+| Custom violation label | Required when `VR_ELSE` rule selected |
+| Bonus amount | `>= 0` |
+| Threshold | `>= 1` (integer) |
+
+---
+
+## 13. External Integration Hooks
+
+When a violation crosses its threshold, the VIOLATION_ALERT modal displays a notification dispatch confirmation (Slack message to the employee's channel + WhatsApp notification). These are the integration points where real notification APIs would connect.
+
+---
+
+## 14. Accessibility
+
+- All clickable table rows: `role="button"`, `tabIndex={0}`, keyboard handler for Enter/Space
+- Form labels: `<label>` with uppercase tracking style consistently applied
+- Button states: `disabled:opacity-50 disabled:cursor-not-allowed` for disabled states
+- Focus rings: `focus:ring-2 focus:ring-indigo-500/40` on all inputs
+- Modal: keyboard accessible, X button always visible
+
+---
+
+## 15. Key User Flows
+
+### Flow 1: Team Leader logs a violation and enforces it
+1. Go to Team Performance → Disciplinary
+2. Click "Log Violation" — select employee, rule, fill incident details
+3. If this occurrence meets the threshold → VIOLATION_ALERT modal fires automatically
+4. Click "Enforce Now" → ENFORCE_VIOLATION modal → confirm → violation becomes `Penalized`
+
+### Flow 2: Employee appeals an attendance record
+1. Employee: Dashboard → Attendance tab → click a Late record → VIEW_ATTENDANCE modal → "Appeal"
+2. Fill APPEAL_ATTENDANCE modal → submit
+3. Team Leader: Attendance Reports → Attendance Logs → click the record → approve appeal
+4. Record status changes to `Excused`
+
+### Flow 3: HR processes payroll
+1. Go to Payroll
+2. Review table — check for any Deficit warnings (red)
+3. Click a row → VIEW_RECORD modal shows full breakdown
+4. Edit base salary if needed
+5. "Export CSV" or "Export HTML" to download the ledger
+
+### Flow 4: Employee requests annual leave
+1. Employee: Dashboard → Leaves tab → "Request Leave" → select Annual, pick dates, enter reason
+2. System checks for date overlap — blocks if conflict found
+3. Manager: Team Time & Leaves → Leaves → find the request → Approve or Reject
+4. Employee's leave balance updates: Pending days move to Used on approval
+
+---
+
+*End of specification.*
