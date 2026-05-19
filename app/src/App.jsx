@@ -3080,7 +3080,7 @@ export default function App() {
           {modalConfig.type === 'ADD_HOLIDAY' && <AddHolidayForm onClose={closeModal} onSave={(data) => { setCalendar(prev => [...prev, { id: 'C' + Date.now(), name: data.name, startDate: data.startDate, endDate: data.endDate, type: data.type }]); closeModal(); }} />}
           {modalConfig.type === 'REQUEST_LEAVE' && (
             <RequestLeaveForm
-              existingLeaves={leavesData.filter(l => l.userId === currentUserId && l.status !== 'Rejected')}
+              existingLeaves={leavesData.filter(l => l.userId === currentUserId && l.status !== 'Rejected' && l.status !== 'Cancelled')}
               onClose={closeModal}
               onSave={(data) => {
                 setLeavesData(prev => [...prev, { id: 'L' + Date.now(), userId: currentUserId, type: data.type, startDate: data.startDate, endDate: data.endDate, status: 'Pending_Manager', days: data.days, reason: data.reason, attachment: data.attachment }]);
