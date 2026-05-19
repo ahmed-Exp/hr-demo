@@ -1573,6 +1573,9 @@ export default function App() {
           {leave.rejectReason && (
             <button onClick={() => openModal('VIEW_REASON', { title: 'Rejection Details', text: leave.rejectReason })} className="text-rose-600 bg-rose-50 dark:bg-rose-900/20 px-2 py-1.5 rounded-lg border border-rose-200 dark:border-rose-800/40 hover:bg-rose-100 text-xs font-semibold flex items-center gap-1 transition-colors"><FileText className="w-3 h-3"/> View Rejection</button>
           )}
+          {currentUser?.role !== 'Employee' && leave?.status === 'Approved' && (
+            <button onClick={() => openModal('CANCEL_LEAVE', { leave })} className="text-rose-700 bg-rose-50 dark:bg-rose-900/20 border border-rose-200 dark:border-rose-800/40 px-3 py-1.5 rounded-lg hover:bg-rose-100 text-xs font-bold transition-all">Cancel</button>
+          )}
           {currentUser?.role !== 'Employee' && leave?.status?.includes('Pending') && (
             <>
               <button onClick={() => {
