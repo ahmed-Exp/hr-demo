@@ -104,10 +104,12 @@ Accent color: **Indigo #5b5bd6** throughout.
 
 ### 3.7 Leave Request
 
-**Fields:** `id, userId, type, startDate, endDate, days, status, reason, attachment, rejectionReason`
+**Fields:** `id, userId, type, startDate, endDate, days, status, reason, attachment, rejectionReason, cancelReason, refundedDays`
 
 - `type`: `"Annual"` | `"Sick"` | `"Unpaid"` | `"Maternity_Paternity"` | `"Bereavement"`
-- `status`: `"Pending_Manager"` | `"Approved"` | `"Rejected"`
+- `status`: `"Pending_Manager"` | `"Approved"` | `"Rejected"` | `"Cancelled"`
+- `cancelReason`: string — present on all `Cancelled` leaves
+- `refundedDays`: number — present on `Cancelled` Annual leaves only; days returned to balance
 - `attachment`: filename string; required for Sick leave > 2 days
 - `rejectionReason`: set when manager/HR rejects
 
@@ -551,6 +553,12 @@ Same as ADD_SHIFT, pre-filled. Converts stored "09:00 AM" format to HH:MM for `<
 **Fields**: Rejection Reason (textarea, required)  
 **Buttons**: Cancel | Reject (red)
 
+**CANCEL_LEAVE modal**
+**Shows**: Read-only leave summary (employee, type, dates, days). For Annual leaves: refund selector (Full refund / Partial refund) with days-to-refund input (min 1, max days−1) when partial is chosen, and a helper line showing days returned vs. still deducted. Reason textarea (required for all leave types).
+**Effect**: Sets leave `status` to `Cancelled`, stores `cancelReason`. For Annual leaves, stores `refundedDays` (= `leave.days` for full, user-entered value for partial).
+**Visible to**: TL and HR_Admin only, on `Approved` leaves
+**Buttons**: Cancel | Confirm Cancellation (red)
+
 ### 7.13 ADD_EXCUSE
 **Title**: "Submit Excuse"  
 **Shows**: Violation details  
@@ -722,17 +730,22 @@ Penalized → Open (HR undoes enforcement — "Retract")
 ### 8.4 Leave State Machine
 
 ```
-Pending_Manager → Approved (TL/HR approves)
-               → Rejected (TL/HR rejects, reason required)
+Pending_Manager → Approved   (TL/HR approves)
+               → Rejected   (TL/HR rejects, reason required)
+Approved        → Cancelled  (TL/HR cancels, reason required)
 ```
 
 **Leave balance calculation**:
 - Total entitlement: 14 days (Annual only)
 - Used: sum of `days` for `status === 'Approved'` Annual leaves
+- Cancelled used: sum of `(days − refundedDays)` for `status === 'Cancelled'` Annual leaves
 - Pending: sum of `days` for `status === 'Pending_Manager'` Annual leaves
-- Remaining: `14 − used − pending`
+- Remaining: `14 − used − cancelledUsed − pending`
+- Full cancel stores `refundedDays = leave.days` (zero net deduction)
+- Partial cancel stores `refundedDays = N` where `1 ≤ N < leave.days`
 
 **Overlap detection**: On submitting a new leave request, check all existing leaves for same employee that are NOT `Rejected`. If any date range overlaps with the new request, block submission with inline error message.
+Cancelled leaves are excluded from overlap detection (same behaviour as Rejected).
 
 **Doctor's note**: Sick leave requests where `(endDate − startDate) > 2 days` require a file attachment.
 
