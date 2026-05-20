@@ -162,6 +162,25 @@ Pending_HR → [HR finalizes] → Completed
 
 ---
 
+### 3.10 Audit Log Entry
+
+**Fields:** `id, timestamp, actorId, actorName, action, targetType, targetId, detail, oldValue, newValue`
+
+- `id`: unique string, prefixed `AL` + timestamp + random suffix
+- `timestamp`: ISO 8601 UTC string (e.g. `"2026-05-20T14:32:00.000Z"`)
+- `actorId`: `id` of the user who performed the action
+- `actorName`: display name of the actor at time of action
+- `action`: one of `APPROVE_LEAVE`, `REJECT_LEAVE`, `CANCEL_LEAVE`, `ENFORCE_VIOLATION`, `UNDO_ENFORCEMENT`, `RETRACT_ENFORCEMENT`, `WAIVE_ATTENDANCE`, `EDIT_SALARY`, `EDIT_ATTENDANCE`, `EDIT_SHIFT`, `ADD_VIOLATION_RULE`, `DELETE_VIOLATION`, `ADD_BONUS`, `AWARD_BONUS`
+- `targetType`: entity type string (e.g. `"Leave"`, `"Violation"`, `"Employee"`, `"Shift"`, `"Attendance"`, `"Bonus"`, `"ViolationRule"`)
+- `targetId`: `id` of the affected record, or `null` if not applicable
+- `detail`: human-readable one-line description of what happened
+- `oldValue`: value before the change (`null` if not applicable or not a scalar change)
+- `newValue`: value after the change (`null` if not applicable)
+
+Stored in `auditLog` state array. Entries are prepended (newest first). Initial state is empty (`[]`).
+
+---
+
 ## 4. Role-Based Access Control (RBAC)
 
 ### 4.1 Roles
@@ -181,8 +200,11 @@ Pending_HR → [HR finalizes] → Completed
 | Attendance Reports | No | Yes | Yes |
 | Team Performance | No | Yes | Yes |
 | Performance Reviews | No | Yes | Yes |
+| Announcements | No | Yes | Yes |
+| Org Chart | No | Yes | Yes |
 | Payroll | No | No | Yes |
 | Settings | No | Yes | Yes |
+| Audit Log | No | No | Yes |
 
 ### 4.3 Active User Context
 
@@ -460,6 +482,49 @@ Tab visibility by role:
 
 ---
 
+### 6.7 Announcements Page
+
+**Visible to:** Team Leader, HR Admin (nav page); Employee (Dashboard → Announcements sub-tab)  
+**Nav label:** "Announcements" (Megaphone icon); positioned after Performance Reviews in sidebar.
+
+#### HR / Team Leader page
+- Header: "Announcements" + "New Announcement" button → **ADD_ANNOUNCEMENT modal**
+- Table columns: Title (with body preview truncated to 60 chars), Priority (colored badge), Audience, Posted (date), Reads (count badge), Actions (delete button → confirm)
+- Sorted newest-first
+- Read count = number of `AnnouncementRead` records for that announcement ID
+
+#### Employee dashboard sub-tab
+- Added as 6th tab in Dashboard → My Personal Records SegmentControl: **Announcements**
+- Shows announcements targeted at the employee (audience filter below)
+- Sorted newest-first
+- Unread items have a highlighted background (`bg-indigo-50/40`) and a "● New" label
+- Each item shows: priority badge, date, title, body, "Mark as Read" button (unread) or "✓ Read" label (read)
+- Clicking "Mark as Read" creates an `AnnouncementRead` record and clears the unread state
+
+#### Data model
+```
+Announcement: { id, title, body, priority: 'info'|'important'|'urgent', audience: 'all'|<department>|'team:<managerId>', authorId, createdAt }
+AnnouncementRead: { announcementId, userId, readAt }
+```
+
+#### Audience filter logic
+- `audience === 'all'` → matches every employee
+- `audience === user.department` → matches employees in that department
+- `audience === 'team:<managerId>'` → matches employees whose `user.managerId === managerId`
+
+#### Priority badge colors
+- `info` → blue (`bg-blue-50 text-blue-700`)
+- `important` → amber (`bg-amber-50 text-amber-700`)
+- `urgent` → rose (`bg-rose-50 text-rose-700`)
+
+#### Seed data
+Three seed announcements:
+1. "Office Closed – Public Holiday" — priority: `info`, audience: `all` (2026-05-15)
+2. "Engineering Sprint Planning – Mandatory Attendance" — priority: `important`, audience: `Engineering` (2026-05-18)
+3. "Urgent: Payroll Data Submission Deadline" — priority: `urgent`, audience: `all` (2026-05-20)
+
+---
+
 ### 6.X Attendance Reports Page
 
 **Visible to:** Team Leader, HR Admin  
@@ -536,6 +601,65 @@ Attendance records are generated programmatically at startup for all 9 employees
 | L8 | E004 | Sick | 2026-05-12 – 2026-05-13 | 2 |
 
 The status derivation order in all reports is: off-day → holiday → **approved leave** → absent → late → present.
+
+### 6.8 Org Chart
+
+**Roles:** Team Leader, HR Admin only.
+
+Visual top-down reporting hierarchy. Pure CSS — no SVG, no canvas, no third-party chart libraries.
+
+**Tree builder:** `buildTree(users)` pure function. Root = user with `managerId === null`. Each node: `{ user, children[] }`.
+
+**OrgNode component** (module-level, before `App`):
+- Card: `w-40`, `rounded-xl`, white/slate-800 bg, left-border accent (violet = HR Admin, indigo = Team Leader, slate = Employee).
+- Card content: avatar initial circle, name, job title, department, role badge.
+- Click opens a popover: avatar, name, job title, department, email stub, hire date, direct reports count.
+
+**Connector lines:** Injected `<style>` block using `li::before`/`li::after` pseudo-elements for horizontal brackets and `ul ul::before` for vertical connectors. Light: `#cbd5e1`; dark: `#475569`.
+
+**Legend:** Row of color-coded dots above the tree card (HR Admin / Team Leader / Employee).
+
+---
+
+### 6.10 Audit Log Page
+
+**Route id:** `audit_log`  
+**Access:** HR Admin only  
+**Nav icon:** ShieldCheck
+
+Displays a chronological (newest-first) table of every mutating HR action recorded in the session.
+
+#### Layout
+
+Single Card with title "Audit Log" and description. Header action area contains:
+- Start date input (`type="date"`)
+- End date input (`type="date"`)
+- Export CSV button (indigo, Download icon)
+
+#### Table columns
+
+| Column | Content |
+|---|---|
+| Timestamp | ISO timestamp truncated to seconds, `font-mono text-xs` |
+| Actor | Actor's display name |
+| Action | Badge using action-to-color map (see §8.9) |
+| Target | `targetType · targetId` (targetId omitted if null) |
+| Detail | Human-readable description, truncated with `max-w-xs truncate` |
+| Change | `oldValue → newValue` in monospace; `—` if both null |
+
+Change cell: old value in rose-500, arrow in slate-400, new value in emerald-600.
+
+#### Empty state
+
+Centered icon + text: "No audit entries yet." with a subline describing what triggers entries. Shown when filtered result is empty.
+
+#### Date range filter
+
+Filters entries where `timestamp.slice(0, 10)` falls within `[start, end]` inclusive. Either bound is optional.
+
+#### Export CSV
+
+Generates a CSV with header `Timestamp,Actor,Action,Target Type,Target ID,Detail,Old Value,New Value` and one row per filtered entry. Triggers a browser download as `audit_log.csv`.
 
 ---
 
@@ -765,13 +889,31 @@ Generic confirmation dialog. Takes: `title`, `message`, `confirmLabel`, `confirm
 
 ### 7.28 NOTIFICATIONS
 **Title**: "Notifications"  
-Three sections with colored section headers:
-1. **Pending Leave Approvals** (amber) — lists all `Pending_Manager` leaves with employee name + leave type + date range
-2. **Violations Under Review** (violet) — lists all `Under_Review` violations with employee name + type
-3. **Attendance Appeals** (sky) — lists attendance records with `appealStatus: 'Pending'` with employee name + date
+**Width**: wide (max-w-2xl)  
+Persistent inbox — notifications stored in `notifications` state as `Notification[]` scoped to the current session (in-memory).
 
-Empty state per section if none. Bell icon badge in header = total count across all three.  
-**Button**: Close
+**Notification data model**:  
+`{ id, userId, type, title, body, timestamp (ISO), read: bool, link: { tab, modalType, modalData } | null }`
+
+**Types**: `leave_approved` | `leave_rejected` | `violation_logged` | `violation_enforced` | `bonus_awarded` | `attendance_appeal_result` | `review_ready` | `payroll_exported`
+
+**UI**:
+- Tabs: **All** | **Unread (N)** — filtered to `currentUser.id`; sorted newest first
+- “Mark all read” button (top-right, visible when unread > 0)
+- Scrollable card list (max-h 420px); each card: type icon (color per type), bold title, body preview (2-line clamp), relative timestamp; indigo dot + tinted background for unread
+- Clicking a card marks it read; if `link` present, navigates to linked tab + opens modal
+- Empty state: green checkmark + “All caught up!” (Unread) or “No notifications yet” (All)
+
+**Relative timestamp**: `< 1 min → "just now"` | `< 60 min → "X min ago"` | `< 24h → "X hours ago"` | else → `"MMM D, YYYY"`
+
+**`pushNotification(setNotifications, userId, type, title, body, link)`** helper called by action handlers:
+- Leave approved → notify `leave.userId` (`leave_approved`)
+- Leave rejected → notify `leave.userId` (`leave_rejected`)
+- Violation enforced → notify `violation.userId` (`violation_enforced`)
+- Bonus final-approved → notify `reward.userId` (`bonus_awarded`)
+- Attendance appeal approved/rejected → notify `log.userId` (`attendance_appeal_result`)
+
+**Seed data**: 8 `INITIAL_NOTIFICATIONS` spanning E001, E002, E003, E004, TL01, HR01 with mixed read/unread state.
 
 ### 7.28 ADD_REVIEW_TEMPLATE
 **Title**: "New Review Template"
@@ -843,6 +985,19 @@ Confirmation dialog. Warns that in-progress reviews remain in their current stat
 - Action buttons at bottom: "Submit Review" (TL/HR if `Pending_Manager`), "Finalize" (HR if `Pending_HR`)
 
 **Button**: Close
+
+---
+
+### 7.37 ADD_ANNOUNCEMENT
+**Title**: "New Announcement"  
+**Fields**:
+- Title (text input, required)
+- Body (textarea, 4 rows, required)
+- Priority toggle: `info` (blue) | `important` (amber) | `urgent` (rose) — active state shows colored badge style
+- Audience select: All Employees / Engineering / Marketing / Engineering Team (TL01) / Marketing Team (TL02)
+
+**Buttons**: Cancel | Post Announcement (disabled until title + body filled)  
+**On save**: creates Announcement record, sets `authorId = currentUser.id`, `createdAt = today`.
 
 ---
 
@@ -959,9 +1114,11 @@ If `net < 0`: flagged as deficit.
 
 ### 8.8 Notification Badge Count
 
-`bellCount = pendingLeaves.length + violationsUnderReview.length + attendanceAppeals.length`
+`bellCount = notifications.filter(n => n.userId === currentUser.id && !n.read).length`
 
-Shown as a red badge on the bell icon in the header. Clicking the bell opens the NOTIFICATIONS modal.
+Shown as a red dot on the bell icon when `bellCount > 0`. Clicking the bell opens the NOTIFICATIONS modal (section 7.28).
+
+Note: badge no longer aggregates pending-leave/violation/appeal counts directly. Those are reflected via `pushNotification` calls that add records to the persistent inbox.
 
 ### 8.9 Performance Review Cycle Logic
 
@@ -1000,6 +1157,49 @@ Pending_HR     → HR submits HR_FINALIZE                 → Completed
 | View own completed review | Yes | Yes | Yes |
 | View team reviews | — | Yes (direct reports) | Yes (all) |
 | See manager private notes | — | — | Yes |
+
+---
+
+### 8.10 Audit Log Logic
+
+#### Trigger points
+
+`logAudit` is called inside every onSave / onConfirm callback that mutates HR data. Read-only actions (view modals, excuse submission by employees, appeal submission by employees) do not generate entries.
+
+| Action constant | Trigger | oldValue | newValue |
+|---|---|---|---|
+| `APPROVE_LEAVE` | HR/TL approves a pending leave | previous leave status | `"Approved"` |
+| `REJECT_LEAVE` | HR/TL rejects a leave request | `"Pending"` | `"Rejected"` |
+| `CANCEL_LEAVE` | HR/TL cancels an approved leave | `"Approved"` | `"Cancelled"` |
+| `ENFORCE_VIOLATION` | HR enforces a violation penalty | violation status before | `"Penalized (Nd)"` |
+| `UNDO_ENFORCEMENT` | HR undoes an enforcement (no appeal) | `"Penalized"` | `"Open"` |
+| `RETRACT_ENFORCEMENT` | HR retracts enforcement (under review) | `"Under_Review"` | `"Open"` |
+| `WAIVE_ATTENDANCE` | HR/TL waives a late penalty | attendance status before | `"Excused"` |
+| `EDIT_SALARY` | HR edits an employee's base salary | old salary (number) | new salary (number) |
+| `EDIT_ATTENDANCE` | HR/TL edits an attendance record | old status string | new status string |
+| `EDIT_SHIFT` | HR/TL edits a shift schedule | `"oldIn–oldOut"` | `"newIn–newOut"` |
+| `ADD_VIOLATION_RULE` | HR adds a new violation rule | `null` | rule name |
+| `DELETE_VIOLATION` | HR deletes a violation record | `null` | `null` |
+| `ADD_BONUS` | TL/HR nominates a bonus | `null` | amount |
+| `AWARD_BONUS` | HR final-approves a bonus | `"Pending_HR"` | `"Awarded"` |
+
+#### Action badge color mapping
+
+| Action | Badge variant |
+|---|---|
+| `APPROVE_LEAVE`, `WAIVE_ATTENDANCE`, `ADD_BONUS`, `AWARD_BONUS` | green |
+| `REJECT_LEAVE`, `CANCEL_LEAVE`, `ENFORCE_VIOLATION`, `DELETE_VIOLATION` | red |
+| `UNDO_ENFORCEMENT`, `RETRACT_ENFORCEMENT` | yellow |
+| `EDIT_SALARY`, `EDIT_ATTENDANCE`, `EDIT_SHIFT` | blue |
+| `ADD_VIOLATION_RULE` | gray |
+
+#### Helper function signature
+
+```js
+logAudit(setAuditLog, actorId, actorName, action, targetType, targetId, detail, oldValue, newValue)
+```
+
+Defined at module level (outside the App component). Prepends a new entry to the `auditLog` array using `setAuditLog(prev => [newEntry, ...prev])`.
 
 ---
 

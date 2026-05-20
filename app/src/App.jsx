@@ -4,7 +4,7 @@ import {
   DollarSign, LayoutDashboard, CheckCircle2, XCircle,
   Clock4, Briefcase, FileText, Bell, UserCircle, ChevronDown, Activity,
   Calendar, Settings, Edit, Trash2, Plus, MessageSquare, Download, FileCode, Check, ShieldAlert,
-  Paperclip, BarChart3, ChevronLeft, ChevronRight, TrendingUp, ClipboardList, Star, X
+  Paperclip, BarChart3, ChevronLeft, ChevronRight, TrendingUp, ClipboardList, Star, X, Megaphone, Network, ShieldCheck
 } from 'lucide-react';
 import { ThemeProvider, ThemeToggle } from './ThemeProvider';
 
@@ -46,6 +46,14 @@ const INITIAL_VIOLATIONS = [
   { id: 'V1', userId: 'E002', ruleId: 'VR1', date: '2026-05-07', status: 'Open', deductionDays: 0, loggedDetails: 'Late check-in; grace exceeded by 16 minutes.', loggedAttachment: null, customViolationType: '' },
   { id: 'V2', userId: 'E001', ruleId: 'VR2', date: '2026-04-15', status: 'Penalized', deductionDays: 1, loggedDetails: 'No-show on scheduled shift without notice.', loggedAttachment: null, customViolationType: '' },
 ];
+
+const INITIAL_ANNOUNCEMENTS = [
+  { id: 'AN1', title: 'Office Closed – Public Holiday', body: 'The office will be closed on May 25th for the public holiday. All shifts are automatically waived. Enjoy the long weekend!', priority: 'info', audience: 'all', authorId: 'HR01', createdAt: '2026-05-15' },
+  { id: 'AN2', title: 'Engineering Sprint Planning – Mandatory Attendance', body: 'All Engineering team members must attend the sprint planning session on May 22nd at 10:00 AM in Conference Room B. Please come prepared with your task estimates.', priority: 'important', audience: 'Engineering', authorId: 'TL01', createdAt: '2026-05-18' },
+  { id: 'AN3', title: 'Urgent: Payroll Data Submission Deadline', body: 'All outstanding timesheets and expense claims must be submitted by end of day today. Missing submissions will delay this month\'s payroll processing.', priority: 'urgent', audience: 'all', authorId: 'HR01', createdAt: '2026-05-20' },
+];
+
+const INITIAL_ANNOUNCEMENT_READS = [];
 
 // --- REPORT HELPERS (pure functions, no component state needed) ---
 const parse12hToMins = (t) => {
@@ -240,6 +248,54 @@ const INITIAL_REVIEW_RECORDS = [
   { id: 'RR15', cycleId: 'RC2', employeeId: 'TL01', managerId: 'HR01', templateId: 'RT3', status: 'Pending_Self', selfAssessment: null, managerReview: null, hrFeedback: null },
   { id: 'RR16', cycleId: 'RC2', employeeId: 'TL02', managerId: 'HR01', templateId: 'RT3', status: 'Pending_Manager', selfAssessment: { ratings: { RT3C1: 4, RT3C2: 4, RT3C3: 4, RT3C4: 4, RT3C5: 4 }, comment: 'Good quarter for the marketing team. Launched two new campaigns.', submittedAt: '2026-05-03' }, managerReview: null, hrFeedback: null },
 ];
+
+const INITIAL_AUDIT_LOG = [];
+
+const logAudit = (setAuditLog, actorId, actorName, action, targetType, targetId, detail, oldValue = null, newValue = null) => {
+  setAuditLog(prev => [{
+    id: 'AL' + Date.now() + Math.random().toString(36).slice(2, 6),
+    timestamp: new Date().toISOString(),
+    actorId,
+    actorName,
+    action,
+    targetType,
+    targetId,
+    detail,
+    oldValue,
+    newValue,
+  }, ...prev]);
+};
+
+const INITIAL_NOTIFICATIONS = [
+  { id: 'N1', userId: 'E001', type: 'leave_approved', title: 'Leave Approved', body: 'Your Annual leave (Jun 1–5, 5 days) has been approved.', timestamp: '2026-05-19T10:30:00.000Z', read: false, link: null },
+  { id: 'N2', userId: 'E002', type: 'violation_enforced', title: 'Violation Penalized', body: 'Your late check-in violation (May 7) has been penalized: −0.5 day deduction.', timestamp: '2026-05-18T14:00:00.000Z', read: false, link: null },
+  { id: 'N3', userId: 'E001', type: 'bonus_awarded', title: 'Bonus Awarded', body: 'Your Perfect Attendance Bonus of $200 for April 2026 has been awarded.', timestamp: '2026-05-01T09:00:00.000Z', read: true, link: null },
+  { id: 'N4', userId: 'TL01', type: 'leave_approved', title: 'Leave Request Approved', body: "Sarah Connor's Annual leave (Jun 1–5) has been forwarded and approved.", timestamp: '2026-05-19T10:30:00.000Z', read: true, link: null },
+  { id: 'N5', userId: 'E003', type: 'review_ready', title: 'Self-Assessment Due', body: 'Your Q2 2026 Performance Review self-assessment is now open for submission.', timestamp: '2026-05-15T08:00:00.000Z', read: false, link: null },
+  { id: 'N6', userId: 'HR01', type: 'leave_rejected', title: 'Leave Rejected', body: 'A leave request was rejected. Review the leave management tab for details.', timestamp: '2026-05-17T11:00:00.000Z', read: true, link: null },
+  { id: 'N7', userId: 'E004', type: 'attendance_appeal_result', title: 'Appeal Approved', body: 'Your attendance appeal for May 12 has been approved. Record marked Excused.', timestamp: '2026-05-16T16:00:00.000Z', read: false, link: null },
+  { id: 'N8', userId: 'E002', type: 'bonus_awarded', title: 'Spot Bonus Nominated', body: 'You have been nominated for a Spot Bonus of $500. Pending HR final approval.', timestamp: '2026-05-05T13:00:00.000Z', read: true, link: null },
+];
+
+const pushNotification = (setNotifications, userId, type, title, body, link = null) => {
+  setNotifications(prev => [...prev, {
+    id: 'N' + Date.now() + Math.random().toString(36).slice(2, 6),
+    userId, type, title, body,
+    timestamp: new Date().toISOString(),
+    read: false,
+    link,
+  }]);
+};
+
+const formatRelativeTime = (timestamp) => {
+  const diffMs = Date.now() - new Date(timestamp).getTime();
+  const diffMin = Math.floor(diffMs / 60000);
+  if (diffMin < 1) return 'just now';
+  if (diffMin < 60) return `${diffMin} min ago`;
+  const diffHours = Math.floor(diffMin / 60);
+  if (diffHours < 24) return `${diffHours} hour${diffHours !== 1 ? 's' : ''} ago`;
+  return new Date(timestamp).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+};
 
 // --- HELPER FUNCTIONS ---
 const exportToCSV = (filename, rows) => {
@@ -1400,6 +1456,55 @@ const AddReviewCycleForm = ({ onSave, onClose }) => {
   );
 };
 
+const PRIORITY_BADGE_CLASSES = {
+  info: 'bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-700/50',
+  important: 'bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-700/50',
+  urgent: 'bg-rose-50 dark:bg-rose-900/30 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-700/50',
+};
+
+const AddAnnouncementForm = ({ onSave, onClose }) => {
+  const [title, setTitle] = useState('');
+  const [body, setBody] = useState('');
+  const [priority, setPriority] = useState('info');
+  const [audience, setAudience] = useState('all');
+  return (
+    <div className="space-y-4">
+      <div>
+        <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-wider">Title</label>
+        <input value={title} onChange={e => setTitle(e.target.value)} placeholder="Announcement title" className="w-full border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/40" />
+      </div>
+      <div>
+        <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-wider">Body</label>
+        <textarea value={body} onChange={e => setBody(e.target.value)} rows={4} placeholder="Write your announcement here…" className="w-full border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 resize-none" />
+      </div>
+      <div className="grid grid-cols-2 gap-4">
+        <div>
+          <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-wider">Priority</label>
+          <div className="flex gap-2">
+            {['info', 'important', 'urgent'].map(p => (
+              <button key={p} type="button" onClick={() => setPriority(p)} className={`flex-1 py-2 rounded-xl text-xs font-bold border transition-all capitalize ${priority === p ? PRIORITY_BADGE_CLASSES[p] : 'border-slate-200 dark:border-slate-700 text-slate-500 hover:border-slate-300'}`}>{p}</button>
+            ))}
+          </div>
+        </div>
+        <div>
+          <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-wider">Audience</label>
+          <select value={audience} onChange={e => setAudience(e.target.value)} className="w-full border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2.5 text-sm bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/40">
+            <option value="all">All Employees</option>
+            <option value="Engineering">Engineering</option>
+            <option value="Marketing">Marketing</option>
+            <option value="team:TL01">Engineering Team (TL01)</option>
+            <option value="team:TL02">Marketing Team (TL02)</option>
+          </select>
+        </div>
+      </div>
+      <div className="flex justify-end gap-3 pt-2">
+        <button type="button" onClick={onClose} className="px-4 py-2 text-sm font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors">Cancel</button>
+        <button type="button" disabled={!title.trim() || !body.trim()} onClick={() => onSave({ title: title.trim(), body: body.trim(), priority, audience })} className="px-4 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed rounded-lg shadow-sm transition-all">Post Announcement</button>
+      </div>
+    </div>
+  );
+};
+
 const ActivateCycleModal = ({ cycle, templates, users, onClose, onActivate }) => {
   const nonHRUsers = users.filter(u => u.role !== 'HR_Admin');
   const getAutoTemplate = (u) => templates.find(t => t.jobTitles.includes(u.jobTitle));
@@ -1585,6 +1690,163 @@ const HRFinalizeForm = ({ record, template, employeeName, onSave, onClose }) => 
   );
 };
 
+// --- ORG CHART ---
+const buildTree = (users) => {
+  const root = users.find(u => u.managerId === null);
+  if (!root) return null;
+  const buildNode = (user) => ({
+    user,
+    children: users.filter(u => u.managerId === user.id).map(buildNode),
+  });
+  return buildNode(root);
+};
+
+const OrgNode = ({ node, allUsers }) => {
+  const [showPopover, setShowPopover] = useState(false);
+  const { user, children } = node;
+  const directReports = children.length;
+
+  const avatarGradient = user.role === 'HR_Admin' ? 'from-violet-500 to-purple-600'
+    : user.role === 'Team_Leader' ? 'from-indigo-500 to-blue-600'
+    : 'from-slate-400 to-slate-600';
+  const leftBorderColor = user.role === 'HR_Admin' ? '#8b5cf6'
+    : user.role === 'Team_Leader' ? '#6366f1'
+    : '#94a3b8';
+  const badgeClass = user.role === 'HR_Admin'
+    ? 'bg-violet-100 text-violet-700 dark:bg-violet-900/40 dark:text-violet-300'
+    : user.role === 'Team_Leader'
+    ? 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300'
+    : 'bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-400';
+
+  return (
+    <li>
+      <div className="relative">
+        {showPopover && (
+          <>
+            <div className="fixed inset-0 z-40" onClick={() => setShowPopover(false)} />
+            <div className="absolute z-50 top-full mt-2 left-1/2 -translate-x-1/2 w-56 bg-white dark:bg-slate-900 rounded-xl shadow-xl border border-slate-100 dark:border-slate-800 p-4" style={{ animation: 'modalPop 0.15s ease-out forwards', minWidth: '224px' }}>
+              <div className={`w-10 h-10 rounded-lg flex items-center justify-center font-black text-lg text-white bg-gradient-to-br ${avatarGradient} mb-3`}>
+                {user.name.charAt(0)}
+              </div>
+              <p className="font-bold text-slate-900 dark:text-slate-100 text-sm">{user.name}</p>
+              <p className="text-slate-500 dark:text-slate-400 text-xs mb-3">{user.jobTitle}</p>
+              <div className="space-y-2 text-xs pt-3 border-t border-slate-100 dark:border-slate-800">
+                <div className="flex justify-between gap-3">
+                  <span className="text-slate-400">Department</span>
+                  <span className="text-slate-700 dark:text-slate-300 font-medium text-right">{user.department}</span>
+                </div>
+                <div className="flex justify-between gap-3">
+                  <span className="text-slate-400 flex-shrink-0">Email</span>
+                  <span className="text-slate-700 dark:text-slate-300 font-mono text-[10px] text-right">{user.name.toLowerCase().replace(' ', '.')}@nexus.hr</span>
+                </div>
+                <div className="flex justify-between gap-3">
+                  <span className="text-slate-400">Hire Date</span>
+                  <span className="text-slate-700 dark:text-slate-300 font-medium">{user.hireDate}</span>
+                </div>
+                <div className="flex justify-between gap-3">
+                  <span className="text-slate-400">Direct Reports</span>
+                  <span className="text-slate-700 dark:text-slate-300 font-bold">{directReports}</span>
+                </div>
+              </div>
+            </div>
+          </>
+        )}
+        <div
+          onClick={() => setShowPopover(v => !v)}
+          style={{ borderLeftColor: leftBorderColor }}
+          className="w-40 bg-white dark:bg-slate-800 rounded-xl p-3 shadow-sm border border-slate-100 dark:border-slate-700 border-l-4 cursor-pointer hover:shadow-md hover:-translate-y-0.5 transition-all select-none"
+        >
+          <div className={`w-9 h-9 rounded-lg flex items-center justify-center font-black text-base mb-2 text-white bg-gradient-to-br ${avatarGradient}`}>
+            {user.name.charAt(0)}
+          </div>
+          <div className="font-bold text-slate-800 dark:text-slate-100 text-xs leading-tight truncate">{user.name}</div>
+          <div className="text-slate-500 dark:text-slate-400 text-[10px] mt-0.5 leading-tight truncate">{user.jobTitle}</div>
+          <div className="text-slate-400 dark:text-slate-500 text-[10px] mt-0.5 truncate">{user.department}</div>
+          <span className={`inline-block mt-1.5 px-1.5 py-0.5 rounded text-[9px] font-bold tracking-wide ${badgeClass}`}>
+            {user.role.replace('_', ' ')}
+          </span>
+        </div>
+      </div>
+      {children.length > 0 && (
+        <ul>
+          {children.map(child => (
+            <OrgNode key={child.user.id} node={child} allUsers={allUsers} />
+          ))}
+        </ul>
+      )}
+    </li>
+  );
+};
+
+const NotificationsInbox = ({ notifications, setNotifications, currentUserId, setActiveTab, openModal }) => {
+  const [tab, setTab] = useState('all');
+  const typeConfig = {
+    leave_approved: { icon: CalendarDays, color: 'text-emerald-600', bg: 'bg-emerald-50 dark:bg-emerald-900/20' },
+    leave_rejected: { icon: XCircle, color: 'text-rose-600', bg: 'bg-rose-50 dark:bg-rose-900/20' },
+    violation_logged: { icon: AlertTriangle, color: 'text-amber-600', bg: 'bg-amber-50 dark:bg-amber-900/20' },
+    violation_enforced: { icon: ShieldAlert, color: 'text-rose-600', bg: 'bg-rose-50 dark:bg-rose-900/20' },
+    bonus_awarded: { icon: Award, color: 'text-indigo-600', bg: 'bg-indigo-50 dark:bg-indigo-900/20' },
+    attendance_appeal_result: { icon: Clock, color: 'text-sky-600', bg: 'bg-sky-50 dark:bg-sky-900/20' },
+    review_ready: { icon: ClipboardList, color: 'text-violet-600', bg: 'bg-violet-50 dark:bg-violet-900/20' },
+    payroll_exported: { icon: DollarSign, color: 'text-slate-600', bg: 'bg-slate-100 dark:bg-slate-800' },
+  };
+  const myNotifs = notifications
+    .filter(n => n.userId === currentUserId)
+    .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+  const unreadCount = myNotifs.filter(n => !n.read).length;
+  const displayed = tab === 'unread' ? myNotifs.filter(n => !n.read) : myNotifs;
+  const markRead = (id) => setNotifications(prev => prev.map(n => n.id === id ? { ...n, read: true } : n));
+  const markAllRead = () => setNotifications(prev => prev.map(n => n.userId === currentUserId ? { ...n, read: true } : n));
+  return (
+    <div className="-mx-6 -mb-4">
+      <div className="flex items-center justify-between px-6 py-3 border-b border-slate-100 dark:border-slate-800">
+        <div className="flex gap-1">
+          {['all', 'unread'].map(t => (
+            <button key={t} onClick={() => setTab(t)}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${tab === t ? 'bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-400' : 'text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800'}`}>
+              {t === 'unread' ? `Unread${unreadCount > 0 ? ` (${unreadCount})` : ''}` : 'All'}
+            </button>
+          ))}
+        </div>
+        {unreadCount > 0 && (
+          <button onClick={markAllRead} className="text-xs font-semibold text-indigo-600 hover:text-indigo-700 dark:text-indigo-400">Mark all read</button>
+        )}
+      </div>
+      <div className="overflow-y-auto max-h-[420px] divide-y divide-slate-50 dark:divide-slate-800/60">
+        {displayed.length === 0 ? (
+          <div className="flex flex-col items-center py-10 text-center px-6">
+            <div className="bg-emerald-50 dark:bg-emerald-900/20 p-3 rounded-full mb-3"><CheckCircle2 className="w-6 h-6 text-emerald-500" /></div>
+            <p className="text-sm font-medium text-slate-600 dark:text-slate-400">{tab === 'unread' ? 'All caught up!' : 'No notifications yet'}</p>
+          </div>
+        ) : displayed.map(n => {
+          const cfg = typeConfig[n.type] || { icon: Bell, color: 'text-slate-500', bg: 'bg-slate-100 dark:bg-slate-800' };
+          const Icon = cfg.icon;
+          const clickable = !!n.link?.tab;
+          return (
+            <div
+              key={n.id}
+              onClick={() => { markRead(n.id); if (clickable) { setActiveTab(n.link.tab); openModal(n.link.modalType, n.link.modalData); } }}
+              className={`flex items-start gap-3 px-6 py-3.5 transition-colors ${clickable ? 'cursor-pointer' : 'cursor-default'} ${!n.read ? 'bg-indigo-50/40 dark:bg-indigo-900/10 hover:bg-indigo-50/70 dark:hover:bg-indigo-900/20' : 'hover:bg-slate-50 dark:hover:bg-slate-800/40'}`}
+            >
+              <div className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5 ${cfg.bg}`}>
+                <Icon className={`w-4 h-4 ${cfg.color}`} />
+              </div>
+              <div className="flex-1 min-w-0">
+                <div className="flex items-start justify-between gap-2">
+                  <p className={`text-sm font-bold leading-snug ${!n.read ? 'text-slate-900 dark:text-slate-100' : 'text-slate-700 dark:text-slate-300'}`}>{n.title}</p>
+                  {!n.read && <span className="w-2 h-2 bg-indigo-500 rounded-full flex-shrink-0 mt-1.5" />}
+                </div>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-relaxed line-clamp-2">{n.body}</p>
+                <p className="text-xs text-slate-400 dark:text-slate-500 mt-1 font-medium">{formatRelativeTime(n.timestamp)}</p>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+};
+
 // --- MAIN APP COMPONENT ---
 export default function App() {
   const [activeTab, setActiveTab] = useState('dashboard');
@@ -1619,6 +1881,12 @@ export default function App() {
   const [reviewTemplates, setReviewTemplates] = useState(INITIAL_REVIEW_TEMPLATES);
   const [reviewCycles, setReviewCycles] = useState(INITIAL_REVIEW_CYCLES);
   const [reviewRecords, setReviewRecords] = useState(INITIAL_REVIEW_RECORDS);
+  const [notifications, setNotifications] = useState(INITIAL_NOTIFICATIONS);
+  const [auditLog, setAuditLog] = useState(INITIAL_AUDIT_LOG);
+  const [auditFilterStart, setAuditFilterStart] = useState('');
+  const [auditFilterEnd, setAuditFilterEnd] = useState('');
+  const [announcements, setAnnouncements] = useState(INITIAL_ANNOUNCEMENTS);
+  const [announcementReads, setAnnouncementReads] = useState(INITIAL_ANNOUNCEMENT_READS);
 
   // Modal State
   const [modalConfig, setModalConfig] = useState({ isOpen: false, type: null, data: null });
@@ -1689,7 +1957,11 @@ export default function App() {
           )}
           {log.appealStatus === 'Pending' && (
             <>
-              <button type="button" onClick={() => openConfirm(`Approve attendance appeal for ${usersData.find(u => u.id === log.userId)?.name}? Record will be marked Excused.`, () => { setAttendanceData(prev => prev.map(a => a.id === log.id ? { ...a, status: 'Excused', appealStatus: 'Approved' } : a)); closeModal(); })} className="px-3 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm shadow-emerald-500/20 transition-all active:scale-[0.98]">Approve</button>
+              <button type="button" onClick={() => openConfirm(`Approve attendance appeal for ${usersData.find(u => u.id === log.userId)?.name}? Record will be marked Excused.`, () => {
+                  setAttendanceData(prev => prev.map(a => a.id === log.id ? { ...a, status: 'Excused', appealStatus: 'Approved' } : a));
+                  pushNotification(setNotifications, log.userId, 'attendance_appeal_result', 'Appeal Approved', `Your attendance appeal for ${log.date} was approved. Record marked Excused.`);
+                  closeModal();
+                })} className="px-3 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm shadow-emerald-500/20 transition-all active:scale-[0.98]">Approve</button>
               <button type="button" onClick={() => openModal('REJECT_ATTENDANCE_APPEAL', { id: log.id })} className="px-3 py-2 rounded-xl text-xs font-bold bg-rose-600 text-white hover:bg-rose-700 shadow-sm shadow-rose-500/20 transition-all active:scale-[0.98]">Reject</button>
             </>
           )}
@@ -1721,7 +1993,7 @@ export default function App() {
           {currentUser?.role !== 'Employee' && leave?.status?.includes('Pending') && (
             <>
               <button type="button" onClick={() => {
-                const doApprove = () => setLeavesData(prev => prev.map(l => l.id === leave.id ? { ...l, status: 'Approved' } : l));
+                const doApprove = () => { setLeavesData(prev => prev.map(l => l.id === leave.id ? { ...l, status: 'Approved' } : l)); logAudit(setAuditLog, currentUser.id, currentUser.name, 'APPROVE_LEAVE', 'Leave', leave.id, `Approved ${leave.type} leave for ${usersData.find(u => u.id === leave.userId)?.name}`, leave.status, 'Approved'); pushNotification(setNotifications, leave.userId, 'leave_approved', 'Leave Approved', `Your ${leave.type} leave (${leave.startDate}–${leave.endDate}, ${leave.days} day${leave.days !== 1 ? 's' : ''}) has been approved.`); };
                 if (leave?.type === 'Sick' && leave?.days > 2 && !leave?.attachment) {
                   openConfirm("This sick leave exceeds 2 days but has no doctor's note attached. Approve anyway?", doApprove);
                 } else {
@@ -1778,7 +2050,7 @@ export default function App() {
               type="button"
               onClick={() => openConfirm(
                 `Undo enforcement for this violation? It will revert to Open with 0 deduction days. Use only to correct errors.`,
-                () => setViolationsData(prev => prev.map(vi => vi.id === v.id ? { ...vi, status: 'Open', deductionDays: 0, appealRejectReason: '' } : vi))
+                () => { setViolationsData(prev => prev.map(vi => vi.id === v.id ? { ...vi, status: 'Open', deductionDays: 0, appealRejectReason: '' } : vi)); logAudit(setAuditLog, currentUser.id, currentUser.name, 'UNDO_ENFORCEMENT', 'Violation', v.id, `Undid enforcement for ${usersData.find(u => u.id === v.userId)?.name}`, 'Penalized', 'Open'); }
               )}
               className="px-3 py-2 rounded-xl text-xs font-bold bg-amber-500 text-white hover:bg-amber-600 shadow-sm shadow-amber-500/20 transition-all active:scale-[0.98]"
             >
@@ -1790,7 +2062,7 @@ export default function App() {
               type="button"
               onClick={() => openConfirm(
                 `Retract enforcement? Violation reverts to Open; employee appeal is cleared.`,
-                () => setViolationsData(prev => prev.map(vi => vi.id === v.id ? { ...vi, status: 'Open', deductionDays: 0, appealRejectReason: '', appealReason: '' } : vi))
+                () => { setViolationsData(prev => prev.map(vi => vi.id === v.id ? { ...vi, status: 'Open', deductionDays: 0, appealRejectReason: '', appealReason: '' } : vi)); logAudit(setAuditLog, currentUser.id, currentUser.name, 'RETRACT_ENFORCEMENT', 'Violation', v.id, `Retracted enforcement for ${usersData.find(u => u.id === v.userId)?.name}`, 'Under_Review', 'Open'); }
               )}
               className="px-3 py-2 rounded-xl text-xs font-bold bg-slate-500 text-white hover:bg-slate-600 shadow-sm shadow-slate-500/20 transition-all active:scale-[0.98]"
             >
@@ -1986,7 +2258,7 @@ export default function App() {
           {currentUser?.role !== 'Employee' && leave?.status?.includes('Pending') && (
             <>
               <button onClick={() => {
-                const doApprove = () => setLeavesData(prev => prev.map(l => l.id === leave.id ? { ...l, status: 'Approved' } : l));
+                const doApprove = () => { setLeavesData(prev => prev.map(l => l.id === leave.id ? { ...l, status: 'Approved' } : l)); logAudit(setAuditLog, currentUser.id, currentUser.name, 'APPROVE_LEAVE', 'Leave', leave.id, `Approved ${leave.type} leave for ${usersData.find(u => u.id === leave.userId)?.name}`, leave.status, 'Approved'); };
                 if (leave?.type === 'Sick' && leave?.days > 2 && !leave?.attachment) {
                   openConfirm("This sick leave exceeds 2 days but has no doctor's note attached. Approve anyway?", doApprove);
                 } else {
@@ -2659,40 +2931,7 @@ export default function App() {
             </div>
           ))}
         </div>
-        <Card title="Monthly Summary by Employee" icon={Users} className="mb-4">
-          <div className="overflow-x-auto -mx-6 -mb-6">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b border-slate-100 dark:border-slate-800">
-                  {['Employee','Shift','Sched. Days','Present','Late','Absent','On Leave','Total Hours','Attend %'].map(h => (
-                    <th key={h} className="px-4 py-3 text-left text-xs font-bold text-slate-500 uppercase tracking-wider whitespace-nowrap">{h}</th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {userRows.map((row,i) => (
-                  <tr key={row.user.id} className={`border-b border-slate-50 dark:border-slate-800/60 hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors ${i%2!==0?'bg-slate-50/50 dark:bg-slate-800/10':''}`}>
-                    <td className="px-4 py-3">
-                      <div className="font-semibold text-slate-800 dark:text-slate-100">{row.user.name}</div>
-                      <div className="text-xs text-slate-400">{row.user.department}</div>
-                    </td>
-                    <td className="px-4 py-3 text-xs text-slate-500">{row.shift.name}</td>
-                    <td className="px-4 py-3 font-mono font-bold text-center">{row.workDayCount}</td>
-                    <td className="px-4 py-3 font-mono font-bold text-center text-emerald-600 dark:text-emerald-400">{row.presentDays}</td>
-                    <td className="px-4 py-3 font-mono font-bold text-center text-amber-600 dark:text-amber-400">{row.lateDays}</td>
-                    <td className="px-4 py-3 font-mono font-bold text-center text-rose-600 dark:text-rose-400">{row.absentDays}</td>
-                    <td className="px-4 py-3 font-mono font-bold text-center text-sky-600 dark:text-sky-400">{row.leaveDays}</td>
-                    <td className="px-4 py-3 font-mono font-bold text-center">{row.totalHrs.toFixed(1)}h</td>
-                    <td className="px-4 py-3 text-center">
-                      <span className={`font-black text-sm ${row.attendRate>=90?'text-emerald-600 dark:text-emerald-400':row.attendRate>=75?'text-amber-600 dark:text-amber-400':'text-rose-600 dark:text-rose-400'}`}>{row.attendRate}%</span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </Card>
-        <Card title="Day-by-Day Heatmap" icon={Calendar}>
+        <Card title="Day-by-Day Heatmap" icon={Calendar} className="mb-4">
           <div className="overflow-x-auto -mx-6 -mb-6">
             <table className="w-full" style={{borderCollapse:'separate',borderSpacing:0}}>
               <thead>
@@ -2750,6 +2989,39 @@ export default function App() {
             ))}
           </div>
         </Card>
+        <Card title="Monthly Summary by Employee" icon={Users}>
+          <div className="overflow-x-auto -mx-6 -mb-6">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b border-slate-100 dark:border-slate-800">
+                  {['Employee','Shift','Sched. Days','Present','Late','Absent','On Leave','Total Hours','Attend %'].map(h => (
+                    <th key={h} className="px-4 py-3 text-left text-xs font-bold text-slate-500 uppercase tracking-wider whitespace-nowrap">{h}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {userRows.map((row,i) => (
+                  <tr key={row.user.id} className={`border-b border-slate-50 dark:border-slate-800/60 hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors ${i%2!==0?'bg-slate-50/50 dark:bg-slate-800/10':''}`}>
+                    <td className="px-4 py-3">
+                      <div className="font-semibold text-slate-800 dark:text-slate-100">{row.user.name}</div>
+                      <div className="text-xs text-slate-400">{row.user.department}</div>
+                    </td>
+                    <td className="px-4 py-3 text-xs text-slate-500">{row.shift.name}</td>
+                    <td className="px-4 py-3 font-mono font-bold text-center">{row.workDayCount}</td>
+                    <td className="px-4 py-3 font-mono font-bold text-center text-emerald-600 dark:text-emerald-400">{row.presentDays}</td>
+                    <td className="px-4 py-3 font-mono font-bold text-center text-amber-600 dark:text-amber-400">{row.lateDays}</td>
+                    <td className="px-4 py-3 font-mono font-bold text-center text-rose-600 dark:text-rose-400">{row.absentDays}</td>
+                    <td className="px-4 py-3 font-mono font-bold text-center text-sky-600 dark:text-sky-400">{row.leaveDays}</td>
+                    <td className="px-4 py-3 font-mono font-bold text-center">{row.totalHrs.toFixed(1)}h</td>
+                    <td className="px-4 py-3 text-center">
+                      <span className={`font-black text-sm ${row.attendRate>=90?'text-emerald-600 dark:text-emerald-400':row.attendRate>=75?'text-amber-600 dark:text-amber-400':'text-rose-600 dark:text-rose-400'}`}>{row.attendRate}%</span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Card>
       </div>
     );
   };
@@ -2778,6 +3050,89 @@ export default function App() {
       {subTab.scheduling === 'shifts' ? renderShiftsContent() : renderCalendarContent()}
     </div>
   );
+
+  const renderAuditLog = () => {
+    const actionColors = {
+      APPROVE_LEAVE: 'green', REJECT_LEAVE: 'red', CANCEL_LEAVE: 'red',
+      ENFORCE_VIOLATION: 'red', UNDO_ENFORCEMENT: 'yellow', RETRACT_ENFORCEMENT: 'yellow',
+      WAIVE_ATTENDANCE: 'green', EDIT_SALARY: 'blue', EDIT_ATTENDANCE: 'blue',
+      EDIT_SHIFT: 'blue', ADD_VIOLATION_RULE: 'gray', DELETE_VIOLATION: 'red',
+      ADD_BONUS: 'green', AWARD_BONUS: 'green',
+    };
+    const filtered = auditLog.filter(e => {
+      const day = e.timestamp.slice(0, 10);
+      if (auditFilterStart && day < auditFilterStart) return false;
+      if (auditFilterEnd && day > auditFilterEnd) return false;
+      return true;
+    });
+    const exportCsv = () => {
+      const header = ['Timestamp', 'Actor', 'Action', 'Target Type', 'Target ID', 'Detail', 'Old Value', 'New Value'];
+      const rows = filtered.map(e => [e.timestamp, e.actorName, e.action, e.targetType, e.targetId || '', e.detail, e.oldValue ?? '', e.newValue ?? '']);
+      const csv = [header, ...rows].map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'audit_log.csv'; a.click();
+      URL.revokeObjectURL(url);
+    };
+    return (
+      <div className="space-y-6 animate-in fade-in duration-300">
+        <Card title="Audit Log" icon={ShieldCheck} description="All mutating HR actions with actor, timestamp, and before/after values."
+          action={
+            <div className="flex items-center gap-3">
+              <input type="date" value={auditFilterStart} onChange={e => setAuditFilterStart(e.target.value)}
+                className="border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/40" />
+              <span className="text-slate-400 text-xs">→</span>
+              <input type="date" value={auditFilterEnd} onChange={e => setAuditFilterEnd(e.target.value)}
+                className="border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/40" />
+              <button onClick={exportCsv} className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors shadow-sm">
+                <Download className="w-3.5 h-3.5" /> Export CSV
+              </button>
+            </div>
+          }
+        >
+          {filtered.length === 0 ? (
+            <div className="text-center py-16 text-slate-400">
+              <ShieldCheck className="w-10 h-10 mx-auto mb-3 opacity-30" />
+              <p className="text-sm font-medium">No audit entries yet.</p>
+              <p className="text-xs mt-1">Actions like salary edits, leave approvals, and violation enforcement will appear here.</p>
+            </div>
+          ) : (
+            <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700/60">
+              <table className="w-full text-sm">
+                <thead className="bg-slate-50 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-700/60">
+                  <tr>
+                    {['Timestamp', 'Actor', 'Action', 'Target', 'Detail', 'Change'].map(h => (
+                      <th key={h} className="px-4 py-3 text-left text-xs font-bold text-slate-500 uppercase tracking-wider whitespace-nowrap">{h}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                  {filtered.map(e => (
+                    <tr key={e.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+                      <td className="px-4 py-3 font-mono text-xs text-slate-500 whitespace-nowrap">{e.timestamp.replace('T', ' ').slice(0, 19)}</td>
+                      <td className="px-4 py-3 text-xs font-semibold text-slate-700 dark:text-slate-300 whitespace-nowrap">{e.actorName}</td>
+                      <td className="px-4 py-3 whitespace-nowrap"><Badge variant={actionColors[e.action] || 'gray'}>{e.action.replace(/_/g, ' ')}</Badge></td>
+                      <td className="px-4 py-3 text-xs text-slate-500 whitespace-nowrap">{e.targetType}{e.targetId ? ` · ${e.targetId}` : ''}</td>
+                      <td className="px-4 py-3 text-xs text-slate-600 dark:text-slate-400 max-w-xs truncate">{e.detail}</td>
+                      <td className="px-4 py-3 text-xs whitespace-nowrap">
+                        {(e.oldValue !== null && e.oldValue !== undefined) || (e.newValue !== null && e.newValue !== undefined) ? (
+                          <span className="font-mono">
+                            <span className="text-rose-500">{String(e.oldValue ?? '—')}</span>
+                            <span className="text-slate-400 mx-1">→</span>
+                            <span className="text-emerald-600">{String(e.newValue ?? '—')}</span>
+                          </span>
+                        ) : <span className="text-slate-300">—</span>}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </Card>
+      </div>
+    );
+  };
 
   const renderSettings = () => (
     <div>
@@ -2998,7 +3353,7 @@ export default function App() {
                )}
             </div>
             <SegmentControl
-              options={[{id: 'attendance', label: 'Attendance'}, {id: 'leaves', label: 'Leaves'}, {id: 'violations', label: 'Violations'}, {id: 'rewards', label: 'Rewards'}, {id: 'reviews', label: 'Reviews'}]}
+              options={[{id: 'attendance', label: 'Attendance'}, {id: 'leaves', label: 'Leaves'}, {id: 'violations', label: 'Violations'}, {id: 'rewards', label: 'Rewards'}, {id: 'reviews', label: 'Reviews'}, {id: 'announcements', label: 'Announcements'}]}
               active={subTab.employee_dashboard}
               onChange={(v) => setSubTab(prev => ({...prev, employee_dashboard: v}))}
             />
@@ -3160,6 +3515,48 @@ export default function App() {
                       </ClickableRow>
                     );
                   }
+                );
+              })()}
+              {subTab.employee_dashboard === 'announcements' && (() => {
+                const myAnnouncements = getAnnouncementsForUser(currentUser).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+                if (!myAnnouncements.length) return (
+                  <div className="flex flex-col items-center justify-center py-16 text-center">
+                    <div className="w-12 h-12 bg-slate-100 dark:bg-slate-800 rounded-2xl flex items-center justify-center mb-3">
+                      <Megaphone className="w-6 h-6 text-slate-400" />
+                    </div>
+                    <p className="text-sm font-semibold text-slate-500">No announcements for you yet</p>
+                  </div>
+                );
+                return (
+                  <div className="divide-y divide-slate-100 dark:divide-slate-800">
+                    {myAnnouncements.map(ann => {
+                      const isRead = announcementReads.some(r => r.announcementId === ann.id && r.userId === currentUser.id);
+                      return (
+                        <div key={ann.id} className={`p-5 ${isRead ? '' : 'bg-indigo-50/40 dark:bg-indigo-900/10'}`}>
+                          <div className="flex items-start gap-3">
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-center gap-2 mb-1 flex-wrap">
+                                <span className={`text-xs font-bold px-2 py-0.5 rounded-full border capitalize ${PRIORITY_BADGE_CLASSES[ann.priority]}`}>{ann.priority}</span>
+                                {!isRead && <span className="text-xs font-bold text-indigo-600 dark:text-indigo-400">● New</span>}
+                                <span className="text-xs text-slate-400">{ann.createdAt}</span>
+                              </div>
+                              <p className="font-bold text-slate-900 dark:text-slate-100 text-sm mb-1">{ann.title}</p>
+                              <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">{ann.body}</p>
+                            </div>
+                            {!isRead && (
+                              <button
+                                onClick={() => setAnnouncementReads(prev => [...prev, { announcementId: ann.id, userId: currentUser.id, readAt: new Date().toISOString() }])}
+                                className="flex-shrink-0 text-xs font-bold px-3 py-1.5 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors shadow-sm"
+                              >
+                                Mark as Read
+                              </button>
+                            )}
+                            {isRead && <span className="flex-shrink-0 text-xs font-semibold text-emerald-600 dark:text-emerald-400 flex items-center gap-1"><Check className="w-3.5 h-3.5" /> Read</span>}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
                 );
               })()}
             </Card>
@@ -3400,14 +3797,121 @@ export default function App() {
     );
   };
 
+  const getAnnouncementsForUser = (user) => {
+    return announcements.filter(a => {
+      if (a.audience === 'all') return true;
+      if (a.audience === user.department) return true;
+      if (a.audience.startsWith('team:') && a.audience === 'team:' + user.managerId) return true;
+      return false;
+    });
+  };
+
+
+
+  const renderAnnouncements = () => {
+    return (
+      <div className="space-y-6">
+        <div className="flex justify-between items-center">
+          <h2 className="text-lg font-bold text-slate-800 dark:text-slate-100">Announcements</h2>
+          <button onClick={() => openModal('ADD_ANNOUNCEMENT')} className="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white text-sm font-bold rounded-xl hover:bg-indigo-700 shadow-sm transition-all active:scale-[0.98]">
+            <Plus className="w-4 h-4" /> New Announcement
+          </button>
+        </div>
+        <Card>
+          {renderTable(
+            ['Title', 'Priority', 'Audience', 'Posted', 'Reads', 'Actions'],
+            [...announcements].sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
+            (ann) => {
+              const readCount = announcementReads.filter(r => r.announcementId === ann.id).length;
+              const audienceLabel = ann.audience === 'all' ? 'Everyone' : ann.audience.startsWith('team:') ? `Team (${ann.audience.slice(5)})` : ann.audience;
+              return (
+                <tr key={ann.id} className="hover:bg-indigo-50/50 dark:hover:bg-indigo-900/10 transition-colors">
+                  <td className="px-6 py-4 font-semibold text-slate-900 dark:text-slate-100 max-w-[220px]">
+                    <div className="truncate" title={ann.title}>{ann.title}</div>
+                    <div className="text-xs text-slate-400 font-normal mt-0.5 truncate" title={ann.body}>{ann.body.slice(0, 60)}{ann.body.length > 60 ? '…' : ''}</div>
+                  </td>
+                  <td className="px-6 py-4">
+                    <span className={`text-xs font-bold px-2.5 py-1 rounded-full border capitalize ${PRIORITY_BADGE_CLASSES[ann.priority]}`}>{ann.priority}</span>
+                  </td>
+                  <td className="px-6 py-4 text-slate-500 dark:text-slate-400 text-sm">{audienceLabel}</td>
+                  <td className="px-6 py-4 text-slate-500 dark:text-slate-400 text-sm">{ann.createdAt}</td>
+                  <td className="px-6 py-4">
+                    <span className="inline-flex items-center gap-1 text-xs font-bold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-full">{readCount} read</span>
+                  </td>
+                  <td className="px-6 py-4">
+                    <button onClick={() => openConfirm(`Delete "${ann.title}"?`, () => setAnnouncements(p => p.filter(a => a.id !== ann.id)))} className="p-1.5 hover:bg-rose-50 dark:hover:bg-rose-900/30 rounded-lg transition-colors text-rose-500"><Trash2 className="w-4 h-4" /></button>
+                  </td>
+                </tr>
+              );
+            },
+            'No announcements yet.'
+          )}
+        </Card>
+      </div>
+    );
+  };
+
+  const renderOrgChart = () => {
+    const tree = buildTree(usersData);
+    if (!tree) return null;
+    return (
+      <div>
+        <style>{`
+          .org-chart-root > ul { padding-top: 0 !important; }
+          .org-chart-root > ul > li::before,
+          .org-chart-root > ul > li::after { display: none !important; }
+          .org-chart-root ul { padding: 20px 0 0 0; position: relative; display: flex; justify-content: center; list-style: none; margin: 0; }
+          .org-chart-root li { display: flex; flex-direction: column; align-items: center; position: relative; padding: 20px 12px 0; }
+          .org-chart-root li::before, .org-chart-root li::after { content: ''; position: absolute; top: 0; right: 50%; border-top: 2px solid #cbd5e1; width: 50%; height: 20px; }
+          .org-chart-root li::after { right: auto; left: 50%; border-left: 2px solid #cbd5e1; }
+          .org-chart-root li:first-child::before { border: 0 none; }
+          .org-chart-root li:last-child::after { border: 0 none; }
+          .org-chart-root li:last-child::before { border-right: 2px solid #cbd5e1; border-radius: 0 5px 0 0; }
+          .org-chart-root li:first-child::after { border-radius: 5px 0 0 0; }
+          .org-chart-root li:only-child::after, .org-chart-root li:only-child::before { display: none; }
+          .org-chart-root ul ul::before { content: ''; position: absolute; top: 0; left: 50%; transform: translateX(-50%); border-left: 2px solid #cbd5e1; width: 0; height: 20px; }
+          html.dark .org-chart-root li::before,
+          html.dark .org-chart-root li::after,
+          html.dark .org-chart-root li:last-child::before,
+          html.dark .org-chart-root ul ul::before { border-color: #475569; }
+        `}</style>
+        <div className="mb-6 flex items-center gap-6 flex-wrap">
+          <div className="flex items-center gap-2">
+            <div className="w-3 h-3 rounded-full bg-violet-500" />
+            <span className="text-xs text-slate-500 dark:text-slate-400">HR Admin</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <div className="w-3 h-3 rounded-full bg-indigo-500" />
+            <span className="text-xs text-slate-500 dark:text-slate-400">Team Leader</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <div className="w-3 h-3 rounded-full bg-slate-400" />
+            <span className="text-xs text-slate-500 dark:text-slate-400">Employee</span>
+          </div>
+          <span className="text-xs text-slate-400 dark:text-slate-600 ml-auto">Click a card for details</span>
+        </div>
+        <Card>
+          <div className="org-chart-root py-8 overflow-x-auto">
+            <ul>
+              <OrgNode node={tree} allUsers={usersData} />
+            </ul>
+          </div>
+        </Card>
+      </div>
+    );
+  };
+
   const baseNavItems = [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { id: 'time_leaves', label: 'Team Time & Leaves', icon: Clock, roles: ['Team_Leader', 'HR_Admin'] },
     { id: 'reports', label: 'Attendance Reports', icon: BarChart3, roles: ['Team_Leader', 'HR_Admin'] },
     { id: 'performance', label: 'Team Performance', icon: ShieldAlert, roles: ['Team_Leader', 'HR_Admin'] },
     { id: 'performance_reviews', label: 'Performance Reviews', icon: ClipboardList, roles: ['Team_Leader', 'HR_Admin'] },
+    { id: 'announcements', label: 'Announcements', icon: Megaphone, roles: ['Team_Leader', 'HR_Admin'] },
+    { id: 'org_chart', label: 'Org Chart', icon: Network, roles: ['Team_Leader', 'HR_Admin'] },
     { id: 'payroll', label: 'Payroll', icon: DollarSign, roles: ['HR_Admin'] },
     { id: 'settings', label: 'Settings', icon: Settings, roles: ['Team_Leader', 'HR_Admin'] },
+    { id: 'audit_log', label: 'Audit Log', icon: ShieldCheck, roles: ['HR_Admin'] },
   ];
   
   const navItems = baseNavItems.filter(item => !item.roles || item.roles.includes(currentUser?.role));
@@ -3486,7 +3990,7 @@ export default function App() {
               aria-label="Notifications"
             >
               <Bell className="w-[18px] h-[18px]" />
-              {(leaves.filter(l => l?.status?.includes('Pending')).length + violations.filter(v => v.status === 'Under_Review').length + attendanceData.filter(a => a.appealStatus === 'Pending').length) > 0 && (
+              {notifications.filter(n => n.userId === currentUserId && !n.read).length > 0 && (
                 <span className="absolute top-2 right-2 w-2 h-2 bg-rose-500 rounded-full border-2 border-white dark:border-slate-950" />
               )}
             </button>
@@ -3578,7 +4082,10 @@ export default function App() {
             {activeTab === 'settings' && renderSettings()}
             {activeTab === 'performance' && renderPerformance()}
             {activeTab === 'performance_reviews' && renderPerformanceReviews()}
+            {activeTab === 'announcements' && renderAnnouncements()}
+            {activeTab === 'org_chart' && renderOrgChart()}
             {activeTab === 'payroll' && renderPayroll()}
+            {activeTab === 'audit_log' && renderAuditLog()}
           </div>
         </div>
       </main>
@@ -3622,12 +4129,13 @@ export default function App() {
             modalConfig.type === 'SELF_ASSESSMENT' ? 'Self-Assessment' :
             modalConfig.type === 'MANAGER_REVIEW' ? 'Manager Review' :
             modalConfig.type === 'HR_FINALIZE' ? 'Finalize Review' :
-            modalConfig.type === 'VIEW_REVIEW' ? 'Performance Review' : ''
+            modalConfig.type === 'VIEW_REVIEW' ? 'Performance Review' :
+            modalConfig.type === 'ADD_ANNOUNCEMENT' ? 'New Announcement' : ''
           }
-          wide={modalConfig.type === 'VIEW_RECORD'}
+          wide={modalConfig.type === 'VIEW_RECORD' || modalConfig.type === 'NOTIFICATIONS'}
           onClose={closeModal}
         >
-          {modalConfig.type === 'ADD_VIOLATION_RULE' && <AddViolationRuleForm onClose={closeModal} onSave={(data) => { setViolationRules(prev => [...prev, { id: 'VR' + Date.now(), ...data }]); closeModal(); }} />}
+          {modalConfig.type === 'ADD_VIOLATION_RULE' && <AddViolationRuleForm onClose={closeModal} onSave={(data) => { setViolationRules(prev => [...prev, { id: 'VR' + Date.now(), ...data }]); logAudit(setAuditLog, currentUser.id, currentUser.name, 'ADD_VIOLATION_RULE', 'ViolationRule', null, `Added rule: ${data.name} (${data.severity})`, null, data.name); closeModal(); }} />}
           {modalConfig.type === 'ADD_VIOLATION' && (
             <AddViolationForm users={visibleUsers} rules={violationRules} onClose={closeModal} onSave={(data) => {
                 const ruleMeta = violationRules.find(r => r.id === data.ruleId);
@@ -3672,7 +4180,7 @@ export default function App() {
           {modalConfig.type === 'DELETE_VIOLATION' && (
             <div>
               <p className="text-slate-600 mb-6 text-sm">Are you sure you want to completely remove this violation record? This action cannot be undone.</p>
-              <div className="flex justify-end gap-3"><button onClick={closeModal} className="px-4 py-2 text-sm font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors">Cancel</button><button onClick={() => { setViolationsData(prev => prev.filter(v => v.id !== modalConfig.data.id)); closeModal(); }} className="px-4 py-2 text-sm font-medium text-white bg-rose-600 hover:bg-rose-700 rounded-lg shadow-sm">Delete Record</button></div>
+              <div className="flex justify-end gap-3"><button onClick={closeModal} className="px-4 py-2 text-sm font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors">Cancel</button><button onClick={() => { setViolationsData(prev => prev.filter(v => v.id !== modalConfig.data.id)); logAudit(setAuditLog, currentUser.id, currentUser.name, 'DELETE_VIOLATION', 'Violation', modalConfig.data.id, 'Deleted violation record', null, null); closeModal(); }} className="px-4 py-2 text-sm font-medium text-white bg-rose-600 hover:bg-rose-700 rounded-lg shadow-sm">Delete Record</button></div>
             </div>
           )}
           {modalConfig.type === 'ADD_SHIFT' && (
@@ -3684,7 +4192,10 @@ export default function App() {
           {modalConfig.type === 'EDIT_SHIFT' && (
             <EditShiftForm shift={modalConfig.data} onClose={closeModal} onSave={(data) => {
                 const formatTime = (t) => { if (!t) return ''; const [h, m] = t.split(':'); const ampm = parseInt(h, 10) >= 12 ? 'PM' : 'AM'; return `${(parseInt(h, 10) % 12 || 12).toString().padStart(2, '0')}:${m} ${ampm}`; };
-                setShifts(prev => prev.map(s => s.id === modalConfig.data.id ? { ...s, name: data.name, clockIn: formatTime(data.clockIn), clockOut: formatTime(data.clockOut), days: data.days, gracePeriod: data.gracePeriod } : s)); closeModal();
+                const newClockIn = formatTime(data.clockIn); const newClockOut = formatTime(data.clockOut);
+                setShifts(prev => prev.map(s => s.id === modalConfig.data.id ? { ...s, name: data.name, clockIn: newClockIn, clockOut: newClockOut, days: data.days, gracePeriod: data.gracePeriod } : s));
+                logAudit(setAuditLog, currentUser.id, currentUser.name, 'EDIT_SHIFT', 'Shift', modalConfig.data.id, `Edited shift: ${data.name}`, `${modalConfig.data.clockIn}–${modalConfig.data.clockOut}`, `${newClockIn}–${newClockOut}`);
+                closeModal();
               }} />
           )}
           {modalConfig.type === 'ADD_HOLIDAY' && <AddHolidayForm onClose={closeModal} onSave={(data) => {
@@ -3715,7 +4226,13 @@ export default function App() {
               }}
             />
           )}
-          {modalConfig.type === 'REJECT_LEAVE' && <ReasonForm allowAttachment={false} label="Reason for Rejection" submitText="Reject Leave" submitClass="bg-rose-600 hover:bg-rose-700" onClose={closeModal} onSave={(data) => { setLeavesData(prev => prev.map(l => l.id === modalConfig.data.id ? { ...l, status: 'Rejected', rejectReason: data.reason } : l)); closeModal(); }} />}
+          {modalConfig.type === 'REJECT_LEAVE' && <ReasonForm allowAttachment={false} label="Reason for Rejection" submitText="Reject Leave" submitClass="bg-rose-600 hover:bg-rose-700" onClose={closeModal} onSave={(data) => {
+                  const _rejLeave = leavesData.find(l => l.id === modalConfig.data.id);
+                  setLeavesData(prev => prev.map(l => l.id === modalConfig.data.id ? { ...l, status: 'Rejected', rejectReason: data.reason } : l));
+                  if (_rejLeave) pushNotification(setNotifications, _rejLeave.userId, 'leave_rejected', 'Leave Rejected', `Your ${_rejLeave.type} leave request (${_rejLeave.startDate}–${_rejLeave.endDate}) was rejected.`);
+                  logAudit(setAuditLog, currentUser.id, currentUser.name, 'REJECT_LEAVE', 'Leave', modalConfig.data.id, `Rejected leave`, 'Pending', 'Rejected');
+                  closeModal();
+                }} />}
           {modalConfig.type === 'CANCEL_LEAVE' && modalConfig.data?.leave && (
             <CancelLeaveForm
               leave={modalConfig.data.leave}
@@ -3732,6 +4249,7 @@ export default function App() {
                       }
                     : l
                 ));
+                logAudit(setAuditLog, currentUser.id, currentUser.name, 'CANCEL_LEAVE', 'Leave', modalConfig.data.leave.id, `Cancelled leave`, 'Approved', 'Cancelled');
                 closeModal();
               }}
             />
@@ -3739,15 +4257,27 @@ export default function App() {
           {modalConfig.type === 'ADD_EXCUSE' && <ReasonForm label="Reason / Excuse" submitText="Submit Excuse" onClose={closeModal} onSave={(data) => { setViolationsData(prev => prev.map(v => v.id === modalConfig.data.id ? { ...v, status: 'Under_Review', excuse: data.reason, attachment: data.attachment } : v)); closeModal(); }} />}
           {modalConfig.type === 'APPEAL_VIOLATION' && <ReasonForm label="Reason for Appeal" submitText="Submit Appeal" onClose={closeModal} onSave={(data) => { setViolationsData(prev => prev.map(v => v.id === modalConfig.data.id ? { ...v, status: 'Under_Review', appealReason: data.reason, attachment: data.attachment } : v)); closeModal(); }} />}
           {modalConfig.type === 'APPEAL_ATTENDANCE' && <ReasonForm label="Reason for Appeal" submitText="Submit Appeal" onClose={closeModal} onSave={(data) => { setAttendanceData(prev => prev.map(a => a.id === modalConfig.data.id ? { ...a, appealStatus: 'Pending', appealReason: data.reason, appealAttachment: data.attachment } : a)); closeModal(); }} />}
-          {modalConfig.type === 'REJECT_ATTENDANCE_APPEAL' && <ReasonForm allowAttachment={false} label="Reason for Rejection" submitText="Reject Appeal" submitClass="bg-rose-600 hover:bg-rose-700" onClose={closeModal} onSave={(data) => { setAttendanceData(prev => prev.map(a => a.id === modalConfig.data.id ? { ...a, appealStatus: 'Rejected', appealRejectReason: data.reason } : a)); closeModal(); }} />}
-          {modalConfig.type === 'WAIVE_ATTENDANCE' && <ReasonForm label="Reason for Waiving Penalty" submitText="Waive & Excuse" onClose={closeModal} onSave={(data) => { 
-                setAttendanceData(prev => prev.map(a => a.id === modalConfig.data.id ? { ...a, status: 'Excused', notes: (a.notes ? a.notes + ' | ' : '') + `[${new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}] Excused: ` + data.reason + (data.attachment ? ` [Attached: ${data.attachment}]` : '') } : a)); closeModal(); 
+          {modalConfig.type === 'REJECT_ATTENDANCE_APPEAL' && <ReasonForm allowAttachment={false} label="Reason for Rejection" submitText="Reject Appeal" submitClass="bg-rose-600 hover:bg-rose-700" onClose={closeModal} onSave={(data) => {
+                  const _appRec = attendanceData.find(a => a.id === modalConfig.data.id);
+                  setAttendanceData(prev => prev.map(a => a.id === modalConfig.data.id ? { ...a, appealStatus: 'Rejected', appealRejectReason: data.reason } : a));
+                  if (_appRec) pushNotification(setNotifications, _appRec.userId, 'attendance_appeal_result', 'Appeal Rejected', `Your attendance appeal for ${_appRec.date} was rejected.`);
+                  closeModal();
+                }} />}
+          {modalConfig.type === 'WAIVE_ATTENDANCE' && <ReasonForm label="Reason for Waiving Penalty" submitText="Waive & Excuse" onClose={closeModal} onSave={(data) => {
+                setAttendanceData(prev => prev.map(a => a.id === modalConfig.data.id ? { ...a, status: 'Excused', notes: (a.notes ? a.notes + ' | ' : '') + `[${new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}] Excused: ` + data.reason + (data.attachment ? ` [Attached: ${data.attachment}]` : '') } : a));
+                logAudit(setAuditLog, currentUser.id, currentUser.name, 'WAIVE_ATTENDANCE', 'Attendance', modalConfig.data.id, `Waived penalty: ${data.reason}`, modalConfig.data.status, 'Excused');
+                closeModal();
               }} />}
-          {modalConfig.type === 'ENFORCE_VIOLATION' && <EnforceViolationForm violation={modalConfig.data.violation} rule={modalConfig.data.rule} allUserViolations={violationsData.filter(v => v.userId === modalConfig.data.violation.userId)} onClose={closeModal} onSave={(data) => { setViolationsData(prev => prev.map(v => v.id === modalConfig.data.violation.id ? { ...v, status: 'Penalized', deductionDays: data.deductionDays, appealRejectReason: data.appealRejectReason || v.appealRejectReason || '' } : v)); closeModal(); }} />}
-          {modalConfig.type === 'ADD_BONUS' && <AddBonusForm users={visibleUsers} onClose={closeModal} onSave={(data) => { setRewardsData(prev => [...prev, { id: 'R' + Date.now(), userId: data.userId, type: data.type, category: data.category, date: new Date().toISOString().split('T')[0], status: 'Pending_HR', amount: data.amount, reason: data.reason }]); closeModal(); }} />}
+          {modalConfig.type === 'ENFORCE_VIOLATION' && <EnforceViolationForm violation={modalConfig.data.violation} rule={modalConfig.data.rule} allUserViolations={violationsData.filter(v => v.userId === modalConfig.data.violation.userId)} onClose={closeModal} onSave={(data) => {
+                  setViolationsData(prev => prev.map(v => v.id === modalConfig.data.violation.id ? { ...v, status: 'Penalized', deductionDays: data.deductionDays, appealRejectReason: data.appealRejectReason || v.appealRejectReason || '' } : v));
+                  pushNotification(setNotifications, modalConfig.data.violation.userId, 'violation_enforced', 'Violation Penalized', `A violation on ${modalConfig.data.violation.date} has been penalized.${data.deductionDays > 0 ? ` Deduction: ${data.deductionDays} day(s).` : ' Warning issued.'}`);
+                  logAudit(setAuditLog, currentUser.id, currentUser.name, 'ENFORCE_VIOLATION', 'Violation', modalConfig.data.violation.id, `Enforced: ${data.deductionDays} deduction day(s)`, modalConfig.data.violation.status, `Penalized (${data.deductionDays}d)`);
+                  closeModal();
+                }} />}
+          {modalConfig.type === 'ADD_BONUS' && <AddBonusForm users={visibleUsers} onClose={closeModal} onSave={(data) => { setRewardsData(prev => [...prev, { id: 'R' + Date.now(), userId: data.userId, type: data.type, category: data.category, date: new Date().toISOString().split('T')[0], status: 'Pending_HR', amount: data.amount, reason: data.reason }]); logAudit(setAuditLog, currentUser.id, currentUser.name, 'ADD_BONUS', 'Bonus', null, `Nominated ${usersData.find(u => u.id === data.userId)?.name} for ${data.type}: $${data.amount}`, null, data.amount); closeModal(); }} />}
           {modalConfig.type === 'EDIT_BANK_DETAILS' && <EditBankDetailsForm user={modalConfig.data} onClose={closeModal} onSave={(data) => { setUsersData(prev => prev.map(u => u.id === modalConfig.data.id ? { ...u, bankDetails: data } : u)); closeModal(); }} />}
-          {modalConfig.type === 'EDIT_SALARY' && <EditSalaryForm user={modalConfig.data} onClose={closeModal} onSave={(data) => { setUsersData(prev => prev.map(u => u.id === modalConfig.data.id ? { ...u, baseSalary: data.salary } : u)); closeModal(); }} />}
-          {modalConfig.type === 'EDIT_ATTENDANCE' && <EditAttendanceForm record={modalConfig.data} onClose={closeModal} onSave={(data) => { setAttendanceData(prev => prev.map(a => a.id === modalConfig.data.id ? { shiftId: a.shiftId, shiftDays: a.shiftDays, shiftGrace: a.shiftGrace, ...a, ...data } : a)); closeModal(); }} />}
+          {modalConfig.type === 'EDIT_SALARY' && <EditSalaryForm user={modalConfig.data} onClose={closeModal} onSave={(data) => { setUsersData(prev => prev.map(u => u.id === modalConfig.data.id ? { ...u, baseSalary: data.salary } : u)); logAudit(setAuditLog, currentUser.id, currentUser.name, 'EDIT_SALARY', 'Employee', modalConfig.data.id, `Salary updated for ${modalConfig.data.name}`, modalConfig.data.baseSalary, data.salary); closeModal(); }} />}
+          {modalConfig.type === 'EDIT_ATTENDANCE' && <EditAttendanceForm record={modalConfig.data} onClose={closeModal} onSave={(data) => { setAttendanceData(prev => prev.map(a => a.id === modalConfig.data.id ? { shiftId: a.shiftId, shiftDays: a.shiftDays, shiftGrace: a.shiftGrace, ...a, ...data } : a)); logAudit(setAuditLog, currentUser.id, currentUser.name, 'EDIT_ATTENDANCE', 'Attendance', modalConfig.data.id, `Edited attendance: ${modalConfig.data.date}`, modalConfig.data.status, data.status || modalConfig.data.status); closeModal(); }} />}
 
           {modalConfig.type === 'VIEW_BONUS' && modalConfig.data && (
             <div className="space-y-6">
@@ -3758,7 +4288,12 @@ export default function App() {
                 action={modalConfig.data?.status?.includes('Pending') && currentUser?.role === 'HR_Admin' && (
                   <button
                     type="button"
-                    onClick={() => { setRewardsData(prev => prev.map(reward => reward.id === modalConfig.data.id ? { ...reward, status: 'Awarded' } : reward)); closeModal(); }}
+                    onClick={() => {
+                      setRewardsData(prev => prev.map(reward => reward.id === modalConfig.data.id ? { ...reward, status: 'Awarded' } : reward));
+                      pushNotification(setNotifications, modalConfig.data.userId, 'bonus_awarded', 'Bonus Awarded', `Your ${modalConfig.data.type} of $${(modalConfig.data.amount || 0).toLocaleString()} has been awarded.`);
+                      logAudit(setAuditLog, currentUser.id, currentUser.name, 'AWARD_BONUS', 'Bonus', modalConfig.data.id, `Awarded bonus to ${usersData.find(u => u.id === modalConfig.data.userId)?.name}: $${modalConfig.data.amount}`, 'Pending_HR', 'Awarded');
+                      closeModal();
+                    }}
                     className="bg-emerald-600 text-white px-4 py-2 rounded-xl text-sm font-bold hover:bg-emerald-700 shadow-sm shadow-emerald-500/20 transition-all active:scale-[0.98]"
                   >
                     Final Approve
@@ -3942,57 +4477,16 @@ export default function App() {
           {modalConfig.type === 'EDIT_VIOLATION_RULE' && <EditViolationRuleForm rule={modalConfig.data} onClose={closeModal} onSave={(data) => { setViolationRules(prev => prev.map(r => r.id === modalConfig.data.id ? { ...r, ...data } : r)); closeModal(); }} />}
 
           {modalConfig.type === 'NOTIFICATIONS' && (
-            <div className="space-y-3">
-              {leaves.filter(l => l?.status?.includes('Pending')).length === 0 && violations.filter(v => v.status === 'Under_Review').length === 0 && attendanceData.filter(a => a.appealStatus === 'Pending').length === 0 ? (
-                <div className="flex flex-col items-center py-8 text-center">
-                  <div className="bg-emerald-50 p-3 rounded-full mb-3"><CheckCircle2 className="w-6 h-6 text-emerald-500" /></div>
-                  <p className="text-sm font-medium text-slate-600">No pending notifications</p>
-                </div>
-              ) : (
-                <>
-                  {leaves.filter(l => l?.status?.includes('Pending')).map((leave, i) => (
-                    <div key={`ln-${i}`} onClick={() => { closeModal(); openLeaveReviewModal(leave); }} className="flex items-center gap-3 p-3.5 rounded-xl border border-amber-100 dark:border-amber-900/30 bg-amber-50/60 dark:bg-amber-900/10 cursor-pointer hover:bg-amber-50 dark:hover:bg-amber-900/20 transition-colors">
-                      <div className="w-8 h-8 bg-amber-100 dark:bg-amber-900/50 rounded-lg flex items-center justify-center flex-shrink-0">
-                        <CalendarDays className="w-4 h-4 text-amber-600 dark:text-amber-400" />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm font-bold text-slate-800 dark:text-slate-200">{usersData.find(u => u.id === leave.userId)?.name}</p>
-                        <p className="text-xs text-slate-500">{leave.type} leave · {leave.days} days · pending approval</p>
-                      </div>
-                      <Badge variant="yellow">Pending</Badge>
-                    </div>
-                  ))}
-                  {violations.filter(v => v.status === 'Under_Review').map((v, i) => (
-                    <div key={`vn-${i}`} onClick={() => { closeModal(); openViolationReviewModal(v); }} className="flex items-center gap-3 p-3.5 rounded-xl border border-violet-100 dark:border-violet-900/30 bg-violet-50/60 dark:bg-violet-900/10 cursor-pointer hover:bg-violet-50 dark:hover:bg-violet-900/20 transition-colors">
-                      <div className="w-8 h-8 bg-violet-100 dark:bg-violet-900/50 rounded-lg flex items-center justify-center flex-shrink-0">
-                        <AlertTriangle className="w-4 h-4 text-violet-600 dark:text-violet-400" />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm font-bold text-slate-800 dark:text-slate-200">{usersData.find(u => u.id === v.userId)?.name}</p>
-                        <p className="text-xs text-slate-500">Violation appeal pending review</p>
-                      </div>
-                      <Badge variant="purple">Appeal</Badge>
-                    </div>
-                  ))}
-                  {attendanceData.filter(a => a.appealStatus === 'Pending').map((log, i) => (
-                    <div key={`an-${i}`} onClick={() => { closeModal(); openAttendanceAppealReviewModal(log); }} className="flex items-center gap-3 p-3.5 rounded-xl border border-sky-100 dark:border-sky-900/30 bg-sky-50/60 dark:bg-sky-900/10 cursor-pointer hover:bg-sky-50 dark:hover:bg-sky-900/20 transition-colors">
-                      <div className="w-8 h-8 bg-sky-100 dark:bg-sky-900/50 rounded-lg flex items-center justify-center flex-shrink-0">
-                        <Clock className="w-4 h-4 text-sky-600 dark:text-sky-400" />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm font-bold text-slate-800 dark:text-slate-200">{usersData.find(u => u.id === log.userId)?.name}</p>
-                        <p className="text-xs text-slate-500">Attendance appeal · {log.status} · {log.date}</p>
-                      </div>
-                      <Badge variant="blue">Appeal</Badge>
-                    </div>
-                  ))}
-                </>
-              )}
-              <div className="flex justify-end pt-2"><button onClick={closeModal} className="px-4 py-2 text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg shadow-sm transition-colors">Close</button></div>
-            </div>
+            <NotificationsInbox
+              notifications={notifications}
+              setNotifications={setNotifications}
+              currentUserId={currentUserId}
+              setActiveTab={setActiveTab}
+              openModal={openModal}
+            />
           )}
 
-          {modalConfig.type === 'ADD_REVIEW_TEMPLATE' && (
+                    {modalConfig.type === 'ADD_REVIEW_TEMPLATE' && (
             <ReviewTemplateForm onClose={closeModal} onSave={(data) => {
               setReviewTemplates(p => [...p, { id: 'RT' + Date.now(), ...data }]);
               closeModal();
