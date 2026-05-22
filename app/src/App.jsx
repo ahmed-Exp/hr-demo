@@ -218,9 +218,9 @@ const DEFAULT_COMPETENCIES = [
 ];
 
 const INITIAL_REVIEW_TEMPLATES = [
-  { id: 'RT1', name: 'Engineering Template', jobTitles: ['Frontend Engineer', 'Backend Engineer'], competencies: [{ id: 'RT1C1', name: 'Code Quality' }, { id: 'RT1C2', name: 'Technical Skills' }, { id: 'RT1C3', name: 'Communication' }, { id: 'RT1C4', name: 'Reliability' }, { id: 'RT1C5', name: 'Initiative' }] },
-  { id: 'RT2', name: 'Marketing Template', jobTitles: ['Marketing Specialist', 'Content Writer'], competencies: [{ id: 'RT2C1', name: 'Campaign Performance' }, { id: 'RT2C2', name: 'Creativity' }, { id: 'RT2C3', name: 'Communication' }, { id: 'RT2C4', name: 'Reliability' }, { id: 'RT2C5', name: 'Collaboration' }] },
-  { id: 'RT3', name: 'Management Template', jobTitles: ['Engineering Manager', 'Marketing Manager'], competencies: [{ id: 'RT3C1', name: 'Leadership' }, { id: 'RT3C2', name: 'Team Development' }, { id: 'RT3C3', name: 'Communication' }, { id: 'RT3C4', name: 'Strategic Thinking' }, { id: 'RT3C5', name: 'Execution' }] },
+  { id: 'RT1', name: 'Engineering Template', jobTitles: ['Frontend Engineer', 'Backend Engineer'], competencies: [{ id: 'RT1C1', name: 'Code Quality' }, { id: 'RT1C2', name: 'Technical Skills' }, { id: 'RT1C3', name: 'Communication' }, { id: 'RT1C4', name: 'Reliability' }, { id: 'RT1C5', name: 'Initiative' }], customFields: [] },
+  { id: 'RT2', name: 'Marketing Template', jobTitles: ['Marketing Specialist', 'Content Writer'], competencies: [{ id: 'RT2C1', name: 'Campaign Performance' }, { id: 'RT2C2', name: 'Creativity' }, { id: 'RT2C3', name: 'Communication' }, { id: 'RT2C4', name: 'Reliability' }, { id: 'RT2C5', name: 'Collaboration' }], customFields: [] },
+  { id: 'RT3', name: 'Management Template', jobTitles: ['Engineering Manager', 'Marketing Manager'], competencies: [{ id: 'RT3C1', name: 'Leadership' }, { id: 'RT3C2', name: 'Team Development' }, { id: 'RT3C3', name: 'Communication' }, { id: 'RT3C4', name: 'Strategic Thinking' }, { id: 'RT3C5', name: 'Execution' }], customFields: [] },
 ];
 
 const INITIAL_REVIEW_CYCLES = [
@@ -230,23 +230,23 @@ const INITIAL_REVIEW_CYCLES = [
 
 const INITIAL_REVIEW_RECORDS = [
   // RC1 — Closed, all Completed
-  { id: 'RR1', cycleId: 'RC1', employeeId: 'E001', managerId: 'TL01', templateId: 'RT1', status: 'Completed', selfAssessment: { ratings: { RT1C1: 4, RT1C2: 4, RT1C3: 4, RT1C4: 5, RT1C5: 3 }, comment: 'Delivered all features on schedule. Communication could improve during cross-team sprints.', submittedAt: '2026-03-24' }, managerReview: { ratings: { RT1C1: 4, RT1C2: 5, RT1C3: 4, RT1C4: 5, RT1C5: 4 }, comment: 'Sarah consistently ships quality code. Strong reliability and growing technical depth.', privateNote: 'Candidate for senior role next review.', submittedAt: '2026-03-27' }, hrFeedback: { comment: 'Strong performer, approved for annual merit review.', finalRating: 4, submittedAt: '2026-03-31' } },
-  { id: 'RR2', cycleId: 'RC1', employeeId: 'E002', managerId: 'TL01', templateId: 'RT1', status: 'Completed', selfAssessment: { ratings: { RT1C1: 3, RT1C2: 3, RT1C3: 3, RT1C4: 3, RT1C5: 3 }, comment: 'Met most targets. Attendance was an issue this quarter.', submittedAt: '2026-03-24' }, managerReview: { ratings: { RT1C1: 3, RT1C2: 3, RT1C3: 3, RT1C4: 2, RT1C5: 3 }, comment: 'Meets expectations technically but reliability requires improvement.', privateNote: 'Attendance violations flagged. Monitor closely.', submittedAt: '2026-03-28' }, hrFeedback: { comment: 'Meets expectations. Will be monitored next quarter.', finalRating: 3, submittedAt: '2026-03-31' } },
-  { id: 'RR3', cycleId: 'RC1', employeeId: 'E003', managerId: 'TL02', templateId: 'RT2', status: 'Completed', selfAssessment: { ratings: { RT2C1: 4, RT2C2: 5, RT2C3: 3, RT2C4: 4, RT2C5: 4 }, comment: 'Strong campaign results. Creativity is where I add most value.', submittedAt: '2026-03-23' }, managerReview: { ratings: { RT2C1: 4, RT2C2: 4, RT2C3: 4, RT2C4: 4, RT2C5: 4 }, comment: 'Consistently delivers good campaigns. Good team player.', privateNote: '', submittedAt: '2026-03-27' }, hrFeedback: { comment: 'Solid contributor.', finalRating: 4, submittedAt: '2026-03-31' } },
-  { id: 'RR4', cycleId: 'RC1', employeeId: 'E004', managerId: 'TL02', templateId: 'RT2', status: 'Completed', selfAssessment: { ratings: { RT2C1: 3, RT2C2: 3, RT2C3: 4, RT2C4: 4, RT2C5: 3 }, comment: 'Good communication this quarter. Content output was on target.', submittedAt: '2026-03-24' }, managerReview: { ratings: { RT2C1: 3, RT2C2: 3, RT2C3: 4, RT2C4: 3, RT2C5: 3 }, comment: 'Steady contributor. Room for growth in creativity.', privateNote: '', submittedAt: '2026-03-28' }, hrFeedback: { comment: 'Meets expectations.', finalRating: 3, submittedAt: '2026-03-31' } },
-  { id: 'RR5', cycleId: 'RC1', employeeId: 'E005', managerId: 'TL01', templateId: 'RT1', status: 'Completed', selfAssessment: { ratings: { RT1C1: 5, RT1C2: 5, RT1C3: 4, RT1C4: 5, RT1C5: 5 }, comment: 'Excellent quarter. Led the architecture redesign and maintained perfect attendance.', submittedAt: '2026-03-22' }, managerReview: { ratings: { RT1C1: 5, RT1C2: 5, RT1C3: 4, RT1C4: 5, RT1C5: 5 }, comment: 'Top performer. Miles drives quality across the entire team.', privateNote: 'Deserves promotion consideration.', submittedAt: '2026-03-26' }, hrFeedback: { comment: 'Outstanding. Promotion discussion scheduled.', finalRating: 5, submittedAt: '2026-03-31' } },
-  { id: 'RR6', cycleId: 'RC1', employeeId: 'E006', managerId: 'TL01', templateId: 'RT1', status: 'Completed', selfAssessment: { ratings: { RT1C1: 4, RT1C2: 4, RT1C3: 5, RT1C4: 4, RT1C5: 4 }, comment: 'Good quarter. Strong in communication and cross-team collaboration.', submittedAt: '2026-03-24' }, managerReview: { ratings: { RT1C1: 4, RT1C2: 4, RT1C3: 5, RT1C4: 4, RT1C5: 3 }, comment: 'Tarissa excels at communication. Technical output is solid.', privateNote: '', submittedAt: '2026-03-27' }, hrFeedback: { comment: 'Exceeds expectations in communication.', finalRating: 4, submittedAt: '2026-03-31' } },
-  { id: 'RR7', cycleId: 'RC1', employeeId: 'TL01', managerId: 'HR01', templateId: 'RT3', status: 'Completed', selfAssessment: { ratings: { RT3C1: 4, RT3C2: 4, RT3C3: 4, RT3C4: 4, RT3C5: 5 }, comment: 'Team shipped on time every sprint. Focused on removing blockers.', submittedAt: '2026-03-23' }, managerReview: { ratings: { RT3C1: 5, RT3C2: 4, RT3C3: 4, RT3C4: 4, RT3C5: 5 }, comment: "Marcus is a strong leader. His team has one of the best delivery records.", privateNote: 'Raise discussion next quarter.', submittedAt: '2026-03-28' }, hrFeedback: { comment: 'Excellent leadership quarter.', finalRating: 5, submittedAt: '2026-03-31' } },
-  { id: 'RR8', cycleId: 'RC1', employeeId: 'TL02', managerId: 'HR01', templateId: 'RT3', status: 'Completed', selfAssessment: { ratings: { RT3C1: 4, RT3C2: 3, RT3C3: 4, RT3C4: 3, RT3C5: 4 }, comment: 'Marketing campaigns hit KPIs. Team development is an area to grow.', submittedAt: '2026-03-24' }, managerReview: { ratings: { RT3C1: 4, RT3C2: 3, RT3C3: 4, RT3C4: 4, RT3C5: 4 }, comment: 'James delivers results. Strategic thinking is developing well.', privateNote: '', submittedAt: '2026-03-28' }, hrFeedback: { comment: 'Good progress. Encourage team development focus.', finalRating: 4, submittedAt: '2026-03-31' } },
+  { id: 'RR1', cycleId: 'RC1', employeeId: 'E001', managerId: 'TL01', templateId: 'RT1', status: 'Completed', goals: [], devPlan: null, selfAssessment: { ratings: { RT1C1: 4, RT1C2: 4, RT1C3: 4, RT1C4: 5, RT1C5: 3 }, comment: 'Delivered all features on schedule. Communication could improve during cross-team sprints.', submittedAt: '2026-03-24', competencyNotes: {}, customFieldAnswers: {} }, managerReview: { ratings: { RT1C1: 4, RT1C2: 5, RT1C3: 4, RT1C4: 5, RT1C5: 4 }, comment: 'Sarah consistently ships quality code. Strong reliability and growing technical depth.', privateNote: 'Candidate for senior role next review.', submittedAt: '2026-03-27', competencyNotes: {}, customFieldAnswers: {}, goalResults: {} }, hrFeedback: { comment: 'Strong performer, approved for annual merit review.', finalRating: 4, submittedAt: '2026-03-31' } },
+  { id: 'RR2', cycleId: 'RC1', employeeId: 'E002', managerId: 'TL01', templateId: 'RT1', status: 'Completed', goals: [], devPlan: null, selfAssessment: { ratings: { RT1C1: 3, RT1C2: 3, RT1C3: 3, RT1C4: 3, RT1C5: 3 }, comment: 'Met most targets. Attendance was an issue this quarter.', submittedAt: '2026-03-24', competencyNotes: {}, customFieldAnswers: {} }, managerReview: { ratings: { RT1C1: 3, RT1C2: 3, RT1C3: 3, RT1C4: 2, RT1C5: 3 }, comment: 'Meets expectations technically but reliability requires improvement.', privateNote: 'Attendance violations flagged. Monitor closely.', submittedAt: '2026-03-28', competencyNotes: {}, customFieldAnswers: {}, goalResults: {} }, hrFeedback: { comment: 'Meets expectations. Will be monitored next quarter.', finalRating: 3, submittedAt: '2026-03-31' } },
+  { id: 'RR3', cycleId: 'RC1', employeeId: 'E003', managerId: 'TL02', templateId: 'RT2', status: 'Completed', goals: [], devPlan: null, selfAssessment: { ratings: { RT2C1: 4, RT2C2: 5, RT2C3: 3, RT2C4: 4, RT2C5: 4 }, comment: 'Strong campaign results. Creativity is where I add most value.', submittedAt: '2026-03-23', competencyNotes: {}, customFieldAnswers: {} }, managerReview: { ratings: { RT2C1: 4, RT2C2: 4, RT2C3: 4, RT2C4: 4, RT2C5: 4 }, comment: 'Consistently delivers good campaigns. Good team player.', privateNote: '', submittedAt: '2026-03-27', competencyNotes: {}, customFieldAnswers: {}, goalResults: {} }, hrFeedback: { comment: 'Solid contributor.', finalRating: 4, submittedAt: '2026-03-31' } },
+  { id: 'RR4', cycleId: 'RC1', employeeId: 'E004', managerId: 'TL02', templateId: 'RT2', status: 'Completed', goals: [], devPlan: null, selfAssessment: { ratings: { RT2C1: 3, RT2C2: 3, RT2C3: 4, RT2C4: 4, RT2C5: 3 }, comment: 'Good communication this quarter. Content output was on target.', submittedAt: '2026-03-24', competencyNotes: {}, customFieldAnswers: {} }, managerReview: { ratings: { RT2C1: 3, RT2C2: 3, RT2C3: 4, RT2C4: 3, RT2C5: 3 }, comment: 'Steady contributor. Room for growth in creativity.', privateNote: '', submittedAt: '2026-03-28', competencyNotes: {}, customFieldAnswers: {}, goalResults: {} }, hrFeedback: { comment: 'Meets expectations.', finalRating: 3, submittedAt: '2026-03-31' } },
+  { id: 'RR5', cycleId: 'RC1', employeeId: 'E005', managerId: 'TL01', templateId: 'RT1', status: 'Completed', goals: [], devPlan: null, selfAssessment: { ratings: { RT1C1: 5, RT1C2: 5, RT1C3: 4, RT1C4: 5, RT1C5: 5 }, comment: 'Excellent quarter. Led the architecture redesign and maintained perfect attendance.', submittedAt: '2026-03-22', competencyNotes: {}, customFieldAnswers: {} }, managerReview: { ratings: { RT1C1: 5, RT1C2: 5, RT1C3: 4, RT1C4: 5, RT1C5: 5 }, comment: 'Top performer. Miles drives quality across the entire team.', privateNote: 'Deserves promotion consideration.', submittedAt: '2026-03-26', competencyNotes: {}, customFieldAnswers: {}, goalResults: {} }, hrFeedback: { comment: 'Outstanding. Promotion discussion scheduled.', finalRating: 5, submittedAt: '2026-03-31' } },
+  { id: 'RR6', cycleId: 'RC1', employeeId: 'E006', managerId: 'TL01', templateId: 'RT1', status: 'Completed', goals: [], devPlan: null, selfAssessment: { ratings: { RT1C1: 4, RT1C2: 4, RT1C3: 5, RT1C4: 4, RT1C5: 4 }, comment: 'Good quarter. Strong in communication and cross-team collaboration.', submittedAt: '2026-03-24', competencyNotes: {}, customFieldAnswers: {} }, managerReview: { ratings: { RT1C1: 4, RT1C2: 4, RT1C3: 5, RT1C4: 4, RT1C5: 3 }, comment: 'Tarissa excels at communication. Technical output is solid.', privateNote: '', submittedAt: '2026-03-27', competencyNotes: {}, customFieldAnswers: {}, goalResults: {} }, hrFeedback: { comment: 'Exceeds expectations in communication.', finalRating: 4, submittedAt: '2026-03-31' } },
+  { id: 'RR7', cycleId: 'RC1', employeeId: 'TL01', managerId: 'HR01', templateId: 'RT3', status: 'Completed', goals: [], devPlan: null, selfAssessment: { ratings: { RT3C1: 4, RT3C2: 4, RT3C3: 4, RT3C4: 4, RT3C5: 5 }, comment: 'Team shipped on time every sprint. Focused on removing blockers.', submittedAt: '2026-03-23', competencyNotes: {}, customFieldAnswers: {} }, managerReview: { ratings: { RT3C1: 5, RT3C2: 4, RT3C3: 4, RT3C4: 4, RT3C5: 5 }, comment: "Marcus is a strong leader. His team has one of the best delivery records.", privateNote: 'Raise discussion next quarter.', submittedAt: '2026-03-28', competencyNotes: {}, customFieldAnswers: {}, goalResults: {} }, hrFeedback: { comment: 'Excellent leadership quarter.', finalRating: 5, submittedAt: '2026-03-31' } },
+  { id: 'RR8', cycleId: 'RC1', employeeId: 'TL02', managerId: 'HR01', templateId: 'RT3', status: 'Completed', goals: [], devPlan: null, selfAssessment: { ratings: { RT3C1: 4, RT3C2: 3, RT3C3: 4, RT3C4: 3, RT3C5: 4 }, comment: 'Marketing campaigns hit KPIs. Team development is an area to grow.', submittedAt: '2026-03-24', competencyNotes: {}, customFieldAnswers: {} }, managerReview: { ratings: { RT3C1: 4, RT3C2: 3, RT3C3: 4, RT3C4: 4, RT3C5: 4 }, comment: 'James delivers results. Strategic thinking is developing well.', privateNote: '', submittedAt: '2026-03-28', competencyNotes: {}, customFieldAnswers: {}, goalResults: {} }, hrFeedback: { comment: 'Good progress. Encourage team development focus.', finalRating: 4, submittedAt: '2026-03-31' } },
   // RC2 — Active, various states
-  { id: 'RR9', cycleId: 'RC2', employeeId: 'E001', managerId: 'TL01', templateId: 'RT1', status: 'Completed', selfAssessment: { ratings: { RT1C1: 4, RT1C2: 5, RT1C3: 4, RT1C4: 5, RT1C5: 4 }, comment: 'Stronger quarter. Took on extra design responsibilities.', submittedAt: '2026-05-01' }, managerReview: { ratings: { RT1C1: 5, RT1C2: 5, RT1C3: 4, RT1C4: 5, RT1C5: 4 }, comment: 'Sarah stepped up significantly. Ready for senior responsibilities.', privateNote: 'Promote to Senior Frontend Engineer.', submittedAt: '2026-05-05' }, hrFeedback: { comment: 'Promotion approved pending budget review.', finalRating: 5, submittedAt: '2026-05-08' } },
-  { id: 'RR10', cycleId: 'RC2', employeeId: 'E002', managerId: 'TL01', templateId: 'RT1', status: 'Pending_Manager', selfAssessment: { ratings: { RT1C1: 3, RT1C2: 3, RT1C3: 3, RT1C4: 3, RT1C5: 3 }, comment: 'Working on improving punctuality. Technical output is stable.', submittedAt: '2026-05-02' }, managerReview: null, hrFeedback: null },
-  { id: 'RR11', cycleId: 'RC2', employeeId: 'E003', managerId: 'TL02', templateId: 'RT2', status: 'Pending_Self', selfAssessment: null, managerReview: null, hrFeedback: null },
-  { id: 'RR12', cycleId: 'RC2', employeeId: 'E004', managerId: 'TL02', templateId: 'RT2', status: 'Pending_Self', selfAssessment: null, managerReview: null, hrFeedback: null },
-  { id: 'RR13', cycleId: 'RC2', employeeId: 'E005', managerId: 'TL01', templateId: 'RT1', status: 'Pending_HR', selfAssessment: { ratings: { RT1C1: 5, RT1C2: 5, RT1C3: 5, RT1C4: 5, RT1C5: 5 }, comment: 'Another strong quarter. Mentored two junior engineers.', submittedAt: '2026-04-28' }, managerReview: { ratings: { RT1C1: 5, RT1C2: 5, RT1C3: 5, RT1C4: 5, RT1C5: 5 }, comment: 'Miles continues to be the top performer. Exceptional in every category.', privateNote: 'Salary increase already approved informally.', submittedAt: '2026-05-03' }, hrFeedback: null },
-  { id: 'RR14', cycleId: 'RC2', employeeId: 'E006', managerId: 'TL01', templateId: 'RT1', status: 'Pending_Self', selfAssessment: null, managerReview: null, hrFeedback: null },
-  { id: 'RR15', cycleId: 'RC2', employeeId: 'TL01', managerId: 'HR01', templateId: 'RT3', status: 'Pending_Self', selfAssessment: null, managerReview: null, hrFeedback: null },
-  { id: 'RR16', cycleId: 'RC2', employeeId: 'TL02', managerId: 'HR01', templateId: 'RT3', status: 'Pending_Manager', selfAssessment: { ratings: { RT3C1: 4, RT3C2: 4, RT3C3: 4, RT3C4: 4, RT3C5: 4 }, comment: 'Good quarter for the marketing team. Launched two new campaigns.', submittedAt: '2026-05-03' }, managerReview: null, hrFeedback: null },
+  { id: 'RR9', cycleId: 'RC2', employeeId: 'E001', managerId: 'TL01', templateId: 'RT1', status: 'Completed', goals: [], devPlan: null, selfAssessment: { ratings: { RT1C1: 4, RT1C2: 5, RT1C3: 4, RT1C4: 5, RT1C5: 4 }, comment: 'Stronger quarter. Took on extra design responsibilities.', submittedAt: '2026-05-01', competencyNotes: {}, customFieldAnswers: {} }, managerReview: { ratings: { RT1C1: 5, RT1C2: 5, RT1C3: 4, RT1C4: 5, RT1C5: 4 }, comment: 'Sarah stepped up significantly. Ready for senior responsibilities.', privateNote: 'Promote to Senior Frontend Engineer.', submittedAt: '2026-05-05', competencyNotes: {}, customFieldAnswers: {}, goalResults: {} }, hrFeedback: { comment: 'Promotion approved pending budget review.', finalRating: 5, submittedAt: '2026-05-08' } },
+  { id: 'RR10', cycleId: 'RC2', employeeId: 'E002', managerId: 'TL01', templateId: 'RT1', status: 'Pending_Manager', goals: [], devPlan: null, selfAssessment: { ratings: { RT1C1: 3, RT1C2: 3, RT1C3: 3, RT1C4: 3, RT1C5: 3 }, comment: 'Working on improving punctuality. Technical output is stable.', submittedAt: '2026-05-02', competencyNotes: {}, customFieldAnswers: {} }, managerReview: null, hrFeedback: null },
+  { id: 'RR11', cycleId: 'RC2', employeeId: 'E003', managerId: 'TL02', templateId: 'RT2', status: 'Pending_Self', goals: [], devPlan: null, selfAssessment: null, managerReview: null, hrFeedback: null },
+  { id: 'RR12', cycleId: 'RC2', employeeId: 'E004', managerId: 'TL02', templateId: 'RT2', status: 'Pending_Self', goals: [], devPlan: null, selfAssessment: null, managerReview: null, hrFeedback: null },
+  { id: 'RR13', cycleId: 'RC2', employeeId: 'E005', managerId: 'TL01', templateId: 'RT1', status: 'Pending_HR', goals: [], devPlan: null, selfAssessment: { ratings: { RT1C1: 5, RT1C2: 5, RT1C3: 5, RT1C4: 5, RT1C5: 5 }, comment: 'Another strong quarter. Mentored two junior engineers.', submittedAt: '2026-04-28', competencyNotes: {}, customFieldAnswers: {} }, managerReview: { ratings: { RT1C1: 5, RT1C2: 5, RT1C3: 5, RT1C4: 5, RT1C5: 5 }, comment: 'Miles continues to be the top performer. Exceptional in every category.', privateNote: 'Salary increase already approved informally.', submittedAt: '2026-05-03', competencyNotes: {}, customFieldAnswers: {}, goalResults: {} }, hrFeedback: null },
+  { id: 'RR14', cycleId: 'RC2', employeeId: 'E006', managerId: 'TL01', templateId: 'RT1', status: 'Pending_Self', goals: [], devPlan: null, selfAssessment: null, managerReview: null, hrFeedback: null },
+  { id: 'RR15', cycleId: 'RC2', employeeId: 'TL01', managerId: 'HR01', templateId: 'RT3', status: 'Pending_Self', goals: [], devPlan: null, selfAssessment: null, managerReview: null, hrFeedback: null },
+  { id: 'RR16', cycleId: 'RC2', employeeId: 'TL02', managerId: 'HR01', templateId: 'RT3', status: 'Pending_Manager', goals: [], devPlan: null, selfAssessment: { ratings: { RT3C1: 4, RT3C2: 4, RT3C3: 4, RT3C4: 4, RT3C5: 4 }, comment: 'Good quarter for the marketing team. Launched two new campaigns.', submittedAt: '2026-05-03', competencyNotes: {}, customFieldAnswers: {} }, managerReview: null, hrFeedback: null },
 ];
 
 const INITIAL_AUDIT_LOG = [];
@@ -1326,6 +1326,23 @@ const ReviewRatingInput = ({ value, onChange, disabled = false }) => (
   </div>
 );
 
+const CompetencyRatingWithNote = ({ competencyId, value, note, onChangeRating, onChangeNote, disabled = false }) => (
+  <div className="space-y-2">
+    <ReviewRatingInput value={value} onChange={onChangeRating} disabled={disabled} />
+    {!disabled ? (
+      <textarea
+        value={note || ''}
+        onChange={e => onChangeNote(e.target.value)}
+        placeholder="Add a note explaining this rating… (required)"
+        rows={2}
+        className="w-full border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-sm bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 resize-none placeholder:text-slate-400"
+      />
+    ) : (
+      note && <p className="text-xs text-slate-500 dark:text-slate-400 italic bg-slate-50 dark:bg-slate-800/60 rounded-lg px-3 py-2">{note}</p>
+    )}
+  </div>
+);
+
 const CompetencyListEditor = ({ competencies, onChange }) => {
   const [newName, setNewName] = useState('');
   const add = () => {
@@ -1352,6 +1369,88 @@ const CompetencyListEditor = ({ competencies, onChange }) => {
   );
 };
 
+const CUSTOM_FIELD_TYPES = ['text', 'number', 'yesno', 'rating', 'dropdown'];
+const CUSTOM_FIELD_TYPE_LABELS = { text: 'Text', number: 'Number', yesno: 'Yes / No', rating: 'Rating (1–5)', dropdown: 'Dropdown' };
+
+const CustomFieldBuilder = ({ fields, onChange, allJobTitles }) => {
+  const [adding, setAdding] = useState(false);
+  const [draft, setDraft] = useState({ label: '', type: 'text', options: [], scope: { jobTitles: [], departments: [] }, respondents: 'both' });
+  const [dropdownInput, setDropdownInput] = useState('');
+
+  const resetDraft = () => { setDraft({ label: '', type: 'text', options: [], scope: { jobTitles: [], departments: [] }, respondents: 'both' }); setDropdownInput(''); setAdding(false); };
+  const addField = () => {
+    if (!draft.label.trim()) return;
+    onChange([...fields, { id: 'CF' + Date.now(), ...draft, label: draft.label.trim() }]);
+    resetDraft();
+  };
+  const removeField = (id) => onChange(fields.filter(f => f.id !== id));
+  const addOption = () => { const t = dropdownInput.trim(); if (!t) return; setDraft(d => ({ ...d, options: [...d.options, t] })); setDropdownInput(''); };
+
+  return (
+    <div className="space-y-3">
+      {fields.map(f => (
+        <div key={f.id} className="flex items-start gap-2 bg-slate-50 dark:bg-slate-800/60 rounded-lg px-3 py-2.5">
+          <div className="flex-1 min-w-0">
+            <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">{f.label}</p>
+            <p className="text-xs text-slate-500 mt-0.5">{CUSTOM_FIELD_TYPE_LABELS[f.type]} · {f.respondents === 'both' ? 'Self + Manager' : f.respondents === 'self' ? 'Self only' : 'Manager only'}{f.scope.jobTitles.length ? ` · ${f.scope.jobTitles.join(', ')}` : ' · All job titles'}</p>
+          </div>
+          <button type="button" onClick={() => removeField(f.id)} className="p-1 text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-900/20 rounded-lg transition-colors flex-shrink-0"><X className="w-3.5 h-3.5" /></button>
+        </div>
+      ))}
+      {!adding ? (
+        <button type="button" onClick={() => setAdding(true)} className="flex items-center gap-1.5 text-sm font-semibold text-indigo-600 hover:text-indigo-700 transition-colors">
+          <Plus className="w-4 h-4" /> Add Custom Field
+        </button>
+      ) : (
+        <div className="border border-dashed border-indigo-300 dark:border-indigo-700 rounded-xl p-4 space-y-3">
+          <div>
+            <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1 uppercase tracking-wider">Field Label</label>
+            <input value={draft.label} onChange={e => setDraft(d => ({ ...d, label: e.target.value }))} placeholder="e.g. Sales Pipeline Closed"
+              className="w-full border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-sm bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/40" />
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1 uppercase tracking-wider">Field Type</label>
+              <select value={draft.type} onChange={e => setDraft(d => ({ ...d, type: e.target.value, options: [] }))}
+                className="w-full border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-sm bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/40">
+                {CUSTOM_FIELD_TYPES.map(t => <option key={t} value={t}>{CUSTOM_FIELD_TYPE_LABELS[t]}</option>)}
+              </select>
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1 uppercase tracking-wider">Respondents</label>
+              <select value={draft.respondents} onChange={e => setDraft(d => ({ ...d, respondents: e.target.value }))}
+                className="w-full border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-sm bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/40">
+                <option value="both">Self + Manager</option>
+                <option value="self">Self only</option>
+                <option value="manager">Manager only</option>
+              </select>
+            </div>
+          </div>
+          {draft.type === 'dropdown' && (
+            <div>
+              <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1 uppercase tracking-wider">Dropdown Options</label>
+              <div className="flex flex-wrap gap-1 mb-2">{draft.options.map((o, i) => <span key={i} className="flex items-center gap-1 text-xs bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-700/50 px-2 py-0.5 rounded-full">{o}<button type="button" onClick={() => setDraft(d => ({ ...d, options: d.options.filter((_, j) => j !== i) }))} className="hover:text-rose-500"><X className="w-3 h-3" /></button></span>)}</div>
+              <div className="flex gap-2">
+                <input value={dropdownInput} onChange={e => setDropdownInput(e.target.value)} onKeyDown={e => e.key === 'Enter' && (e.preventDefault(), addOption())} placeholder="Add option…"
+                  className="flex-1 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-1.5 text-sm bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/40" />
+                <button type="button" onClick={addOption} className="px-3 py-1.5 text-sm font-semibold text-indigo-600 bg-indigo-50 dark:bg-indigo-900/30 rounded-lg hover:bg-indigo-100 transition-colors"><Plus className="w-4 h-4" /></button>
+              </div>
+            </div>
+          )}
+          <div>
+            <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1 uppercase tracking-wider">Scope — Job Titles (leave empty for all)</label>
+            <JobTitleTagEditor titles={draft.scope.jobTitles} onChange={jts => setDraft(d => ({ ...d, scope: { ...d.scope, jobTitles: jts } }))} />
+          </div>
+          <div className="flex justify-end gap-2">
+            <button type="button" onClick={resetDraft} className="px-3 py-1.5 text-sm font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors">Cancel</button>
+            <button type="button" onClick={addField} disabled={!draft.label.trim()} className="px-3 py-1.5 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 rounded-lg transition-colors">Add Field</button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
 const JobTitleTagEditor = ({ titles, onChange }) => {
   const [input, setInput] = useState('');
   const add = () => { const t = input.trim(); if (!t || titles.includes(t)) return; onChange([...titles, t]); setInput(''); };
@@ -1374,12 +1473,45 @@ const JobTitleTagEditor = ({ titles, onChange }) => {
   );
 };
 
+const CustomFieldRenderer = ({ field, value, onChange, disabled = false }) => {
+  const base = "w-full border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-sm bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/40";
+  if (field.type === 'text') return disabled
+    ? <p className="text-sm text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/60 rounded-lg px-3 py-2">{value || '—'}</p>
+    : <textarea value={value || ''} onChange={e => onChange(e.target.value)} rows={2} placeholder={`Answer for "${field.label}"…`} className={base + ' resize-none'} />;
+  if (field.type === 'number') return disabled
+    ? <p className="text-sm text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/60 rounded-lg px-3 py-2">{value ?? '—'}</p>
+    : <input type="number" value={value ?? ''} onChange={e => onChange(e.target.value === '' ? '' : Number(e.target.value))} className={base} />;
+  if (field.type === 'yesno') return disabled
+    ? <p className="text-sm text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/60 rounded-lg px-3 py-2">{value === true ? 'Yes' : value === false ? 'No' : '—'}</p>
+    : (
+      <div className="flex gap-3">
+        {[true, false].map(v => (
+          <button key={String(v)} type="button" onClick={() => onChange(v)}
+            className={`px-4 py-2 text-sm font-semibold rounded-lg border transition-colors ${value === v ? 'bg-indigo-600 text-white border-indigo-600' : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:border-indigo-400'}`}>
+            {v ? 'Yes' : 'No'}
+          </button>
+        ))}
+      </div>
+    );
+  if (field.type === 'rating') return <ReviewRatingInput value={value || 0} onChange={onChange} disabled={disabled} />;
+  if (field.type === 'dropdown') return disabled
+    ? <p className="text-sm text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/60 rounded-lg px-3 py-2">{value || '—'}</p>
+    : (
+      <select value={value || ''} onChange={e => onChange(e.target.value)} className={base}>
+        <option value="">Select…</option>
+        {field.options.map(o => <option key={o} value={o}>{o}</option>)}
+      </select>
+    );
+  return null;
+};
+
 const ReviewTemplateForm = ({ initial, onSave, onClose }) => {
   const [name, setName] = useState(initial?.name || '');
   const [jobTitles, setJobTitles] = useState(initial?.jobTitles || []);
   const [competencies, setCompetencies] = useState(initial?.competencies || DEFAULT_COMPETENCIES.map(c => ({ ...c })));
+  const [customFields, setCustomFields] = useState(initial?.customFields || []);
   return (
-    <form onSubmit={e => { e.preventDefault(); onSave({ name, jobTitles, competencies }); }} className="space-y-5">
+    <form onSubmit={e => { e.preventDefault(); onSave({ name, jobTitles, competencies, customFields }); }} className="space-y-5">
       <div>
         <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-wider">Template Name</label>
         <input required value={name} onChange={e => setName(e.target.value)} className="w-full border border-slate-200 dark:border-slate-700 rounded-lg px-3.5 py-2.5 text-sm bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/40" />
@@ -1391,6 +1523,11 @@ const ReviewTemplateForm = ({ initial, onSave, onClose }) => {
       <div>
         <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-2 uppercase tracking-wider">Competencies</label>
         <CompetencyListEditor competencies={competencies} onChange={setCompetencies} />
+      </div>
+      <div>
+        <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-2 uppercase tracking-wider">Custom Form Fields</label>
+        <p className="text-xs text-slate-500 dark:text-slate-400 mb-2">Role-specific questions that appear in self-assessment and manager review forms.</p>
+        <CustomFieldBuilder fields={customFields} onChange={setCustomFields} allJobTitles={jobTitles} />
       </div>
       <div className="flex justify-end gap-3 pt-2">
         <button type="button" onClick={onClose} className="px-4 py-2 text-sm font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors">Cancel</button>
@@ -1578,61 +1715,166 @@ const ActivateCycleModal = ({ cycle, templates, users, onClose, onActivate }) =>
   );
 };
 
-const SelfAssessmentForm = ({ record, template, employeeName, onSave, onClose }) => {
+const SelfAssessmentForm = ({ record, template, employeeName, employee, onSave, onClose }) => {
+  const [goals, setGoals] = useState(record?.goals || []);
+  const [goalsSaved, setGoalsSaved] = useState((record?.goals || []).length > 0);
   const [ratings, setRatings] = useState({});
+  const [competencyNotes, setCompetencyNotes] = useState({});
+  const [customFieldAnswers, setCustomFieldAnswers] = useState({});
   const [comment, setComment] = useState('');
+
+  const applicableFields = (template?.customFields || []).filter(f =>
+    (f.respondents === 'both' || f.respondents === 'self') &&
+    (f.scope.jobTitles.length === 0 || f.scope.jobTitles.includes(employee?.jobTitle))
+  );
+
   const allRated = template?.competencies?.every(c => ratings[c.id]);
+  const allNoted = template?.competencies?.every(c => competencyNotes[c.id]?.trim());
+  const canSubmit = allRated && allNoted;
+
   return (
-    <form onSubmit={e => { e.preventDefault(); onSave({ ratings, comment, submittedAt: new Date().toISOString().split('T')[0] }); }} className="space-y-5">
+    <form onSubmit={e => { e.preventDefault(); onSave({ ratings, competencyNotes, customFieldAnswers, comment, submittedAt: new Date().toISOString().split('T')[0], _goals: goals }); }} className="space-y-6">
       <div className="bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-100 dark:border-indigo-800/40 rounded-xl p-3.5 text-sm text-indigo-800 dark:text-indigo-300">
         Self-assessment for <strong>{employeeName}</strong> — <strong>{template?.name}</strong>
       </div>
-      <div className="space-y-5">
+
+      {/* Goals / OKRs */}
+      <div>
+        <p className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-3">Goals & OKRs</p>
+        {goalsSaved ? (
+          <div>
+            <OKRGoalEditor goals={goals} competencies={template?.competencies} readOnly />
+            <button type="button" onClick={() => setGoalsSaved(false)} className="mt-2 text-xs font-semibold text-indigo-600 hover:text-indigo-700 transition-colors">Edit Goals</button>
+          </div>
+        ) : (
+          <OKRGoalEditor goals={goals} competencies={template?.competencies}
+            onSave={(saved) => { setGoals(saved); setGoalsSaved(true); }} />
+        )}
+      </div>
+
+      {/* Competency ratings with notes */}
+      <div className="space-y-6">
+        <p className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Competency Ratings</p>
         {template?.competencies?.map(c => (
           <div key={c.id}>
             <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-2 uppercase tracking-wider">{c.name}</label>
-            <ReviewRatingInput value={ratings[c.id]} onChange={v => setRatings(p => ({ ...p, [c.id]: v }))} />
+            <CompetencyRatingWithNote
+              competencyId={c.id}
+              value={ratings[c.id]}
+              note={competencyNotes[c.id]}
+              onChangeRating={v => setRatings(p => ({ ...p, [c.id]: v }))}
+              onChangeNote={n => setCompetencyNotes(p => ({ ...p, [c.id]: n }))}
+            />
           </div>
         ))}
       </div>
+
+      {/* Custom fields */}
+      {applicableFields.length > 0 && (
+        <div className="space-y-4">
+          <p className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Additional Questions</p>
+          {applicableFields.map(f => (
+            <div key={f.id}>
+              <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-2 uppercase tracking-wider">{f.label}</label>
+              <CustomFieldRenderer field={f} value={customFieldAnswers[f.id]} onChange={v => setCustomFieldAnswers(p => ({ ...p, [f.id]: v }))} />
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Overall comment */}
       <div>
         <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-wider">Overall Comments</label>
         <textarea value={comment} onChange={e => setComment(e.target.value)} rows={3} placeholder="Summarize your performance this period…"
           className="w-full border border-slate-200 dark:border-slate-700 rounded-lg px-3.5 py-2.5 text-sm bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 resize-none" />
       </div>
+
+      {!canSubmit && (allRated || Object.keys(ratings).length > 0) && (
+        <p className="text-xs text-amber-600 dark:text-amber-400">All competencies need a rating and a note before submitting.</p>
+      )}
       <div className="flex justify-end gap-3">
         <button type="button" onClick={onClose} className="px-4 py-2 text-sm font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors">Cancel</button>
-        <button type="submit" disabled={!allRated} className="px-4 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed rounded-lg shadow-sm transition-all">Submit Self-Assessment</button>
+        <button type="submit" disabled={!canSubmit} className="px-4 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed rounded-lg shadow-sm transition-all">Submit Self-Assessment</button>
       </div>
     </form>
   );
 };
 
-const ManagerReviewForm = ({ record, template, employeeName, onSave, onClose }) => {
+const ManagerReviewForm = ({ record, template, employeeName, employee, onSave, onClose }) => {
   const [ratings, setRatings] = useState({});
+  const [competencyNotes, setCompetencyNotes] = useState({});
+  const [customFieldAnswers, setCustomFieldAnswers] = useState({});
+  const [goalResults, setGoalResults] = useState({});
   const [comment, setComment] = useState('');
   const [privateNote, setPrivateNote] = useState('');
-  const allRated = template?.competencies?.every(c => ratings[c.id]);
+
   const self = record.selfAssessment;
+  const goals = record.goals || [];
+
+  const applicableFields = (template?.customFields || []).filter(f =>
+    (f.respondents === 'both' || f.respondents === 'manager') &&
+    (f.scope.jobTitles.length === 0 || f.scope.jobTitles.includes(employee?.jobTitle))
+  );
+
+  const allRated = template?.competencies?.every(c => ratings[c.id]);
+  const allNoted = template?.competencies?.every(c => competencyNotes[c.id]?.trim());
+  const canSubmit = allRated && allNoted;
+
+  const handleGoalResult = (krId, result) => setGoalResults(p => ({ ...p, [krId]: result }));
+
   return (
-    <form onSubmit={e => { e.preventDefault(); onSave({ ratings, comment, privateNote, submittedAt: new Date().toISOString().split('T')[0] }); }} className="space-y-5">
+    <form onSubmit={e => { e.preventDefault(); onSave({ ratings, competencyNotes, customFieldAnswers, goalResults, comment, privateNote, submittedAt: new Date().toISOString().split('T')[0] }); }} className="space-y-6">
       <div className="bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-100 dark:border-indigo-800/40 rounded-xl p-3.5 text-sm text-indigo-800 dark:text-indigo-300">
         Manager review for <strong>{employeeName}</strong> — <strong>{template?.name}</strong>
       </div>
-      <div className="space-y-5">
+
+      {/* OKR Results */}
+      {goals.length > 0 && (
+        <div>
+          <p className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-3">Goal Results</p>
+          <OKRProgressMarker goals={goals} goalResults={goalResults} onChangeGoalResults={handleGoalResult} />
+        </div>
+      )}
+
+      {/* Competency ratings with notes */}
+      <div className="space-y-6">
+        <p className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Competency Ratings</p>
         {template?.competencies?.map(c => (
           <div key={c.id} className="space-y-1.5">
             <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">{c.name}</label>
             {self?.ratings?.[c.id] && (
-              <div className="flex items-center gap-2 mb-1">
-                <span className="text-xs text-slate-400">Employee rated:</span>
-                <ReviewRatingInput value={self.ratings[c.id]} disabled />
+              <div className="flex items-start gap-2 mb-2">
+                <span className="text-xs text-slate-400 mt-1.5 whitespace-nowrap">Employee rated:</span>
+                <div>
+                  <ReviewRatingInput value={self.ratings[c.id]} disabled />
+                  {self.competencyNotes?.[c.id] && <p className="text-xs text-slate-400 italic mt-1">{self.competencyNotes[c.id]}</p>}
+                </div>
               </div>
             )}
-            <ReviewRatingInput value={ratings[c.id]} onChange={v => setRatings(p => ({ ...p, [c.id]: v }))} />
+            <CompetencyRatingWithNote
+              competencyId={c.id}
+              value={ratings[c.id]}
+              note={competencyNotes[c.id]}
+              onChangeRating={v => setRatings(p => ({ ...p, [c.id]: v }))}
+              onChangeNote={n => setCompetencyNotes(p => ({ ...p, [c.id]: n }))}
+            />
           </div>
         ))}
       </div>
+
+      {/* Custom fields */}
+      {applicableFields.length > 0 && (
+        <div className="space-y-4">
+          <p className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Additional Questions</p>
+          {applicableFields.map(f => (
+            <div key={f.id}>
+              <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-2 uppercase tracking-wider">{f.label}</label>
+              <CustomFieldRenderer field={f} value={customFieldAnswers[f.id]} onChange={v => setCustomFieldAnswers(p => ({ ...p, [f.id]: v }))} />
+            </div>
+          ))}
+        </div>
+      )}
+
       <div>
         <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-wider">Feedback for Employee</label>
         <textarea value={comment} onChange={e => setComment(e.target.value)} rows={3} placeholder="Summarize performance and key feedback…"
@@ -1643,9 +1885,12 @@ const ManagerReviewForm = ({ record, template, employeeName, onSave, onClose }) 
         <textarea value={privateNote} onChange={e => setPrivateNote(e.target.value)} rows={2} placeholder="Promotion notes, salary flags, etc. — not shown to employee…"
           className="w-full border border-dashed border-slate-300 dark:border-slate-600 rounded-lg px-3.5 py-2.5 text-sm bg-slate-50 dark:bg-slate-800/50 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 resize-none" />
       </div>
+      {!canSubmit && (allRated || Object.keys(ratings).length > 0) && (
+        <p className="text-xs text-amber-600 dark:text-amber-400">All competencies need a rating and a note before submitting.</p>
+      )}
       <div className="flex justify-end gap-3">
         <button type="button" onClick={onClose} className="px-4 py-2 text-sm font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors">Cancel</button>
-        <button type="submit" disabled={!allRated} className="px-4 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed rounded-lg shadow-sm transition-all">Submit Review</button>
+        <button type="submit" disabled={!canSubmit} className="px-4 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed rounded-lg shadow-sm transition-all">Submit Review</button>
       </div>
     </form>
   );
@@ -1687,6 +1932,134 @@ const HRFinalizeForm = ({ record, template, employeeName, onSave, onClose }) => 
         <button type="submit" disabled={!finalRating} className="px-4 py-2 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 disabled:cursor-not-allowed rounded-lg shadow-sm transition-all">Finalize Review</button>
       </div>
     </form>
+  );
+};
+
+const OKRGoalEditor = ({ goals, competencies, onSave, readOnly = false }) => {
+  const [localGoals, setLocalGoals] = useState(goals || []);
+  const [editingGoal, setEditingGoal] = useState(null); // null = list view, 'new' = adding, goalId = editing
+
+  const addGoal = () => {
+    const newGoal = { id: 'G' + Date.now(), objective: '', keyResults: [], setAt: new Date().toISOString(), setBy: null };
+    setLocalGoals(g => [...g, newGoal]);
+    setEditingGoal(newGoal.id);
+  };
+
+  const updateGoal = (id, patch) => setLocalGoals(g => g.map(x => x.id === id ? { ...x, ...patch } : x));
+  const removeGoal = (id) => setLocalGoals(g => g.filter(x => x.id !== id));
+
+  const addKR = (goalId) => {
+    const kr = { id: 'KR' + Date.now(), description: '', target: '', unit: '', current: 0, competencyId: null };
+    setLocalGoals(g => g.map(x => x.id === goalId ? { ...x, keyResults: [...x.keyResults, kr] } : x));
+  };
+  const updateKR = (goalId, krId, patch) => setLocalGoals(g => g.map(x => x.id === goalId ? { ...x, keyResults: x.keyResults.map(k => k.id === krId ? { ...k, ...patch } : k) } : x));
+  const removeKR = (goalId, krId) => setLocalGoals(g => g.map(x => x.id === goalId ? { ...x, keyResults: x.keyResults.filter(k => k.id !== krId) } : x));
+
+  if (readOnly) {
+    if (!localGoals.length) return null;
+    return (
+      <div className="space-y-3">
+        {localGoals.map(g => (
+          <div key={g.id} className="bg-slate-50 dark:bg-slate-800/60 rounded-xl p-4">
+            <p className="text-sm font-bold text-slate-800 dark:text-slate-100 mb-2">{g.objective || 'Untitled Objective'}</p>
+            {g.keyResults.map(kr => (
+              <div key={kr.id} className="flex items-center gap-2 pl-4 py-1 text-xs text-slate-600 dark:text-slate-400">
+                <span className="text-slate-400">↳</span>
+                <span className="flex-1">{kr.description}</span>
+                <span className="font-mono text-slate-500">Target: {kr.target} {kr.unit}</span>
+                {kr.competencyId && competencies && <span className="text-indigo-500 bg-indigo-50 dark:bg-indigo-900/30 px-1.5 py-0.5 rounded text-xs">{competencies.find(c => c.id === kr.competencyId)?.name}</span>}
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-3">
+      {localGoals.map(g => (
+        <div key={g.id} className="border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden">
+          <div className="flex items-center gap-2 px-4 py-3 bg-slate-50 dark:bg-slate-800/60">
+            <input value={g.objective} onChange={e => updateGoal(g.id, { objective: e.target.value })} placeholder="Objective…"
+              className="flex-1 text-sm font-semibold bg-transparent text-slate-800 dark:text-slate-100 focus:outline-none placeholder:text-slate-400 placeholder:font-normal" />
+            <button type="button" onClick={() => removeGoal(g.id)} className="p-1 text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-900/20 rounded-lg transition-colors"><X className="w-4 h-4" /></button>
+          </div>
+          <div className="px-4 py-3 space-y-2">
+            {g.keyResults.map(kr => (
+              <div key={kr.id} className="grid grid-cols-[1fr_auto_auto_auto_auto] gap-2 items-center">
+                <input value={kr.description} onChange={e => updateKR(g.id, kr.id, { description: e.target.value })} placeholder="Key result description…"
+                  className="border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/40" />
+                <input type="number" value={kr.target} onChange={e => updateKR(g.id, kr.id, { target: e.target.value })} placeholder="Target"
+                  className="w-20 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/40" />
+                <input value={kr.unit} onChange={e => updateKR(g.id, kr.id, { unit: e.target.value })} placeholder="Unit"
+                  className="w-16 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/40" />
+                <select value={kr.competencyId || ''} onChange={e => updateKR(g.id, kr.id, { competencyId: e.target.value || null })}
+                  className="border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1.5 text-xs bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/40">
+                  <option value="">No link</option>
+                  {(competencies || []).map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+                </select>
+                <button type="button" onClick={() => removeKR(g.id, kr.id)} className="p-1 text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-900/20 rounded transition-colors"><X className="w-3.5 h-3.5" /></button>
+              </div>
+            ))}
+            <button type="button" onClick={() => addKR(g.id)} className="text-xs font-semibold text-indigo-600 hover:text-indigo-700 flex items-center gap-1 transition-colors">
+              <Plus className="w-3.5 h-3.5" /> Add Key Result
+            </button>
+          </div>
+        </div>
+      ))}
+      <div className="flex items-center gap-3">
+        <button type="button" onClick={addGoal} className="flex items-center gap-1.5 text-sm font-semibold text-indigo-600 hover:text-indigo-700 transition-colors">
+          <Plus className="w-4 h-4" /> Add Objective
+        </button>
+        {localGoals.length > 0 && (
+          <button type="button" onClick={() => onSave && onSave(localGoals)}
+            className="px-3 py-1.5 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg transition-colors">
+            Save Goals
+          </button>
+        )}
+      </div>
+    </div>
+  );
+};
+
+const OKRProgressMarker = ({ goals, goalResults, onChangeGoalResults, disabled = false }) => {
+  if (!goals || !goals.length) return <p className="text-sm text-slate-500 italic">No goals were set for this review.</p>;
+  const RESULT_OPTIONS = ['met', 'partial', 'missed'];
+  const RESULT_STYLES = {
+    met: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-400 border-emerald-300 dark:border-emerald-700',
+    partial: 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-400 border-amber-300 dark:border-amber-700',
+    missed: 'bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-400 border-rose-300 dark:border-rose-700',
+  };
+  const RESULT_LABELS = { met: 'Met', partial: 'Partial', missed: 'Missed' };
+  return (
+    <div className="space-y-4">
+      {goals.map(g => (
+        <div key={g.id}>
+          <p className="text-sm font-bold text-slate-700 dark:text-slate-200 mb-2">{g.objective || 'Untitled Objective'}</p>
+          {g.keyResults.map(kr => (
+            <div key={kr.id} className="flex items-center gap-3 pl-4 py-1.5">
+              <span className="text-slate-400 text-xs">↳</span>
+              <span className="flex-1 text-xs text-slate-600 dark:text-slate-400">{kr.description} <span className="text-slate-400">(Target: {kr.target} {kr.unit})</span></span>
+              {disabled ? (
+                <span className={`text-xs font-semibold px-2 py-0.5 rounded-full border ${goalResults?.[kr.id] ? RESULT_STYLES[goalResults[kr.id]] : 'bg-slate-100 text-slate-500 border-slate-200'}`}>
+                  {goalResults?.[kr.id] ? RESULT_LABELS[goalResults[kr.id]] : 'Not marked'}
+                </span>
+              ) : (
+                <div className="flex gap-1">
+                  {RESULT_OPTIONS.map(r => (
+                    <button key={r} type="button" onClick={() => onChangeGoalResults(kr.id, r)}
+                      className={`text-xs font-semibold px-2 py-0.5 rounded-full border transition-colors ${goalResults?.[kr.id] === r ? RESULT_STYLES[r] : 'border-slate-200 dark:border-slate-700 text-slate-500 hover:border-slate-400'}`}>
+                      {RESULT_LABELS[r]}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      ))}
+    </div>
   );
 };
 
@@ -1842,6 +2215,231 @@ const NotificationsInbox = ({ notifications, setNotifications, currentUserId, se
             </div>
           );
         })}
+      </div>
+    </div>
+  );
+};
+
+// --- PERFORMANCE REVIEW HELPER COMPONENTS ---
+
+const AnalyticsDashboard = ({ reviewRecords, reviewCycles, reviewTemplates }) => {
+  const [cycleFilter, setCycleFilter] = useState('all');
+  const completedRecords = reviewRecords.filter(r => r.status === 'Completed' && (cycleFilter === 'all' || r.cycleId === cycleFilter));
+  const allKRs = completedRecords.flatMap(r => {
+    if (!r.goals?.length || !r.managerReview?.goalResults) return [];
+    return r.goals.flatMap(g => g.keyResults.map(kr => ({ krId: kr.id, result: r.managerReview.goalResults[kr.id] })));
+  }).filter(x => x.result);
+  const krMet = allKRs.filter(x => x.result === 'met').length;
+  const krPartial = allKRs.filter(x => x.result === 'partial').length;
+  const krMissed = allKRs.filter(x => x.result === 'missed').length;
+  const krTotal = allKRs.length;
+
+  const ratingDist = [1,2,3,4,5].map(n => ({ n, count: completedRecords.filter(r => r.hrFeedback?.finalRating === n).length }));
+  const maxDist = Math.max(...ratingDist.map(d => d.count), 1);
+
+  const compMap = {};
+  completedRecords.forEach(r => {
+    const tmpl = reviewTemplates.find(t => t.id === r.templateId);
+    if (!tmpl || !r.managerReview?.ratings) return;
+    tmpl.competencies.forEach(c => {
+      const v = r.managerReview.ratings[c.id];
+      if (v) { if (!compMap[c.name]) compMap[c.name] = []; compMap[c.name].push(v); }
+    });
+  });
+  const compGaps = Object.entries(compMap)
+    .map(([name, vals]) => ({ name, avg: (vals.reduce((a,b) => a+b, 0) / vals.length) }))
+    .sort((a,b) => a.avg - b.avg)
+    .slice(0, 5);
+
+  const cycleAvgs = reviewCycles
+    .map(c => {
+      const recs = reviewRecords.filter(r => r.cycleId === c.id && r.status === 'Completed' && r.hrFeedback?.finalRating);
+      if (!recs.length) return null;
+      return { name: c.name.replace('Performance Review', '').trim(), avg: recs.reduce((a, r) => a + r.hrFeedback.finalRating, 0) / recs.length };
+    })
+    .filter(Boolean);
+
+  const CHART_H = 80;
+  const CHART_W = 240;
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <h2 className="text-lg font-bold text-slate-800 dark:text-slate-100">Performance Analytics</h2>
+        <select value={cycleFilter} onChange={e => setCycleFilter(e.target.value)}
+          className="border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-1.5 text-sm bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/40">
+          <option value="all">All Cycles</option>
+          {reviewCycles.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+        </select>
+      </div>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700/60 rounded-2xl p-5">
+          <p className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-4">Rating Distribution</p>
+          {completedRecords.length === 0 ? <p className="text-sm text-slate-400">No completed reviews.</p> : (
+            <div className="flex items-end gap-3 h-24">
+              {ratingDist.map(d => (
+                <div key={d.n} className="flex flex-col items-center gap-1 flex-1">
+                  <span className="text-xs font-bold text-slate-600 dark:text-slate-400">{d.count || ''}</span>
+                  <div className="w-full rounded-t-md transition-all" style={{ height: `${Math.round((d.count / maxDist) * 64) + 4}px`, background: d.n === 5 ? '#4f46e5' : d.n === 4 ? '#059669' : d.n === 3 ? '#d97706' : d.n === 2 ? '#f97316' : '#e11d48' }} />
+                  <span className={`text-xs font-semibold ${RATING_COLORS[d.n]}`}>{d.n}★</span>
+                </div>
+              ))}
+            </div>
+          )}
+          <p className="text-xs text-slate-400 mt-3">{completedRecords.length} completed review{completedRecords.length !== 1 ? 's' : ''}</p>
+        </div>
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700/60 rounded-2xl p-5">
+          <p className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-4">Avg Rating by Cycle</p>
+          {cycleAvgs.length < 1 ? <p className="text-sm text-slate-400">Not enough cycle data.</p> : (
+            <div>
+              {cycleAvgs.length === 1 ? (
+                <div className="flex items-center gap-3">
+                  <span className="text-3xl font-black text-indigo-600">{cycleAvgs[0].avg.toFixed(1)}</span>
+                  <span className="text-sm text-slate-500">{cycleAvgs[0].name}</span>
+                </div>
+              ) : (
+                <svg width="100%" height={CHART_H} viewBox={`0 0 ${CHART_W} ${CHART_H}`} preserveAspectRatio="none" className="overflow-visible">
+                  {cycleAvgs.map((pt, i) => {
+                    const x = (i / (cycleAvgs.length - 1)) * (CHART_W - 20) + 10;
+                    const y = CHART_H - ((pt.avg - 1) / 4) * (CHART_H - 16) - 8;
+                    return <circle key={i} cx={x} cy={y} r={4} fill="#4f46e5" />;
+                  })}
+                  <polyline
+                    points={cycleAvgs.map((pt, i) => {
+                      const x = (i / (cycleAvgs.length - 1)) * (CHART_W - 20) + 10;
+                      const y = CHART_H - ((pt.avg - 1) / 4) * (CHART_H - 16) - 8;
+                      return `${x},${y}`;
+                    }).join(' ')}
+                    fill="none" stroke="#4f46e5" strokeWidth={2} />
+                </svg>
+              )}
+              <div className="flex justify-between mt-2">
+                {cycleAvgs.map((pt, i) => <span key={i} className="text-xs text-slate-400">{pt.name}</span>)}
+              </div>
+            </div>
+          )}
+        </div>
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700/60 rounded-2xl p-5">
+          <p className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-4">Competency Gaps (lowest 5)</p>
+          {compGaps.length === 0 ? <p className="text-sm text-slate-400">No data yet.</p> : (
+            <div className="space-y-2.5">
+              {compGaps.map(({ name, avg }) => (
+                <div key={name} className="flex items-center gap-3">
+                  <span className="text-sm text-slate-700 dark:text-slate-300 flex-1 truncate">{name}</span>
+                  <div className="w-24 h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                    <div className="h-full rounded-full" style={{ width: `${(avg / 5) * 100}%`, background: avg < 3 ? '#e11d48' : avg < 4 ? '#d97706' : '#059669' }} />
+                  </div>
+                  <span className={`text-xs font-mono font-bold w-8 text-right ${RATING_COLORS[Math.round(avg)]}`}>{avg.toFixed(1)}</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700/60 rounded-2xl p-5">
+          <p className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-4">Goal Achievement Rate</p>
+          {krTotal === 0 ? <p className="text-sm text-slate-400">No goal data yet.</p> : (
+            <div>
+              <div className="flex h-4 rounded-full overflow-hidden mb-3 gap-0.5">
+                {krMet > 0 && <div className="bg-emerald-500 transition-all" style={{ width: `${(krMet/krTotal)*100}%` }} />}
+                {krPartial > 0 && <div className="bg-amber-400 transition-all" style={{ width: `${(krPartial/krTotal)*100}%` }} />}
+                {krMissed > 0 && <div className="bg-rose-400 transition-all" style={{ width: `${(krMissed/krTotal)*100}%` }} />}
+              </div>
+              <div className="flex gap-4 text-xs">
+                <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block" />{Math.round((krMet/krTotal)*100)}% Met ({krMet})</span>
+                <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block" />{Math.round((krPartial/krTotal)*100)}% Partial ({krPartial})</span>
+                <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-rose-400 inline-block" />{Math.round((krMissed/krTotal)*100)}% Missed ({krMissed})</span>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const DevPlanForm = ({ record, template, employeeName, onSave, onClose }) => {
+  const competencies = template?.competencies || [];
+  const mgrRatings = record?.managerReview?.ratings || {};
+  const [items, setItems] = useState(
+    competencies.map(c => ({ competencyId: c.id, name: c.name, currentRating: mgrRatings[c.id] || 0, targetRating: 0, resources: [], include: false }))
+  );
+  const [resourceDraft, setResourceDraft] = useState({});
+
+  const toggleInclude = (id) => setItems(p => p.map(x => x.competencyId === id ? { ...x, include: !x.include } : x));
+  const setTarget = (id, v) => setItems(p => p.map(x => x.competencyId === id ? { ...x, targetRating: Number(v) } : x));
+  const addResource = (id) => {
+    const d = resourceDraft[id] || {};
+    if (!d.label?.trim()) return;
+    setItems(p => p.map(x => x.competencyId === id ? { ...x, resources: [...x.resources, { label: d.label.trim(), url: d.url?.trim() || '', note: d.note?.trim() || '' }] } : x));
+    setResourceDraft(p => ({ ...p, [id]: {} }));
+  };
+  const removeResource = (compId, idx) => setItems(p => p.map(x => x.competencyId === compId ? { ...x, resources: x.resources.filter((_, i) => i !== idx) } : x));
+
+  const included = items.filter(x => x.include);
+
+  const handleSave = () => {
+    onSave({
+      items: included.map(({ competencyId, currentRating, targetRating, resources }) => ({ competencyId, currentRating, targetRating, resources })),
+      createdAt: new Date().toISOString(),
+    });
+  };
+
+  return (
+    <div className="space-y-5">
+      <div className="bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-100 dark:border-emerald-800/40 rounded-xl p-3.5 text-sm text-emerald-800 dark:text-emerald-300">
+        Development plan for <strong>{employeeName}</strong>. Select competencies to develop and set targets.
+      </div>
+      <div className="space-y-4">
+        {items.map(item => (
+          <div key={item.competencyId} className={`border rounded-xl overflow-hidden transition-colors ${item.include ? 'border-indigo-300 dark:border-indigo-700' : 'border-slate-200 dark:border-slate-700'}`}>
+            <div className="flex items-center gap-3 px-4 py-3 bg-slate-50 dark:bg-slate-800/60">
+              <input type="checkbox" checked={item.include} onChange={() => toggleInclude(item.competencyId)}
+                className="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500" />
+              <span className="text-sm font-semibold text-slate-800 dark:text-slate-100 flex-1">{item.name}</span>
+              {item.currentRating > 0 && (
+                <span className={`text-xs font-mono ${RATING_COLORS[item.currentRating]}`}>Current: {item.currentRating}★</span>
+              )}
+            </div>
+            {item.include && (
+              <div className="px-4 pb-4 space-y-3 mt-2">
+                <div>
+                  <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1 uppercase tracking-wider">Target Rating for Next Cycle</label>
+                  <select value={item.targetRating} onChange={e => setTarget(item.competencyId, e.target.value)}
+                    className="border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-sm bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/40">
+                    <option value={0}>Select target…</option>
+                    {[1,2,3,4,5].map(n => <option key={n} value={n}>{n} — {RATING_LABELS[n]}</option>)}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-2 uppercase tracking-wider">Training Resources</label>
+                  {item.resources.map((r, i) => (
+                    <div key={i} className="flex items-center gap-2 mb-1.5 bg-slate-50 dark:bg-slate-800/60 rounded-lg px-3 py-2">
+                      <span className="text-xs text-slate-700 dark:text-slate-300 flex-1">{r.label}{r.url && <a href={r.url} target="_blank" rel="noopener noreferrer" className="ml-1 text-indigo-500 hover:underline">↗</a>}{r.note && <span className="text-slate-400"> — {r.note}</span>}</span>
+                      <button type="button" onClick={() => removeResource(item.competencyId, i)} className="p-0.5 text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-900/20 rounded transition-colors"><X className="w-3.5 h-3.5" /></button>
+                    </div>
+                  ))}
+                  <div className="space-y-1.5">
+                    <input value={resourceDraft[item.competencyId]?.label || ''} onChange={e => setResourceDraft(p => ({ ...p, [item.competencyId]: { ...p[item.competencyId], label: e.target.value } }))}
+                      placeholder="Resource title…"
+                      className="w-full border border-dashed border-slate-300 dark:border-slate-600 rounded-lg px-3 py-1.5 text-xs bg-transparent text-slate-800 dark:text-slate-100 focus:outline-none" />
+                    <div className="flex gap-2">
+                      <input value={resourceDraft[item.competencyId]?.url || ''} onChange={e => setResourceDraft(p => ({ ...p, [item.competencyId]: { ...p[item.competencyId], url: e.target.value } }))}
+                        placeholder="URL (optional)" className="flex-1 border border-dashed border-slate-300 dark:border-slate-600 rounded-lg px-3 py-1.5 text-xs bg-transparent text-slate-800 dark:text-slate-100 focus:outline-none" />
+                      <button type="button" onClick={() => addResource(item.competencyId)} className="px-3 py-1.5 text-xs font-semibold text-indigo-600 bg-indigo-50 dark:bg-indigo-900/30 rounded-lg hover:bg-indigo-100 transition-colors">Add</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+      <div className="flex justify-end gap-3">
+        <button type="button" onClick={onClose} className="px-4 py-2 text-sm font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors">Cancel</button>
+        <button type="button" onClick={handleSave} disabled={!included.length}
+          className="px-4 py-2 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 disabled:cursor-not-allowed rounded-lg shadow-sm transition-all">
+          Save Development Plan
+        </button>
       </div>
     </div>
   );
@@ -3667,7 +4265,7 @@ export default function App() {
   const renderPerformanceReviews = () => {
     const isHR = currentUser.role === 'HR_Admin';
     const tabs = isHR
-      ? [{ id: 'cycles', label: 'Cycles' }, { id: 'reviews', label: 'Reviews' }, { id: 'templates', label: 'Templates' }]
+      ? [{ id: 'cycles', label: 'Cycles' }, { id: 'reviews', label: 'Reviews' }, { id: 'analytics', label: 'Analytics' }, { id: 'templates', label: 'Templates' }]
       : [{ id: 'reviews', label: 'Reviews' }];
 
     const statusBadgeVariant = (s) => ({ Pending_Self: 'yellow', Pending_Manager: 'blue', Pending_HR: 'indigo', Completed: 'green' }[s] || 'gray');
@@ -3761,6 +4359,11 @@ export default function App() {
             </Card>
           );
         })()}
+
+        {/* ── ANALYTICS TAB ── */}
+        {subTab.performance_reviews === 'analytics' && isHR && (
+          <AnalyticsDashboard reviewRecords={reviewRecords} reviewCycles={reviewCycles} reviewTemplates={reviewTemplates} />
+        )}
 
         {/* ── TEMPLATES TAB ── */}
         {subTab.performance_reviews === 'templates' && isHR && (
@@ -4130,6 +4733,7 @@ export default function App() {
             modalConfig.type === 'MANAGER_REVIEW' ? 'Manager Review' :
             modalConfig.type === 'HR_FINALIZE' ? 'Finalize Review' :
             modalConfig.type === 'VIEW_REVIEW' ? 'Performance Review' :
+            modalConfig.type === 'DEV_PLAN' ? 'Development Plan' :
             modalConfig.type === 'ADD_ANNOUNCEMENT' ? 'New Announcement' : ''
           }
           wide={modalConfig.type === 'VIEW_RECORD' || modalConfig.type === 'NOTIFICATIONS'}
@@ -4532,8 +5136,9 @@ export default function App() {
             const template = reviewTemplates.find(t => t.id === rec.templateId);
             const emp = usersData.find(u => u.id === rec.employeeId);
             return (
-              <SelfAssessmentForm record={rec} template={template} employeeName={emp?.name} onClose={closeModal} onSave={(sa) => {
-                setReviewRecords(p => p.map(r => r.id === rec.id ? { ...r, selfAssessment: sa, status: 'Pending_Manager' } : r));
+              <SelfAssessmentForm record={rec} template={template} employeeName={emp?.name} employee={emp} onClose={closeModal} onSave={(sa) => {
+                const { _goals, ...assessment } = sa;
+                setReviewRecords(p => p.map(r => r.id === rec.id ? { ...r, selfAssessment: assessment, goals: _goals || r.goals || [], status: 'Pending_Manager' } : r));
                 closeModal();
               }} />
             );
@@ -4543,7 +5148,7 @@ export default function App() {
             const template = reviewTemplates.find(t => t.id === rec.templateId);
             const emp = usersData.find(u => u.id === rec.employeeId);
             return (
-              <ManagerReviewForm record={rec} template={template} employeeName={emp?.name} onClose={closeModal} onSave={(mr) => {
+              <ManagerReviewForm record={rec} template={template} employeeName={emp?.name} employee={emp} onClose={closeModal} onSave={(mr) => {
                 setReviewRecords(p => p.map(r => r.id === rec.id ? { ...r, managerReview: mr, status: 'Pending_HR' } : r));
                 closeModal();
               }} />
@@ -4562,19 +5167,40 @@ export default function App() {
           })()}
           {modalConfig.type === 'VIEW_REVIEW' && modalConfig.data && (() => {
             const rec = modalConfig.data;
-            const template = reviewTemplates.find(t => t.id === rec.templateId);
-            const emp = usersData.find(u => u.id === rec.employeeId);
-            const mgr = usersData.find(u => u.id === rec.managerId);
-            const cycle = reviewCycles.find(c => c.id === rec.cycleId);
+            const freshRec = reviewRecords.find(r => r.id === rec.id) || rec;
+            const template = reviewTemplates.find(t => t.id === freshRec.templateId);
+            const emp = usersData.find(u => u.id === freshRec.employeeId);
+            const mgr = usersData.find(u => u.id === freshRec.managerId);
+            const cycle = reviewCycles.find(c => c.id === freshRec.cycleId);
             const isHRViewer = currentUser.role === 'HR_Admin';
+            const canCreateDevPlan = freshRec.status === 'Completed' && !freshRec.devPlan && (currentUser.id === freshRec.managerId || isHRViewer);
             const statusBadgeVariant = (s) => ({ Pending_Self: 'yellow', Pending_Manager: 'blue', Pending_HR: 'indigo', Completed: 'green' }[s] || 'gray');
-            const RatingRow = ({ label, selfVal, mgrVal }) => (
-              <tr className="border-b border-slate-100 dark:border-slate-800">
-                <td className="py-2.5 pr-4 text-sm font-medium text-slate-700 dark:text-slate-300">{label}</td>
-                <td className="py-2.5 px-3 text-center"><ReviewRatingInput value={selfVal} disabled /></td>
-                <td className="py-2.5 px-3 text-center"><ReviewRatingInput value={mgrVal} disabled /></td>
-              </tr>
+
+            const RatingRow = ({ label, selfVal, mgrVal, selfNote, mgrNote }) => (
+              <>
+                <tr className="border-b border-slate-100 dark:border-slate-800">
+                  <td className="py-2.5 pr-4 text-sm font-medium text-slate-700 dark:text-slate-300">{label}</td>
+                  <td className="py-2.5 px-3 text-center"><ReviewRatingInput value={selfVal} disabled /></td>
+                  <td className="py-2.5 px-3 text-center"><ReviewRatingInput value={mgrVal} disabled /></td>
+                </tr>
+                {(selfNote || mgrNote) && (
+                  <tr className="border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/20">
+                    <td colSpan={3} className="py-2 px-4">
+                      <div className="flex gap-4">
+                        {selfNote && <p className="text-xs text-slate-500 italic flex-1"><span className="font-semibold not-italic text-slate-400">Self: </span>{selfNote}</p>}
+                        {mgrNote && <p className="text-xs text-slate-500 italic flex-1"><span className="font-semibold not-italic text-slate-400">Manager: </span>{mgrNote}</p>}
+                      </div>
+                    </td>
+                  </tr>
+                )}
+              </>
             );
+
+            const selfCustomAnswers = freshRec.selfAssessment?.customFieldAnswers || {};
+            const mgrCustomAnswers = freshRec.managerReview?.customFieldAnswers || {};
+            const applicableSelfFields = (template?.customFields || []).filter(f => f.respondents === 'both' || f.respondents === 'self');
+            const applicableMgrFields = (template?.customFields || []).filter(f => f.respondents === 'both' || f.respondents === 'manager');
+
             return (
               <div className="space-y-5">
                 <div className="flex items-center justify-between flex-wrap gap-2">
@@ -4582,9 +5208,34 @@ export default function App() {
                     <p className="font-bold text-slate-900 dark:text-slate-100">{emp?.name} <span className="text-slate-400 font-normal">·</span> <span className="text-slate-500 text-sm">{emp?.jobTitle}</span></p>
                     <p className="text-xs text-slate-500 mt-0.5">{cycle?.name} · {cycle?.period}</p>
                   </div>
-                  <Badge variant={statusBadgeVariant(rec.status)}>{rec.status.replace(/_/g, ' ')}</Badge>
+                  <Badge variant={statusBadgeVariant(freshRec.status)}>{freshRec.status.replace(/_/g, ' ')}</Badge>
                 </div>
-                {template && (rec.selfAssessment || rec.managerReview) && (
+
+                {(freshRec.goals?.length > 0) && (
+                  <div>
+                    <p className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Goals &amp; OKRs</p>
+                    <div className="border border-slate-200 dark:border-slate-700/60 rounded-xl overflow-hidden">
+                      {freshRec.goals.map(g => (
+                        <div key={g.id} className="px-4 py-3 border-b border-slate-100 dark:border-slate-800 last:border-0">
+                          <p className="text-sm font-bold text-slate-800 dark:text-slate-100 mb-1.5">{g.objective || 'Untitled Objective'}</p>
+                          {g.keyResults.map(kr => {
+                            const result = freshRec.managerReview?.goalResults?.[kr.id];
+                            const resultStyle = { met: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-400', partial: 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-400', missed: 'bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-400' };
+                            return (
+                              <div key={kr.id} className="flex items-center gap-2 pl-4 py-1 text-xs">
+                                <span className="text-slate-400">↳</span>
+                                <span className="flex-1 text-slate-600 dark:text-slate-400">{kr.description} <span className="text-slate-400">(Target: {kr.target} {kr.unit})</span></span>
+                                {result && <span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${resultStyle[result]}`}>{result.charAt(0).toUpperCase() + result.slice(1)}</span>}
+                              </div>
+                            );
+                          })}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {template && (freshRec.selfAssessment || freshRec.managerReview) && (
                   <div>
                     <p className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Competency Scores</p>
                     <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700/60">
@@ -4598,50 +5249,125 @@ export default function App() {
                         </thead>
                         <tbody className="bg-white dark:bg-slate-900/50">
                           {template.competencies.map(c => (
-                            <RatingRow key={c.id} label={c.name} selfVal={rec.selfAssessment?.ratings?.[c.id]} mgrVal={rec.managerReview?.ratings?.[c.id]} />
+                            <RatingRow key={c.id} label={c.name}
+                              selfVal={freshRec.selfAssessment?.ratings?.[c.id]}
+                              mgrVal={freshRec.managerReview?.ratings?.[c.id]}
+                              selfNote={freshRec.selfAssessment?.competencyNotes?.[c.id]}
+                              mgrNote={freshRec.managerReview?.competencyNotes?.[c.id]}
+                            />
                           ))}
                         </tbody>
                       </table>
                     </div>
                   </div>
                 )}
-                {rec.selfAssessment?.comment && (
+
+                {(applicableSelfFields.length > 0 && freshRec.selfAssessment) && (
                   <div>
-                    <p className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Employee Comment</p>
-                    <p className="text-sm text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/60 rounded-xl px-4 py-3">{rec.selfAssessment.comment}</p>
-                  </div>
-                )}
-                {rec.managerReview?.comment && (
-                  <div>
-                    <p className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Manager Feedback</p>
-                    <p className="text-sm text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/60 rounded-xl px-4 py-3">{rec.managerReview.comment}</p>
-                  </div>
-                )}
-                {isHRViewer && rec.managerReview?.privateNote && (
-                  <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700/40 rounded-xl p-3.5">
-                    <p className="text-xs font-bold text-amber-600 uppercase tracking-wider mb-1">Manager Private Note (HR only)</p>
-                    <p className="text-sm text-amber-900 dark:text-amber-200">{rec.managerReview.privateNote}</p>
-                  </div>
-                )}
-                {rec.hrFeedback && (
-                  <div>
-                    <p className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">HR Finalization</p>
-                    <div className="bg-slate-50 dark:bg-slate-800/60 rounded-xl p-4 space-y-2">
-                      <div className="flex items-center gap-2"><span className="text-xs text-slate-500">Final Rating:</span><ReviewRatingInput value={rec.hrFeedback.finalRating} disabled /></div>
-                      {rec.hrFeedback.comment && <p className="text-sm text-slate-700 dark:text-slate-300">{rec.hrFeedback.comment}</p>}
+                    <p className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Additional Questions — Self</p>
+                    <div className="space-y-2">
+                      {applicableSelfFields.filter(f => selfCustomAnswers[f.id] !== undefined && selfCustomAnswers[f.id] !== '').map(f => (
+                        <div key={f.id} className="bg-slate-50 dark:bg-slate-800/60 rounded-lg px-4 py-2.5">
+                          <p className="text-xs font-bold text-slate-500 mb-1">{f.label}</p>
+                          <CustomFieldRenderer field={f} value={selfCustomAnswers[f.id]} disabled />
+                        </div>
+                      ))}
                     </div>
                   </div>
                 )}
-                <div className="flex justify-end gap-3 pt-2">
-                  {rec.status === 'Pending_Manager' && (currentUser.id === rec.managerId || isHRViewer) && (
-                    <button onClick={() => { closeModal(); openModal('MANAGER_REVIEW', rec); }} className="px-4 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg shadow-sm transition-all">Submit Review</button>
+                {(applicableMgrFields.length > 0 && freshRec.managerReview) && (
+                  <div>
+                    <p className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Additional Questions — Manager</p>
+                    <div className="space-y-2">
+                      {applicableMgrFields.filter(f => mgrCustomAnswers[f.id] !== undefined && mgrCustomAnswers[f.id] !== '').map(f => (
+                        <div key={f.id} className="bg-slate-50 dark:bg-slate-800/60 rounded-lg px-4 py-2.5">
+                          <p className="text-xs font-bold text-slate-500 mb-1">{f.label}</p>
+                          <CustomFieldRenderer field={f} value={mgrCustomAnswers[f.id]} disabled />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {freshRec.selfAssessment?.comment && (
+                  <div>
+                    <p className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Employee Comment</p>
+                    <p className="text-sm text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/60 rounded-xl px-4 py-3">{freshRec.selfAssessment.comment}</p>
+                  </div>
+                )}
+                {freshRec.managerReview?.comment && (
+                  <div>
+                    <p className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Manager Feedback</p>
+                    <p className="text-sm text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/60 rounded-xl px-4 py-3">{freshRec.managerReview.comment}</p>
+                  </div>
+                )}
+                {isHRViewer && freshRec.managerReview?.privateNote && (
+                  <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700/40 rounded-xl p-3.5">
+                    <p className="text-xs font-bold text-amber-600 uppercase tracking-wider mb-1">Manager Private Note (HR only)</p>
+                    <p className="text-sm text-amber-900 dark:text-amber-200">{freshRec.managerReview.privateNote}</p>
+                  </div>
+                )}
+                {freshRec.hrFeedback && (
+                  <div>
+                    <p className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">HR Finalization</p>
+                    <div className="bg-slate-50 dark:bg-slate-800/60 rounded-xl p-4 space-y-2">
+                      <div className="flex items-center gap-2"><span className="text-xs text-slate-500">Final Rating:</span><ReviewRatingInput value={freshRec.hrFeedback.finalRating} disabled /></div>
+                      {freshRec.hrFeedback.comment && <p className="text-sm text-slate-700 dark:text-slate-300">{freshRec.hrFeedback.comment}</p>}
+                    </div>
+                  </div>
+                )}
+
+                {freshRec.devPlan && (
+                  <div>
+                    <p className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Development Plan</p>
+                    <div className="border border-emerald-200 dark:border-emerald-700/60 rounded-xl overflow-hidden">
+                      {freshRec.devPlan.items.map((item, i) => {
+                        const comp = template?.competencies?.find(c => c.id === item.competencyId);
+                        return (
+                          <div key={i} className="px-4 py-3 border-b border-emerald-100 dark:border-emerald-900/40 last:border-0 bg-emerald-50/40 dark:bg-emerald-900/10">
+                            <div className="flex items-center gap-3 mb-1.5">
+                              <span className="text-sm font-semibold text-slate-800 dark:text-slate-100">{comp?.name || item.competencyId}</span>
+                              {item.currentRating > 0 && <span className={`text-xs font-mono ${RATING_COLORS[item.currentRating]}`}>{item.currentRating}★</span>}
+                              <span className="text-slate-400 text-xs">→</span>
+                              {item.targetRating > 0 && <span className={`text-xs font-mono ${RATING_COLORS[item.targetRating]}`}>{item.targetRating}★ target</span>}
+                            </div>
+                            {item.resources?.map((r, j) => (
+                              <div key={j} className="text-xs text-slate-500 pl-4 py-0.5">
+                                • {r.url ? <a href={r.url} target="_blank" rel="noopener noreferrer" className="text-indigo-500 hover:underline">{r.label}</a> : r.label}
+                                {r.note && <span className="text-slate-400"> — {r.note}</span>}
+                              </div>
+                            ))}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                <div className="flex justify-end gap-3 pt-2 flex-wrap">
+                  {freshRec.status === 'Pending_Manager' && (currentUser.id === freshRec.managerId || isHRViewer) && (
+                    <button onClick={() => { closeModal(); openModal('MANAGER_REVIEW', freshRec); }} className="px-4 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg shadow-sm transition-all">Submit Review</button>
                   )}
-                  {rec.status === 'Pending_HR' && isHRViewer && (
-                    <button onClick={() => { closeModal(); openModal('HR_FINALIZE', rec); }} className="px-4 py-2 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg shadow-sm transition-all">Finalize</button>
+                  {freshRec.status === 'Pending_HR' && isHRViewer && (
+                    <button onClick={() => { closeModal(); openModal('HR_FINALIZE', freshRec); }} className="px-4 py-2 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg shadow-sm transition-all">Finalize</button>
+                  )}
+                  {canCreateDevPlan && (
+                    <button onClick={() => { closeModal(); openModal('DEV_PLAN', freshRec); }} className="px-4 py-2 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg shadow-sm transition-all">Create Dev Plan</button>
                   )}
                   <button onClick={closeModal} className="px-4 py-2 text-sm font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors">Close</button>
                 </div>
               </div>
+            );
+          })()}
+          {modalConfig.type === 'DEV_PLAN' && modalConfig.data && (() => {
+            const rec = reviewRecords.find(r => r.id === modalConfig.data.id) || modalConfig.data;
+            const template = reviewTemplates.find(t => t.id === rec.templateId);
+            const emp = usersData.find(u => u.id === rec.employeeId);
+            return (
+              <DevPlanForm record={rec} template={template} employeeName={emp?.name} onClose={closeModal} onSave={(plan) => {
+                setReviewRecords(p => p.map(r => r.id === rec.id ? { ...r, devPlan: { ...plan, createdBy: currentUser.id } } : r));
+                closeModal();
+              }} />
             );
           })()}
         </Modal>
