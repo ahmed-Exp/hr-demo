@@ -740,26 +740,47 @@ Info box (amber): "End-of-Month Synthesis Matrix" explaining the formula.
 
 ### 9.1 Data Models
 
-**ReviewTemplate fields:** `id, name, jobTitles, competencies`
+**ReviewTemplate fields:** `id, name, jobTitles, competencies, customFields`
 
 - `name`: free text (e.g. "Engineering Template")
 - `jobTitles`: string array — job title values that auto-map to this template on cycle activation
 - `competencies`: array of `{ id, name }` objects
+- `customFields`: array of `CustomField` objects (see below)
 
 Three default templates: Engineering, Marketing, Management.
+
+**CustomField:** `{ id, label, type, options, scope, respondents }`
+
+- `type`: `"text"` | `"number"` | `"yesno"` | `"rating"` | `"dropdown"`
+- `options`: string array (dropdown only; empty otherwise)
+- `scope.jobTitles`: string array — empty = field applies to all job titles
+- `respondents`: `"both"` | `"self"` | `"manager"` — controls which form shows this field
 
 **ReviewCycle fields:** `id, name, period, startDate, endDate, status, createdAt`
 
 - `period`: `"Monthly"` | `"Quarterly"` | `"Yearly"`
 - `status`: `"Draft"` | `"Active"` | `"Closed"`
 
-**ReviewRecord fields:** `id, cycleId, employeeId, managerId, templateId, status, selfAssessment, managerReview, hrFeedback`
+**ReviewRecord fields:** `id, cycleId, employeeId, managerId, templateId, status, selfAssessment, managerReview, hrFeedback, goals, devPlan`
 
 - `status`: `"Pending_Self"` | `"Pending_Manager"` | `"Pending_HR"` | `"Completed"`
 - `templateId`: HR can change it post-activation if record is unsubmitted
-- `selfAssessment`: `{ ratings: { [competencyId]: 1–5 }, comment, submittedAt }` | null
-- `managerReview`: `{ ratings: { [competencyId]: 1–5 }, comment, privateNote, submittedAt }` | null — `privateNote` is HR-only
+- `goals`: array of `Goal` objects (set by employee during self-assessment)
+- `devPlan`: `DevPlan` | null (created by manager/HR after `Completed`)
+- `selfAssessment`: `{ ratings: { [competencyId]: 1–5 }, competencyNotes: { [competencyId]: string }, customFieldAnswers: { [fieldId]: any }, comment, submittedAt }` | null
+  - `competencyNotes`: required — one note per rated competency; submission blocked if any are missing
+- `managerReview`: `{ ratings: { [competencyId]: 1–5 }, competencyNotes: { [competencyId]: string }, customFieldAnswers: { [fieldId]: any }, goalResults: { [krId]: "met"|"partial"|"missed" }, comment, privateNote, submittedAt }` | null — `privateNote` is HR-only
 - `hrFeedback`: `{ comment, finalRating: 1–5, submittedAt }` | null
+
+**Goal:** `{ id, objective, keyResults[], setAt, setBy }`
+
+**KeyResult:** `{ id, description, target: number, unit: string, current: number, competencyId: string|null }`
+
+- `competencyId`: optional link to a template competency; used in analytics and OKR display
+
+**DevPlan:** `{ items: DevPlanItem[], createdAt, createdBy }`
+
+**DevPlanItem:** `{ competencyId, currentRating: 1–5, targetRating: 1–5, resources: [{ label, url, note }] }`
 
 ### 9.2 State Machine
 
@@ -767,6 +788,7 @@ Three default templates: Engineering, Marketing, Management.
 Pending_Self    → [employee submits SELF_ASSESSMENT]  → Pending_Manager
 Pending_Manager → [manager submits MANAGER_REVIEW]    → Pending_HR
 Pending_HR      → [HR submits HR_FINALIZE]            → Completed
+Completed       → [manager/HR creates DEV_PLAN]       → Completed (devPlan populated)
 ```
 
 ### 9.3 Cycle Activation Logic
@@ -791,11 +813,16 @@ Pending_HR      → [HR submits HR_FINALIZE]            → Completed
 
 | Action | Employee | Team Leader | HR Admin |
 |---|---|---|---|
-| Submit self-assessment (own) | Yes | Yes | — |
+| Submit self-assessment (own) | Yes | Yes (own) | — |
+| Set own goals (during self-assessment) | Yes | Yes (own) | — |
 | Submit manager review | — | Yes (direct reports) | Yes (all) |
+| Mark KR outcomes | — | Yes (direct reports) | Yes (all) |
 | Finalize review | — | — | Yes |
+| Create dev plan | — | Yes (direct reports) | Yes (all) |
+| View dev plan | Yes (own) | Yes (direct reports) | Yes (all) |
 | Create / activate / close cycles | — | — | Yes |
-| Manage templates | — | — | Yes |
+| Manage templates + custom fields | — | — | Yes |
+| View analytics tab | — | — | Yes |
 | View own completed review | Yes | Yes | Yes |
 | View team reviews | — | Yes (direct reports) | Yes (all) |
 | See manager private notes | — | — | Yes |
@@ -804,12 +831,21 @@ Pending_HR      → [HR submits HR_FINALIZE]            → Completed
 
 **Access:** Team Leader, HR Admin (nav page); Employee (Dashboard → Reviews sub-tab)
 
-Three sub-tabs: **Cycles** (HR only) | **Reviews** (TL + HR) | **Templates** (HR only)
+Four sub-tabs: **Cycles** (HR only) | **Reviews** (TL + HR) | **Analytics** (HR only) | **Templates** (HR only)
 
 #### Templates sub-tab (HR only)
 - Table: Template Name, Job Titles (indigo tag pills), Competencies (comma-separated), Actions
 - Row actions: Edit → **EDIT_REVIEW_TEMPLATE**, Delete (trash)
 - "New Template" button → **ADD_REVIEW_TEMPLATE**
+- Template edit/create form includes **Custom Fields** section below Competencies
+
+#### Analytics sub-tab (HR only)
+- Cycle filter dropdown at top (All Cycles or specific cycle)
+- Four widgets:
+  - **Rating Distribution**: bar chart of completed review final ratings (1–5)
+  - **Avg Rating by Cycle**: line chart of avg final rating per cycle
+  - **Competency Gaps (lowest 5)**: ranked list of competencies by lowest avg manager rating
+  - **Goal Achievement Rate**: stacked bar — % of KRs marked Met / Partial / Missed
 
 #### Cycles sub-tab (HR only)
 - Table: Cycle Name, Period, Dates, Status badge, Employee count, Actions
@@ -838,11 +874,11 @@ Three sub-tabs: **Cycles** (HR only) | **Reviews** (TL + HR) | **Templates** (HR
 
 #### ADD_REVIEW_TEMPLATE
 - Title: "New Review Template"
-- Fields: Template Name (text), Job Titles (tag editor — type + Enter to add, click × to remove), Competencies (dynamic list with add/remove/rename; pre-filled from DEFAULT_COMPETENCIES)
+- Fields: Template Name (text), Job Titles (tag editor — type + Enter to add, click × to remove), Competencies (dynamic list with add/remove/rename; pre-filled from DEFAULT_COMPETENCIES), **Custom Fields** (CustomFieldBuilder — add fields with type, respondents, scope)
 - Buttons: Cancel | Save Template (disabled if name, jobTitles, or competencies empty)
 
 #### EDIT_REVIEW_TEMPLATE
-- Same as ADD_REVIEW_TEMPLATE, pre-filled
+- Same as ADD_REVIEW_TEMPLATE, pre-filled including existing custom fields
 
 #### ADD_REVIEW_CYCLE
 - Title: "New Review Cycle"
@@ -863,16 +899,22 @@ Three sub-tabs: **Cycles** (HR only) | **Reviews** (TL + HR) | **Templates** (HR
 #### SELF_ASSESSMENT
 - Title: "Self-Assessment"
 - Shows: employee name + template name in indigo info banner
-- Fields: per-competency star rating (1–5) with label; Overall Comments (textarea)
-- Effect: sets `record.selfAssessment`, status → `Pending_Manager`
-- Buttons: Cancel | Submit Self-Assessment (disabled until all competencies rated)
+- **Goals & OKRs section** (top): employee sets Objectives + Key Results; each KR has description, numeric target, unit, optional competency link; goals saved with self-assessment
+- **Competency ratings**: per-competency star (1–5) + required note textarea; submission blocked until all competencies have both rating and note
+- **Custom fields**: rendered below competencies for fields scoped to employee's job title with `respondents: "both"` or `"self"`
+- Overall Comments (textarea)
+- Effect: sets `record.selfAssessment` (ratings, competencyNotes, customFieldAnswers, comment), sets `record.goals[]`, status → `Pending_Manager`
+- Buttons: Cancel | Submit Self-Assessment (disabled until all competencies rated AND noted)
 
 #### MANAGER_REVIEW
 - Title: "Manager Review"
-- Shows: employee name + template name; per-competency self-rating as read-only reference above manager input
-- Fields: per-competency star rating (1–5); Feedback for Employee (textarea); Private Note — HR only (textarea, dashed border, slate bg)
-- Effect: sets `record.managerReview`, status → `Pending_HR`
-- Buttons: Cancel | Submit Review (disabled until all competencies rated)
+- Shows: employee name + template name
+- **Goal Results section** (if `record.goals` non-empty): shows each Objective + Key Results; manager marks each KR as Met / Partial / Missed
+- **Competency ratings**: employee's self-rating + note shown as read-only reference above manager input; manager enters star (1–5) + required note; submission blocked until all noted
+- **Custom fields**: rendered for fields with `respondents: "both"` or `"manager"`
+- Feedback for Employee (textarea); Private Note — HR only (dashed border, slate bg)
+- Effect: sets `record.managerReview` (ratings, competencyNotes, customFieldAnswers, goalResults, comment, privateNote), status → `Pending_HR`
+- Buttons: Cancel | Submit Review (disabled until all competencies rated AND noted)
 
 #### HR_FINALIZE
 - Title: "Finalize Review"
@@ -883,9 +925,29 @@ Three sub-tabs: **Cycles** (HR only) | **Reviews** (TL + HR) | **Templates** (HR
 
 #### VIEW_REVIEW
 - Title: "Performance Review"
-- Shows (role-filtered): Employee name, job title, cycle name + period, status badge; Competency scores table (Competency | Self | Manager, read-only); Employee Comment; Manager Feedback; Manager Private Note (amber, HR only); HR Finalization block (final rating + HR comment if completed)
-- Action buttons: "Submit Review" (TL/HR if Pending_Manager), "Finalize" (HR if Pending_HR)
+- Shows (role-filtered):
+  - Employee name, job title, cycle name + period, status badge
+  - **Goals & KRs** (if goals exist): each Objective with Key Results; KR outcome badges (Met/Partial/Missed) shown if manager submitted
+  - **Competency scores table**: Competency | Self | Manager (read-only stars); competency notes shown below each row
+  - **Custom field answers**: self-section and manager-section, filtered by respondents
+  - Employee Comment; Manager Feedback
+  - Manager Private Note (amber box, HR only)
+  - HR Finalization block (final rating + HR comment, if completed)
+  - **Development Plan** (if `record.devPlan` exists): card listing each DevPlanItem with competency, current → target rating, and training resources
+- Action buttons:
+  - "Submit Review" (TL/HR if `Pending_Manager`)
+  - "Finalize" (HR if `Pending_HR`)
+  - "Create Dev Plan" (manager/HR if `Completed` AND `devPlan` is null)
 - Button: Close
+
+#### DEV_PLAN
+- Title: "Development Plan"
+- Shows: employee name in emerald banner
+- Lists all template competencies as checkboxes; manager selects which to include
+- Per included competency: current rating (auto from manager review), target rating dropdown (1–5), training resources sub-list (label + optional URL + note)
+- Validation: at least one competency selected
+- Effect: sets `record.devPlan { items[], createdAt, createdBy }`
+- Buttons: Cancel | Save Development Plan (emerald, disabled until validation passes)
 
 #### CHANGE_TEMPLATE
 - Title: "Change Review Template"
