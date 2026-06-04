@@ -1,0 +1,97 @@
+<h2>Enhanced Performance Reviews — Full Design</h2>
+<p class="subtitle">Everything in one package, extending the existing inline patterns.</p>
+
+<div class="section">
+  <h3>Navigation (sub-tabs)</h3>
+  <div class="mock-nav" style="font-size:13px">
+    Cycles &nbsp;|&nbsp; Reviews &nbsp;|&nbsp; <strong style="color:#6366f1">Analytics ✦ new</strong> &nbsp;|&nbsp; Templates
+  </div>
+</div>
+
+<div class="section">
+  <h3>Review Record — enhanced lifecycle</h3>
+  <div style="display:flex;gap:0;flex-wrap:wrap;margin-top:8px">
+    <div style="background:#fef3c7;border:1px solid #f59e0b;padding:8px 14px;font-size:12px;border-radius:6px 0 0 6px">
+      <div style="font-weight:600;color:#92400e">1. Goals Set</div>
+      <div style="color:#78350f;margin-top:2px">Employee sets OKRs<br/>linked to competencies</div>
+    </div>
+    <div style="background:#ede9fe;border:1px solid #8b5cf6;border-left:0;padding:8px 14px;font-size:12px">
+      <div style="font-weight:600;color:#5b21b6">2. Self Assessment</div>
+      <div style="color:#4c1d95;margin-top:2px">Star + note per competency<br/>+ custom fields</div>
+    </div>
+    <div style="background:#dbeafe;border:1px solid #3b82f6;border-left:0;padding:8px 14px;font-size:12px">
+      <div style="font-weight:600;color:#1e40af">3. Manager Review</div>
+      <div style="color:#1e3a8a;margin-top:2px">Star + note per competency<br/>+ custom fields + OKR mark</div>
+    </div>
+    <div style="background:#f3f4f6;border:1px solid #9ca3af;border-left:0;padding:8px 14px;font-size:12px">
+      <div style="font-weight:600;color:#374151">4. HR Finalize</div>
+      <div style="color:#4b5563;margin-top:2px">Final rating + comment</div>
+    </div>
+    <div style="background:#d1fae5;border:1px solid #10b981;border-left:0;padding:8px 14px;font-size:12px;border-radius:0 6px 6px 0">
+      <div style="font-weight:600;color:#065f46">5. Dev Plan ✦ new</div>
+      <div style="color:#064e3b;margin-top:2px">Manager: skills to grow<br/>target ratings + resources</div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <h3>Custom Fields (in Templates)</h3>
+  <div style="font-size:13px;color:#555;background:#f9fafb;border:1px solid #e5e7eb;border-radius:6px;padding:12px">
+    HR builds custom fields per job title / department.<br/>
+    Field types: <strong>Text · Number · Yes/No · Rating scale · Dropdown</strong><br/>
+    Fields appear inside self-assessment AND manager review — same form, same place.
+  </div>
+</div>
+
+<div class="section">
+  <h3>OKR Structure (per review record)</h3>
+  <div style="font-size:13px;background:#f9fafb;border:1px solid #e5e7eb;border-radius:6px;padding:12px">
+    <div style="font-weight:600;margin-bottom:6px">Objective: "Improve backend API reliability"</div>
+    <div style="padding-left:16px;color:#555">
+      <div>↳ KR1: Reduce p99 latency to &lt;200ms &nbsp;<span style="color:#10b981">85% achieved</span></div>
+      <div>↳ KR2: 0 critical incidents Q2 &nbsp;<span style="color:#10b981">100% achieved</span></div>
+      <div>↳ KR3: Code coverage &gt;80% &nbsp;<span style="color:#f59e0b">60% achieved</span> &nbsp;<em style="color:#9ca3af">(linked: Quality of Work)</em></div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <h3>Analytics Tab — 4 widgets</h3>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:12px">
+    <div style="background:#f9fafb;border:1px solid #e5e7eb;border-radius:6px;padding:10px">
+      <div style="font-weight:600;margin-bottom:6px">Rating Distribution</div>
+      <div style="display:flex;gap:3px;align-items:flex-end;height:36px">
+        <div style="width:20px;background:#6366f150;height:30%;border-radius:2px 2px 0 0"></div>
+        <div style="width:20px;background:#6366f180;height:50%;border-radius:2px 2px 0 0"></div>
+        <div style="width:20px;background:#6366f1;height:100%;border-radius:2px 2px 0 0"></div>
+        <div style="width:20px;background:#6366f1cc;height:75%;border-radius:2px 2px 0 0"></div>
+        <div style="width:20px;background:#6366f170;height:40%;border-radius:2px 2px 0 0"></div>
+      </div>
+    </div>
+    <div style="background:#f9fafb;border:1px solid #e5e7eb;border-radius:6px;padding:10px">
+      <div style="font-weight:600;margin-bottom:6px">Cycle Trends</div>
+      <svg width="100" height="36" viewBox="0 0 100 36">
+        <polyline points="0,30 25,22 50,14 75,18 100,8" fill="none" stroke="#10b981" stroke-width="2"/>
+        <polyline points="0,28 25,26 50,24 75,28 100,20" fill="none" stroke="#6366f1" stroke-width="2" stroke-dasharray="3"/>
+      </svg>
+    </div>
+    <div style="background:#f9fafb;border:1px solid #e5e7eb;border-radius:6px;padding:10px">
+      <div style="font-weight:600;margin-bottom:6px">Competency Gaps</div>
+      <div style="color:#555">
+        <div style="display:flex;justify-content:space-between"><span>Communication</span><span style="color:#f59e0b">2.8★</span></div>
+        <div style="display:flex;justify-content:space-between"><span>Initiative</span><span style="color:#f59e0b">3.1★</span></div>
+      </div>
+    </div>
+    <div style="background:#f9fafb;border:1px solid #e5e7eb;border-radius:6px;padding:10px">
+      <div style="font-weight:600;margin-bottom:6px">Goal Achievement</div>
+      <div style="display:flex;gap:2px;height:10px;border-radius:4px;overflow:hidden">
+        <div style="background:#10b981;width:55%"></div>
+        <div style="background:#f59e0b;width:25%"></div>
+        <div style="background:#ef4444;width:20%"></div>
+      </div>
+      <div style="color:#888;margin-top:4px">55% met · 25% partial · 20% missed</div>
+    </div>
+  </div>
+</div>
+
+<p class="subtitle" style="margin-top:1rem">Does this match your vision? Reply in terminal.</p>

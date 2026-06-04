@@ -1,0 +1,86 @@
+<h2>Analytics Dashboard — which metrics matter?</h2>
+<p class="subtitle">Pick the widgets you want on the HR analytics view. Multi-select.</p>
+
+<div class="options" data-multiselect>
+  <div class="option" data-choice="distribution" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>Rating Distribution</h3>
+      <p>Bar chart: how many employees landed at each star rating (1–5). Spot if ratings are inflated, compressed, or well-spread.</p>
+      <div style="display:flex;gap:4px;align-items:flex-end;margin-top:8px;height:48px">
+        <div style="width:28px;background:#6366f1;height:20%;border-radius:3px 3px 0 0"></div>
+        <div style="width:28px;background:#6366f1;height:35%;border-radius:3px 3px 0 0"></div>
+        <div style="width:28px;background:#6366f1;height:80%;border-radius:3px 3px 0 0"></div>
+        <div style="width:28px;background:#6366f1;height:100%;border-radius:3px 3px 0 0"></div>
+        <div style="width:28px;background:#6366f1;height:55%;border-radius:3px 3px 0 0"></div>
+        <span style="font-size:11px;color:#888;margin-left:6px;align-self:flex-end">1★ → 5★</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="option" data-choice="trends" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>Cycle-over-Cycle Trends</h3>
+      <p>Line chart tracking average scores per department across Q1, Q2, Q3… Shows if teams are improving or declining over time.</p>
+      <div style="position:relative;height:48px;margin-top:8px">
+        <svg width="160" height="48" viewBox="0 0 160 48">
+          <polyline points="0,40 40,30 80,20 120,25 160,10" fill="none" stroke="#10b981" stroke-width="2"/>
+          <polyline points="0,35 40,38 80,30 120,35 160,28" fill="none" stroke="#6366f1" stroke-width="2" stroke-dasharray="4"/>
+        </svg>
+        <span style="font-size:11px;color:#888;position:absolute;bottom:0;right:0">Q1→Q4</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="option" data-choice="dept" onclick="toggleSelect(this)">
+    <div class="letter">C</div>
+    <div class="content">
+      <h3>Department Comparison</h3>
+      <p>Side-by-side avg scores per department. Heatmap or grouped bars. Identifies which teams are thriving or struggling.</p>
+      <div style="display:flex;gap:6px;margin-top:8px;align-items:flex-end;height:40px">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:2px">
+          <div style="width:24px;background:#10b981;height:36px;border-radius:3px 3px 0 0"></div>
+          <span style="font-size:9px;color:#888">Eng</span>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:2px">
+          <div style="width:24px;background:#f59e0b;height:24px;border-radius:3px 3px 0 0"></div>
+          <span style="font-size:9px;color:#888">Mkt</span>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:2px">
+          <div style="width:24px;background:#6366f1;height:30px;border-radius:3px 3px 0 0"></div>
+          <span style="font-size:9px;color:#888">Ops</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="option" data-choice="competency-gaps" onclick="toggleSelect(this)">
+    <div class="letter">D</div>
+    <div class="content">
+      <h3>Competency Gap Analysis</h3>
+      <p>Which competencies score lowest across the org? Ranked list with avg score. Drives company-wide training priorities.</p>
+      <div style="margin-top:8px;font-size:12px;color:#888">
+        <div style="display:flex;justify-content:space-between"><span>Communication</span><span style="color:#f59e0b">2.8 ★</span></div>
+        <div style="display:flex;justify-content:space-between"><span>Initiative</span><span style="color:#f59e0b">3.1 ★</span></div>
+        <div style="display:flex;justify-content:space-between"><span>Teamwork</span><span style="color:#10b981">4.2 ★</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="option" data-choice="goal-rate" onclick="toggleSelect(this)">
+    <div class="letter">E</div>
+    <div class="content">
+      <h3>Goal Achievement Rate</h3>
+      <p>% of OKRs fully met vs partially met vs missed — per cycle, per department, per person. Connects goal-setting to outcomes.</p>
+      <div style="display:flex;gap:3px;margin-top:8px;height:12px;border-radius:6px;overflow:hidden;width:160px">
+        <div style="background:#10b981;width:55%"></div>
+        <div style="background:#f59e0b;width:25%"></div>
+        <div style="background:#ef4444;width:20%"></div>
+      </div>
+      <div style="font-size:10px;color:#888;margin-top:4px">55% met · 25% partial · 20% missed</div>
+    </div>
+  </div>
+</div>
+
+<p class="subtitle" style="margin-top:1.5rem">Select all that apply — these become the widget cards on the analytics tab.</p>
